@@ -1,7 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 import { z, ZodError } from 'zod';
 import { exigirHomologacao, listarModelosPublicados } from '../core/capacidades.js';
-import { enviarAviso } from '../core/client.js';
+import { capacidadePublicada, enviarAviso, executarCapacidade } from '../core/client.js';
+import { config } from '../config.js';
 import { withTenant } from '../db/client.js';
 import {
   alterarStatusAssinatura, criarOuAlterarAssinatura, obterAssinatura,
@@ -16,8 +17,13 @@ import { painelFinopsSemanal } from '../domain/finops.js';
 import {
   registrarEventoBloqueio, verificarGuard, type BudgetMode,
 } from '../domain/guard.js';
+import {
+  respostaOpenAI, parametrosParaCore, resolverModelo, workflowRefOpenCode,
+} from '../domain/openai-adapter.js';
+import { definirPolitica, listarPoliticas } from '../domain/politicas.js';
 import { criarPlano, listarPlanos, type EntradaPlano } from '../domain/planos.js';
 import { relatorioConsumo } from '../domain/relatorios.js';
+import { uuidv7 } from 'uuidv7';
 import { publicarEmailComOutbox } from '../outbox/email.js';
 import {
   envelopeErro, isAppError, AppError,
@@ -56,6 +62,7 @@ const metadadoGuard = {
   unidade_negocio_ref: z.string().trim().min(1).max(128).optional(),
   task_type: z.string().trim().regex(/^[a-z][a-z0-9_]*(\.[a-z0-9_]+){0,2}$/).optional(),
   budget_mode: z.enum(['auto', 'economy', 'strict_primary']).optional(),
+  primary_error_code: z.string().trim().min(1).max(80).optional(),
 };
 const avisoCorpo = tenantCorpo.extend({
   ...metadadoGuard,
@@ -75,6 +82,19 @@ const periodoQuery = z.object({
   ate: z.iso.datetime(),
 });
 const cotaQuery = z.object({ subscription_id: z.uuid() });
+const politicaCorpo = tenantCorpo.extend({
+  app_code: z.string().trim().regex(/^[A-Z][A-Z0-9_]{1,39}$/),
+  task_type: z.string().trim().regex(/^[a-z][a-z0-9_]*(\.[a-z0-9_]+){0,2}$/),
+  max_steps: z.number().int().min(1).max(1_000),
+  max_cost_cents: z.number().int().min(1).max(100_000_000),
+  alert_pct: z.number().int().min(1).max(100),
+});
+/** Formato OpenAI estrito: stream e chaves desconhecidas são recusados. */
+const openaiCorpo = z.object({
+  model: z.string().trim().min(1).max(80),
+  messages: z.array(z.record(z.string(), z.unknown())).min(1).max(200),
+  tools: z.array(z.record(z.string(), z.unknown())).max(64).optional(),
+}).strict();
 
 function erroNormalizado(erro: unknown, traceId: string): {
   statusCode: number;
@@ -250,6 +270,7 @@ export async function rotasAidia(app: FastifyInstance): Promise<void> {
       unidadeNegocioRef: entrada.unidade_negocio_ref ?? null,
       taskType: entrada.task_type ?? null,
       budgetMode: entrada.budget_mode as BudgetMode | undefined,
+      primaryErrorCode: entrada.primary_error_code ?? null,
     };
     try {
       await withTenant(auth.tenantId, (tx) => verificarGuard(tx, auth.tenantId, dadosGuard));
@@ -293,6 +314,7 @@ export async function rotasAidia(app: FastifyInstance): Promise<void> {
       originAppCode: dadosGuard.originAppCode,
       unidadeNegocioRef: dadosGuard.unidadeNegocioRef,
       taskType: dadosGuard.taskType,
+      primaryErrorCode: dadosGuard.primaryErrorCode,
       attempt: 0,
     }));
   });
@@ -310,6 +332,7 @@ export async function rotasAidia(app: FastifyInstance): Promise<void> {
       unidadeNegocioRef: entrada.unidade_negocio_ref ?? null,
       taskType: entrada.task_type ?? null,
       budgetMode: entrada.budget_mode as BudgetMode | undefined,
+      primaryErrorCode: entrada.primary_error_code ?? null,
     };
     try {
       return await withTenant(auth.tenantId, (tx) => verificarGuard(tx, auth.tenantId, dados));
@@ -317,6 +340,97 @@ export async function rotasAidia(app: FastifyInstance): Promise<void> {
       await auditarBloqueio(auth.tenantId, dados, erro);
       throw erro;
     }
+  });
+
+  /** A7: limites por app/task, sempre no tenant do token. */
+  app.get(`${PREFIXO}/politicas`, async (request) => {
+    const auth = exigirAuth(request);
+    return withTenant(auth.tenantId, (tx) => listarPoliticas(tx, auth.tenantId));
+  });
+
+  app.put(`${PREFIXO}/politicas`, async (request) => {
+    const entrada = politicaCorpo.parse(request.body);
+    conferirTenant(request, entrada.tenant_id);
+    const auth = exigirAuth(request);
+    return withTenant(auth.tenantId, (tx) => definirPolitica(tx, auth.tenantId, {
+      appCode: entrada.app_code,
+      taskType: entrada.task_type,
+      maxSteps: entrada.max_steps,
+      maxCostCents: entrada.max_cost_cents,
+      alertPct: entrada.alert_pct,
+    }));
+  });
+
+  /**
+   * Adaptador OpenAI -> Core, sem streaming, sem segredo e sem escolha de modelo.
+   * O tenant vem do token; o app de origem é fixo porque este endpoint é do OpenCode.
+   */
+  app.post(`${PREFIXO}/openai/chat/completions`, async (request, reply) => {
+    const entrada = openaiCorpo.parse(request.body);
+    const projectId = z.uuid().parse(request.headers['x-aidia-project-id']);
+    const auth = exigirAuth(request);
+    const capacidade = config.openCodeCapability;
+    if (!capacidadePublicada(capacidade)) {
+      throw new AppError(
+        'CAPABILITY_NOT_PUBLISHED',
+        'O adaptador depende de capacidade de IA homologada no Core.',
+      );
+    }
+
+    let resolucao;
+    try {
+      resolucao = resolverModelo(entrada.model);
+    } catch {
+      throw new AppError('INVALID_REQUEST', 'model é inválido.');
+    }
+
+    const cabecalhoSessao = request.headers['x-session-id'];
+    const workflowRef = workflowRefOpenCode(
+      typeof cabecalhoSessao === 'string' ? cabecalhoSessao : null,
+      entrada.messages,
+    );
+    const dadosGuard = {
+      projectId,
+      capability: capacidade,
+      workflowRef,
+      originAppCode: 'OPENCODE' as const,
+      unidadeNegocioRef: null,
+      taskType: resolucao.taskType,
+      budgetMode: resolucao.budgetMode,
+      primaryErrorCode: null,
+    };
+    try {
+      await withTenant(auth.tenantId, (tx) => verificarGuard(tx, auth.tenantId, dadosGuard));
+    } catch (erro) {
+      await auditarBloqueio(auth.tenantId, dadosGuard, erro);
+      throw erro;
+    }
+
+    const chave = request.headers['idempotency-key'];
+    const idempotencyKey = typeof chave === 'string'
+      && chave.length >= 16 && chave.length <= 128
+      ? chave
+      : uuidv7();
+    const respostaCore = await executarCapacidade({
+      capability: capacidade,
+      parameters: parametrosParaCore(entrada),
+      idempotencyKey,
+      traceId: request.traceId,
+    });
+    await withTenant(auth.tenantId, (tx) => registrarConsumo(tx, auth.tenantId, {
+      projectId,
+      capability: capacidade,
+      idempotencyKey,
+      resposta: respostaCore,
+      workflowRef,
+      originAppCode: dadosGuard.originAppCode,
+      taskType: dadosGuard.taskType,
+      attempt: 0,
+    }));
+
+    reply.header('x-aidia-task-type', resolucao.taskType);
+    reply.header('x-aidia-budget-mode', resolucao.budgetMode);
+    return respostaOpenAI(respostaCore, resolucao.alias);
   });
 
   /** Painel gerencial: somente linhas do tenant autenticado. */

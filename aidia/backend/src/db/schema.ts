@@ -114,6 +114,21 @@ export const guardEvents = pgTable('aidia_guard_events', {
   index('aidia_guard_events_tenant_created_idx').on(t.tenantId, t.createdAt),
 ]);
 
+/** A7: limites por app/task sobrescrevem os padrões globais do guard. */
+export const taskPolicies = pgTable('aidia_task_policies', {
+  id: uuid('id').primaryKey(),
+  tenantId: uuid('tenant_id').notNull(),
+  appCode: text('app_code').notNull(),
+  taskType: text('task_type').notNull(),
+  maxSteps: integer('max_steps').notNull(),
+  maxCostCents: integer('max_cost_cents').notNull(),
+  alertPct: integer('alert_pct').notNull(),
+  createdAt: timestamp('created_at', tempo).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', tempo).notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex('aidia_task_policies_unico').on(t.tenantId, t.appCode, t.taskType),
+]);
+
 export const schema = {
-  plans, subscriptions, projectQuotas, usage, emailOutbox, guardEvents,
+  plans, subscriptions, projectQuotas, usage, emailOutbox, guardEvents, taskPolicies,
 };

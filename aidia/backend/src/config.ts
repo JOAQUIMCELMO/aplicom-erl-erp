@@ -32,7 +32,30 @@ export const config = {
   maxStepsPerWorkflow: intEnv('AIDIA_MAX_STEPS_PER_WORKFLOW', 12, 1, 1_000),
   maxCostCentsPerWorkflow: intEnv('AIDIA_MAX_COST_CENTS_PER_WORKFLOW', 500, 1, 100_000_000),
   alertThresholdPct: intEnv('AIDIA_ALERT_THRESHOLD_PCT', 80, 1, 100),
+  /**
+   * Capacidade do Core usada pelo adaptador do OpenCode. Enquanto não houver
+   * homologação ERL, capacidade de IA permanece bloqueada pelo Core.
+   */
+  openCodeCapability: process.env.AIDIA_OPENCODE_CAPABILITY ?? 'ai.completion',
 } as const;
+
+if (!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){1,2}$/.test(config.openCodeCapability)) {
+  throw new Error('AIDIA_OPENCODE_CAPABILITY deve ser uma capacidade canônica.');
+}
+
+export interface LimiteTask {
+  maxSteps: number;
+  maxCostCents: number;
+  alertPct: number;
+}
+
+/** Tetos de engenharia por tipo de tarefa: limites, nunca preço de modelo. */
+export const limitesTask: Readonly<Record<string, LimiteTask>> = {
+  opencode_fast_search: { maxSteps: 8, maxCostCents: 150, alertPct: 70 },
+  opencode_plan: { maxSteps: 16, maxCostCents: 250, alertPct: 80 },
+  opencode_bash_fix: { maxSteps: 24, maxCostCents: 250, alertPct: 80 },
+  opencode_code_edit: { maxSteps: 40, maxCostCents: 350, alertPct: 80 },
+};
 
 export function isProduction(): boolean {
   return config.appEnv === 'production';

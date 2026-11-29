@@ -89,6 +89,54 @@ export async function enviarAviso(params: {
   return { resposta: corpo, idempotencyKey: params.idempotencyKey };
 }
 
+/** Chamada genérica ao único caminho de execução do Core. Sem segredo local. */
+export async function executarCapacidade(params: {
+  capability: string;
+  parameters: Record<string, unknown>;
+  idempotencyKey: string;
+  traceId: string;
+}): Promise<ExecuteResponse> {
+  if (!capacidadeExecutavel(params.capability)) {
+    throw new AppError(
+      'CAPABILITY_NOT_PUBLISHED',
+      'A capacidade solicitada não está publicada no Core.',
+    );
+  }
+
+  const resposta = await fetch(`${config.coreUrl}/api/v1/services/execute`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      authorization: `Bearer ${await tokenDaMaquina()}`,
+      'idempotency-key': params.idempotencyKey,
+      'x-trace-id': params.traceId,
+    },
+    body: JSON.stringify({
+      capability: params.capability,
+      application_id: config.appCode,
+      parameters: params.parameters,
+    }),
+  });
+  if (!resposta.ok) {
+    throw new AppError('CONNECTOR_UNAVAILABLE', 'O Core não concluiu a execução.');
+  }
+
+  const corpo = (await resposta.json()) as ExecuteResponse;
+  if (
+    corpo.success !== true
+    || corpo.status !== 'completed'
+    || corpo.error !== null
+    || typeof corpo.execution_id !== 'string'
+  ) {
+    throw new AppError('CONNECTOR_UNAVAILABLE', 'O Core não concluiu a execução.');
+  }
+  return corpo;
+}
+
+export function capacidadePublicada(codigo: string): boolean {
+  return capacidadeExecutavel(codigo);
+}
+
 export function limparCacheToken(): void {
   tokenCache = null;
 }

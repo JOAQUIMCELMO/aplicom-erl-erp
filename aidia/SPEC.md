@@ -62,7 +62,7 @@ Especificação da Parte 2. Nenhum código de domínio foi implementado ainda.
 
 ## 7. Alvo normativo — núcleo de FinOps e governança de IA (registrado em 29/11/2026)
 
-> Esta seção registra o **alvo autorizado**. Em 29/11/2026, A1–A3 foram implementados: migração `0002_finops.sql`, guard local em `POST /api/v1/aidia/guard` e painel em `GET /api/v1/aidia/finops/semanal`, com aba FinOps no frontend. A4–A6 permanecem como alvo. As seções 1–6 permanecem integrais. Nada aqui altera o OpenAPI do Core (`3E86111548B18559D8F545E962F17E1A7928422A1905FC9B5C24`), o COLOR STUDIO (ambiente de cores do Vision) ou as fronteiras das seções 2 e 4. O AIDIA é o plano de controle de IA dos 12 aplicativos; o Core continua sendo o único executor de capacidade, guardião dos segredos e fonte do custo; o ERLY continua sendo o agente de linha de frente.
+> Esta seção registra o **alvo autorizado**. Em 29/11/2026, A1–A3 e A7 foram implementados: migrações `0002_finops.sql` e `0003_task_policies.sql`, guard local em `POST /api/v1/aidia/guard`, painel em `GET /api/v1/aidia/finops/semanal`, aba FinOps no frontend e adaptador OpenAI em `POST /api/v1/aidia/openai/chat/completions`. A4–A6 permanecem como alvo. As seções 1–6 permanecem integrais. Nada aqui altera o OpenAPI do Core (`3E86111548B18559D8F545E962F17E1A7928422A1905FC9B5C24`), o COLOR STUDIO (ambiente de cores do Vision) ou as fronteiras das seções 2 e 4. O AIDIA é o plano de controle de IA dos 12 aplicativos; o Core continua sendo o único executor de capacidade, guardião dos segredos e fonte do custo; o ERLY continua sendo o agente de linha de frente.
 
 ### 7.1 Ordem de entrega
 
@@ -72,6 +72,7 @@ Especificação da Parte 2. Nenhum código de domínio foi implementado ainda.
 4. **Evals e drift (A4)** — agregação por `app_code + task_type`, ligando `execution_id` a latência, falha, retry e `quality_score` quando informado.
 5. **Teto por tenant (A5)** — limite por cliente ativo, além do limite por app/projeto.
 6. **Integridade financeira (A6)** — custo ausente permanece `null` e aparece como "não informado pelo Core"; nunca `0`.
+7. **Política por tarefa e adaptador (A7)** — limites de passos/custo por `app_code + task_type`, detecção de erro repetido e adaptador OpenAI→Core sem streaming, sem segredo e sem escolha de modelo no AIDIA.
 
 ### 7.2 Painel Gerencial do AIDIA (alvo)
 
@@ -97,3 +98,17 @@ Condições normativas da consulta acima:
 - **CA-AID-009** — circuit breaker e cota negam antes de qualquer chamada ao Core ou mudança de estado.
 - **CA-AID-010** — toda tabela nova tem `tenant_id uuid`, RLS `ENABLE` + `FORCE`, policy `p_tenant` e `GRANT` à role `aidia_app`.
 - **CA-AID-011** — o painel semanal não expõe consumo entre tenants.
+- **CA-AID-012** — o adaptador OpenAI recusa `stream`, não lê segredo, não escolhe provedor e não altera o OpenAPI do Core.
+- **CA-AID-013** — o tenant do adaptador vem do token validado; `origin_app_code=OPENCODE` é fixo no servidor, nunca informado pelo cliente.
+
+### 7.5 A7 — agente de código no terminal
+
+> `workflow_ref` agrupa uma sessão longa do OpenCode. `task_type` separa leitura rápida de escrita de código. O AIDIA aplica limites e roteamento de política; o Core continua sendo o único executor e único guardião de segredos e catálogo.
+
+Padrões de engenharia (limites, nunca preço de modelo): `opencode_fast_search` 8 passos / 150 centavos / aviso 70%; `opencode_plan` 16 / 250 / 80%; `opencode_bash_fix` 24 / 250 / 80%; `opencode_code_edit` 40 / 350 / 80%. A tabela `aidia_task_policies` sobrescreve esses padrões por tenant, com RLS `ENABLE` + `FORCE` e policy `p_tenant`.
+
+Aliases locais aceitos no adaptador: `aidia-auto-code` → `opencode_code_edit` + `budget_mode=auto`; `aidia-fast-agent` → `opencode_fast_search` + `budget_mode=economy`. São rótulos de política, não modelos de provedor e não entram no catálogo.
+
+O adaptador `POST /api/v1/aidia/openai/chat/completions` usa corpo OpenAI estrito (sem `stream`), exige `x-aidia-project-id`, aceita `x-session-id` opcional e deriva `workflow_ref` por hash opaco quando o cabeçalho falta. O tenant vem do token, a origem é fixa `OPENCODE`, e a chamada só é feita se a capacidade estiver homologada no Core; caso contrário, `403 CAPABILITY_NOT_PUBLISHED`. O custo registrado é o devolvido pelo Core.
+
+Fora do escopo: modelos nomeados no AIDIA, Vault, chaves de provedor, Edge Function, `esm.sh`, ledger paralelo, cache de resposta, escolha de modelo por ML e streaming SSE.

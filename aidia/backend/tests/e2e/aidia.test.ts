@@ -13,7 +13,7 @@ import { adminDb, resetDb } from '../../../../aplicom-core/tests/helpers/db.js';
 import { seedFase1 } from '../../../../aplicom-core/tests/helpers/seed.js';
 import { limparCacheToken } from '../../src/core/client.js';
 import { fecharBanco, withTenant } from '../../src/db/client.js';
-import { emailOutbox, guardEvents, usage } from '../../src/db/schema.js';
+import { emailOutbox, guardEvents, taskPolicies, usage } from '../../src/db/schema.js';
 import { app as aidiaApp } from '../../src/server/app.js';
 import { atualizarFinops, limparEventosGuard, resetAidiaDb } from '../helpers/db.js';
 
@@ -79,13 +79,18 @@ async function contarExecucoes(): Promise<number> {
   return linhas.length;
 }
 
-async function criarPlano(codigo: string, requestLimit: number, token = tokenA) {
+async function criarPlano(
+  codigo: string,
+  requestLimit: number,
+  token = tokenA,
+  tokenLimit = 1_000_000,
+) {
   const resposta = await post(`${PREFIXO}/planos`, {
     code: codigo,
     name: `Plano ${codigo}`,
     description: 'Plano de teste da AIDIA',
     request_limit: requestLimit,
-    token_limit: 1_000_000,
+    token_limit: tokenLimit,
     price_cents: 4_900,
     billing_period: 'mensal',
   }, token);
@@ -296,6 +301,130 @@ describe('APLICOM AIDIA — fatia vertical com Core real', () => {
 
     // Esta suíte compartilha estado entre testes: remove só os dados deste caso.
     await limparEventosGuard('wf-erly-teste');
+  });
+
+  it('A7 aplica política por task_type, detecta erro repetido e fecha o adaptador OpenAI', async () => {
+    const planoA7 = await criarPlano('A7-TESTE', 50, tokenA, 5_000_000);
+    const novaAssinatura = await post(`${PREFIXO}/assinatura`, {
+      plano_id: planoA7.id, efeito_imediato: true,
+    });
+    expect(novaAssinatura.statusCode).toBe(200);
+    const assinatura = novaAssinatura.json() as { id: string };
+    const projeto = uuidv7();
+    const cota = await post(`${PREFIXO}/cotas`, {
+      subscription_id: assinatura.id,
+      project_id: projeto,
+      request_limit: 15,
+      token_limit: 500_000,
+    });
+    expect(cota.statusCode).toBe(201);
+
+    const politica = await aidiaApp.inject({
+      method: 'PUT', url: `${PREFIXO}/politicas`,
+      headers: auth(tokenA),
+      payload: {
+        tenant_id: tenantA,
+        app_code: 'ERLY',
+        task_type: 'opencode_code_edit',
+        max_steps: 3,
+        max_cost_cents: 500,
+        alert_pct: 80,
+      },
+    });
+    expect(politica.statusCode).toBe(200);
+    expect(politica.json()).toMatchObject({
+      appCode: 'ERLY', taskType: 'opencode_code_edit', maxSteps: 3,
+    });
+
+    const base = {
+      project_id: projeto,
+      workflow_ref: 'wf-a7-politica',
+      origin_app_code: 'ERLY',
+      task_type: 'opencode_code_edit',
+      recipient: 'dev@empresa-a.com',
+      subject: 'Política A7',
+      message: 'Passo de engenharia.',
+    };
+    const guardInicial = await post(`${PREFIXO}/guard`, {
+      ...base, capability: 'email.send',
+    });
+    expect(guardInicial.statusCode).toBe(200);
+    expect(guardInicial.json()).toMatchObject({
+      limitePassosWorkflow: 3, origemLimite: 'tabela',
+    });
+
+    for (const indice of [1, 2, 3]) {
+      const resposta = await post(`${PREFIXO}/avisos`, {
+        ...base, idempotency_key: `a7-passo-${indice}-${uuidv7()}`,
+      });
+      expect(resposta.statusCode).toBe(200);
+    }
+    const guardBloqueado = await post(`${PREFIXO}/guard`, {
+      ...base, capability: 'email.send',
+    });
+    expect(guardBloqueado.statusCode).toBe(429);
+    expect(guardBloqueado.json().error).toMatchObject({
+      code: 'QUOTA_EXCEEDED',
+      details: { motivo: 'BLOCKED_LOOP', tipo: 'LIMITE_WORKFLOW', limitePassos: 3 },
+    });
+
+    const erroBase = {
+      ...base,
+      workflow_ref: 'wf-a7-erro',
+      primary_error_code: 'TS2322',
+    };
+    const primeiroErro = await post(`${PREFIXO}/avisos`, {
+      ...erroBase, idempotency_key: `a7-erro-1-${uuidv7()}`,
+    });
+    expect(primeiroErro.statusCode).toBe(200);
+    const segundoErro = await post(`${PREFIXO}/avisos`, {
+      ...erroBase, idempotency_key: `a7-erro-2-${uuidv7()}`,
+    });
+    expect(segundoErro.statusCode).toBe(429);
+    expect(segundoErro.json().error.details).toMatchObject({ tipo: 'ERRO_REPETIDO' });
+
+    const erroRepetido = await post(`${PREFIXO}/guard`, {
+      ...erroBase, capability: 'email.send',
+    });
+    expect(erroRepetido.statusCode).toBe(429);
+    expect(erroRepetido.json().error).toMatchObject({
+      code: 'QUOTA_EXCEEDED',
+      details: { motivo: 'BLOCKED_LOOP', tipo: 'ERRO_REPETIDO', primaryErrorCode: 'TS2322' },
+    });
+
+    const adaptador = await aidiaApp.inject({
+      method: 'POST', url: `${PREFIXO}/openai/chat/completions`,
+      headers: {
+        ...auth(tokenA),
+        'x-aidia-project-id': projeto,
+        'x-session-id': 'sessao-a7',
+      },
+      payload: {
+        model: 'aidia-fast-agent',
+        messages: [{ role: 'user', content: 'Explique este trecho' }],
+      },
+    });
+    expect(adaptador.statusCode).toBe(403);
+    expect(adaptador.json().error.code).toBe('CAPABILITY_NOT_PUBLISHED');
+
+    const streaming = await aidiaApp.inject({
+      method: 'POST', url: `${PREFIXO}/openai/chat/completions`,
+      headers: { ...auth(tokenA), 'x-aidia-project-id': projeto },
+      payload: {
+        model: 'aidia-auto-code',
+        messages: [{ role: 'user', content: 'oi' }],
+        stream: true,
+      },
+    });
+    expect(streaming.statusCode).toBe(400);
+    expect(streaming.json().error.code).toBe('INVALID_REQUEST');
+
+    await limparEventosGuard('wf-a7-politica');
+    await limparEventosGuard('wf-a7-erro');
+    await withTenant(tenantA, (tx) => tx.delete(taskPolicies).where(and(
+      eq(taskPolicies.appCode, 'ERLY'),
+      eq(taskPolicies.taskType, 'opencode_code_edit'),
+    )));
   });
 
   it('rateia cota por projeto, bloqueia excesso e preserva idempotência', async () => {

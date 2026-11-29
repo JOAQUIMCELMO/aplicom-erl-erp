@@ -1,13 +1,14 @@
-import { and, eq, gte } from 'drizzle-orm';
+import { and, desc, eq, gte } from 'drizzle-orm';
 import { uuidv7 } from 'uuidv7';
-import { config } from '../config.js';
+import { config, limitesTask, type LimiteTask } from '../config.js';
 import { withTenant, type TenantDb } from '../db/client.js';
-import { guardEvents, usage } from '../db/schema.js';
+import { guardEvents, taskPolicies, usage } from '../db/schema.js';
 import { AppError } from '../errors.js';
 import { origemApp, textoOpaco, tipoDeTarefa } from './consumo.js';
 import { verificarCota, type VerificacaoCota } from './cotas.js';
 
 export type BudgetMode = 'auto' | 'economy' | 'strict_primary';
+export type OrigemLimite = 'tabela' | 'padrao_task' | 'config';
 
 export interface EntradaGuard {
   projectId: string;
@@ -17,6 +18,8 @@ export interface EntradaGuard {
   unidadeNegocioRef?: string | null;
   taskType?: string | null;
   budgetMode?: BudgetMode;
+  /** Código do último erro ainda não registrado, para detectar repetição. */
+  primaryErrorCode?: string | null;
 }
 
 export interface ResultadoGuard extends VerificacaoCota {
@@ -27,8 +30,9 @@ export interface ResultadoGuard extends VerificacaoCota {
   custoWorkflowCentavos: number | null;
   limitePassosWorkflow: number;
   limiteCustoWorkflowCentavos: number;
-  avisoOrcamento: boolean;
   limiteAvisoPct: number;
+  origemLimite: OrigemLimite;
+  avisoOrcamento: boolean;
   budgetMode: BudgetMode;
   degradacaoPermitida: boolean;
 }
@@ -55,9 +59,40 @@ export async function registrarEventoBloqueio(evento: EventoBloqueio): Promise<v
   }));
 }
 
+async function obterLimite(
+  tx: TenantDb,
+  tenantId: string,
+  originAppCode: string | null,
+  taskType: string | null,
+): Promise<{ limite: LimiteTask; origem: OrigemLimite }> {
+  const global: LimiteTask = {
+    maxSteps: config.maxStepsPerWorkflow,
+    maxCostCents: config.maxCostCentsPerWorkflow,
+    alertPct: config.alertThresholdPct,
+  };
+  if (originAppCode === null || taskType === null) return { limite: global, origem: 'config' };
+
+  const [politica] = await tx.select({
+    maxSteps: taskPolicies.maxSteps,
+    maxCostCents: taskPolicies.maxCostCents,
+    alertPct: taskPolicies.alertPct,
+  }).from(taskPolicies).where(and(
+    eq(taskPolicies.tenantId, tenantId),
+    eq(taskPolicies.appCode, originAppCode),
+    eq(taskPolicies.taskType, taskType),
+  )).limit(1);
+  if (politica) return { limite: politica, origem: 'tabela' };
+
+  const padrao = limitesTask[taskType];
+  return padrao
+    ? { limite: padrao, origem: 'padrao_task' }
+    : { limite: global, origem: 'config' };
+}
+
 /**
- * A2: compõe a cota contratada com o circuit breaker por workflow e o aviso
- * antecipado de orçamento. Nega antes do Core; nenhum preço é calculado aqui.
+ * A2/A7: compõe a cota contratada com o circuit breaker por workflow,
+ * política por app/task e detecção de erro repetido. Nega antes do Core;
+ * nenhum preço é calculado aqui.
  */
 export async function verificarGuard(
   tx: TenantDb,
@@ -69,11 +104,13 @@ export async function verificarGuard(
   const originAppCode = origemApp(entrada.originAppCode);
   const taskType = tipoDeTarefa(entrada.taskType);
   textoOpaco(entrada.unidadeNegocioRef, 128, 'unidade_negocio_ref');
+  const codigoErroAtual = textoOpaco(entrada.primaryErrorCode, 80, 'primary_error_code');
 
+  const { limite, origem } = await obterLimite(tx, tenantId, originAppCode, taskType);
   const budgetMode = entrada.budgetMode ?? 'auto';
   const limiteAvisoPct = budgetMode === 'economy'
-    ? Math.max(1, config.alertThresholdPct - 10)
-    : config.alertThresholdPct;
+    ? Math.max(1, limite.alertPct - 10)
+    : limite.alertPct;
   const usoRequests = cota.limiteRequests > 0
     ? (cota.usadoRequests / cota.limiteRequests) * 100
     : 0;
@@ -87,11 +124,12 @@ export async function verificarGuard(
   if (workflowRef !== null) {
     const registros = await tx.select({
       custo: usage.costInternalCents,
+      erro: usage.primaryErrorCode,
     }).from(usage).where(and(
       eq(usage.tenantId, tenantId),
       eq(usage.workflowRef, workflowRef),
       gte(usage.createdAt, new Date(cota.ciclo.startsAt)),
-    ));
+    )).orderBy(desc(usage.createdAt));
     passosWorkflow = registros.length;
     const custos = registros
       .map((registro) => registro.custo)
@@ -99,18 +137,33 @@ export async function verificarGuard(
     custoWorkflowCentavos = custos.length > 0
       ? custos.reduce((soma, custo) => soma + custo, 0)
       : null;
+
+    const ultimoErro = registros[0]?.erro ?? null;
+    const erroAnterior = registros[1]?.erro ?? null;
+    const erroRepetido = (codigoErroAtual !== null && codigoErroAtual === ultimoErro)
+      || (ultimoErro !== null && ultimoErro === erroAnterior);
+    if (erroRepetido) {
+      throw new AppError('QUOTA_EXCEEDED', 'O fluxo repetiu o mesmo erro; ciclo interrompido.', {
+        motivo: 'BLOCKED_LOOP',
+        tipo: 'ERRO_REPETIDO',
+        workflowRef,
+        primaryErrorCode: codigoErroAtual ?? ultimoErro,
+      });
+    }
+
     if (
-      passosWorkflow >= config.maxStepsPerWorkflow
-      || (custoWorkflowCentavos !== null
-        && custoWorkflowCentavos >= config.maxCostCentsPerWorkflow)
+      passosWorkflow >= limite.maxSteps
+      || (custoWorkflowCentavos !== null && custoWorkflowCentavos >= limite.maxCostCents)
     ) {
       throw new AppError('QUOTA_EXCEEDED', 'O fluxo atingiu o limite de segurança contra loops.', {
         motivo: 'BLOCKED_LOOP',
+        tipo: 'LIMITE_WORKFLOW',
         workflowRef,
         passosWorkflow,
         custoWorkflowCentavos,
-        limitePassos: config.maxStepsPerWorkflow,
-        limiteCustoCentavos: config.maxCostCentsPerWorkflow,
+        limitePassos: limite.maxSteps,
+        limiteCustoCentavos: limite.maxCostCents,
+        origemLimite: origem,
       });
     }
   }
@@ -122,10 +175,11 @@ export async function verificarGuard(
     taskType,
     passosWorkflow,
     custoWorkflowCentavos,
-    limitePassosWorkflow: config.maxStepsPerWorkflow,
-    limiteCustoWorkflowCentavos: config.maxCostCentsPerWorkflow,
-    avisoOrcamento,
+    limitePassosWorkflow: limite.maxSteps,
+    limiteCustoWorkflowCentavos: limite.maxCostCents,
     limiteAvisoPct,
+    origemLimite: origem,
+    avisoOrcamento,
     budgetMode,
     degradacaoPermitida: budgetMode !== 'strict_primary',
   };
