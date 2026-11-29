@@ -13,9 +13,9 @@ import { adminDb, resetDb } from '../../../../aplicom-core/tests/helpers/db.js';
 import { seedFase1 } from '../../../../aplicom-core/tests/helpers/seed.js';
 import { limparCacheToken } from '../../src/core/client.js';
 import { fecharBanco, withTenant } from '../../src/db/client.js';
-import { emailOutbox } from '../../src/db/schema.js';
+import { emailOutbox, guardEvents, usage } from '../../src/db/schema.js';
 import { app as aidiaApp } from '../../src/server/app.js';
-import { resetAidiaDb } from '../helpers/db.js';
+import { atualizarFinops, limparEventosGuard, resetAidiaDb } from '../helpers/db.js';
 
 type Seed = Awaited<ReturnType<typeof seedFase1>>;
 
@@ -208,6 +208,94 @@ describe('APLICOM AIDIA — fatia vertical com Core real', () => {
     });
     expect(divergente.statusCode).toBe(403);
     expect(divergente.json().error.code).toBe('TENANT_MISMATCH');
+  });
+
+  it('registra metadado de workflow, aplica guard e expõe o painel semanal', async () => {
+    const planoGuard = await criarPlano('GUARD-TESTE', 20);
+    const assinatura = await post(`${PREFIXO}/assinatura`, {
+      plano_id: planoGuard.id, efeito_imediato: true,
+    });
+    expect(assinatura.statusCode).toBe(200);
+    const projetoGuard = uuidv7();
+    const cota = await post(`${PREFIXO}/cotas`, {
+      subscription_id: assinatura.json().id,
+      project_id: projetoGuard,
+      request_limit: 10,
+      token_limit: 1_000_000,
+    });
+    expect(cota.statusCode).toBe(201);
+
+    const metadado = {
+      project_id: projetoGuard,
+      workflow_ref: 'wf-erly-teste',
+      origin_app_code: 'ERLY',
+      task_type: 'erly_intent_router',
+      budget_mode: 'economy',
+    };
+    const guard = await post(`${PREFIXO}/guard`, {
+      ...metadado, capability: 'email.send',
+    });
+    expect(guard.statusCode).toBe(200);
+    expect(guard.json()).toMatchObject({
+      permitido: true,
+      workflowRef: 'wf-erly-teste',
+      originAppCode: 'ERLY',
+      budgetMode: 'economy',
+      limiteAvisoPct: 70,
+      degradacaoPermitida: true,
+    });
+
+    const base = {
+      project_id: projetoGuard,
+      recipient: 'usuario@empresa-a.com',
+      subject: 'Aviso FinOps',
+      message: 'Fluxo de teste do guard.',
+      ...metadado,
+    };
+    const primeiro = await post(`${PREFIXO}/avisos`, {
+      ...base, idempotency_key: `wf-1-${uuidv7()}`,
+    });
+    const segundo = await post(`${PREFIXO}/avisos`, {
+      ...base, idempotency_key: `wf-2-${uuidv7()}`,
+    });
+    expect(primeiro.statusCode).toBe(200);
+    expect(segundo.statusCode).toBe(200);
+    expect(primeiro.json()).toMatchObject({
+      workflowRef: 'wf-erly-teste', originAppCode: 'ERLY',
+      taskType: 'erly_intent_router', attempt: 0,
+    });
+
+    const terceiro = await post(`${PREFIXO}/guard`, {
+      ...metadado, capability: 'email.send',
+    });
+    expect(terceiro.statusCode).toBe(429);
+    expect(terceiro.json().error).toMatchObject({
+      code: 'QUOTA_EXCEEDED', details: { motivo: 'BLOCKED_LOOP' },
+    });
+
+    const eventos = await withTenant(tenantA, (tx) => tx.select().from(guardEvents)
+      .where(eq(guardEvents.workflowRef, 'wf-erly-teste')));
+    expect(eventos).toHaveLength(1);
+    expect(eventos[0]?.reason).toBe('BLOCKED_LOOP');
+
+    const registros = await withTenant(tenantA, (tx) => tx.select().from(usage)
+      .where(eq(usage.workflowRef, 'wf-erly-teste')));
+    expect(registros).toHaveLength(2);
+    expect(registros[0]).toMatchObject({ originAppCode: 'ERLY', attempt: 0 });
+
+    await atualizarFinops();
+    const painel = await get(`${PREFIXO}/finops/semanal`);
+    expect(painel.statusCode).toBe(200);
+    expect(painel.json()).toMatchObject({ periodo: 'ultimos_7_dias' });
+    const item = (painel.json() as {
+      itens: Array<{ appCode: string; taskType: string; blockedCount: number }>;
+    }).itens.find((linha) => linha.appCode === 'ERLY');
+    expect(item).toMatchObject({
+      appCode: 'ERLY', taskType: 'erly_intent_router', blockedCount: 1,
+    });
+
+    // Esta suíte compartilha estado entre testes: remove só os dados deste caso.
+    await limparEventosGuard('wf-erly-teste');
   });
 
   it('rateia cota por projeto, bloqueia excesso e preserva idempotência', async () => {

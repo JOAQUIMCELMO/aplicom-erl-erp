@@ -64,6 +64,14 @@ export const usage = pgTable('aidia_usage', {
   tokens: integer('tokens').notNull().default(0),
   costInternalCents: integer('cost_internal_cents'),
   chargeAllocatedCents: integer('charge_allocated_cents'),
+  /** Metadado opaco: sem PII, sem preço calculado localmente. */
+  workflowRef: text('workflow_ref'),
+  originAppCode: text('origin_app_code'),
+  unidadeNegocioRef: text('unidade_negocio_ref'),
+  taskType: text('task_type'),
+  attempt: integer('attempt').notNull().default(0),
+  primaryErrorCode: text('primary_error_code'),
+  latencyMs: integer('latency_ms'),
   createdAt: timestamp('created_at', tempo).notNull().defaultNow(),
 }, (t) => [
   uniqueIndex('aidia_usage_tenant_idempotency_uq').on(t.tenantId, t.idempotencyKey),
@@ -92,6 +100,20 @@ export const emailOutbox = pgTable('email_outbox', {
   index('email_outbox_tenant_status_idx').on(t.tenantId, t.status),
 ]);
 
+/** Auditoria append-only das negativas do guard local (cota e circuit breaker). */
+export const guardEvents = pgTable('aidia_guard_events', {
+  id: uuid('id').primaryKey(),
+  tenantId: uuid('tenant_id').notNull(),
+  projectId: uuid('project_id').notNull(),
+  originAppCode: text('origin_app_code'),
+  taskType: text('task_type'),
+  workflowRef: text('workflow_ref'),
+  reason: text('reason').notNull(),
+  createdAt: timestamp('created_at', tempo).notNull().defaultNow(),
+}, (t) => [
+  index('aidia_guard_events_tenant_created_idx').on(t.tenantId, t.createdAt),
+]);
+
 export const schema = {
-  plans, subscriptions, projectQuotas, usage, emailOutbox,
+  plans, subscriptions, projectQuotas, usage, emailOutbox, guardEvents,
 };

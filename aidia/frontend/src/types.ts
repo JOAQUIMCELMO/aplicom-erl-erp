@@ -52,6 +52,28 @@ export interface Relatorio {
   itens: ItemConsumo[];
 }
 
+export interface ItemPainelFinops {
+  appCode: string;
+  taskType: string;
+  totalRequests: number;
+  totalWorkflows: number;
+  activeProjects: number;
+  sumTokens: number;
+  weeklyCostBrl: number | null;
+  mtdCostBrl: number | null;
+  projectedMonthEndBrl: number | null;
+  p95LatencyMs: number | null;
+  retryCount: number;
+  blockedCount: number;
+}
+
+export interface PainelFinops {
+  periodo: 'ultimos_7_dias';
+  itens: ItemPainelFinops[];
+  geradoEm: string | null;
+  aviso: string;
+}
+
 export interface ModelosPublicados {
   modelos: readonly { code: string; status: string }[];
   situacao: string;

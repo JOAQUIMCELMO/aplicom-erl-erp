@@ -12,6 +12,13 @@ export interface DadosConsumo {
   idempotencyKey: string;
   resposta: ExecuteResponse;
   agora?: Date;
+  /** Referências opacas; nenhuma delas contém dado pessoal. */
+  workflowRef?: string | null;
+  originAppCode?: string | null;
+  unidadeNegocioRef?: string | null;
+  taskType?: string | null;
+  attempt?: number;
+  primaryErrorCode?: string | null;
 }
 
 export interface ConsumoRegistrado {
@@ -21,12 +28,46 @@ export interface ConsumoRegistrado {
   traceId: string;
   costInternalCents: number | null;
   chargeAllocatedCents: number | null;
+  workflowRef: string | null;
+  originAppCode: string | null;
+  taskType: string | null;
+  attempt: number;
+  latencyMs: number | null;
   reaproveitado: boolean;
 }
 
 /** Nenhum valor é calculado localmente: só o que o Core devolveu, ou null. */
 function inteiroDeCore(valor: unknown): number | null {
   return typeof valor === 'number' && Number.isSafeInteger(valor) && valor >= 0 ? valor : null;
+}
+
+export function textoOpaco(valor: unknown, max: number, nome: string): string | null {
+  if (valor === undefined || valor === null) return null;
+  if (typeof valor !== 'string') {
+    throw new AppError('INVALID_REQUEST', `${nome} deve ser texto.`);
+  }
+  const texto = valor.trim();
+  if (texto.length === 0) return null;
+  if (texto.length > max || /[\u0000-\u001f\u007f]/.test(texto)) {
+    throw new AppError('INVALID_REQUEST', `${nome} é inválido.`);
+  }
+  return texto;
+}
+
+export function origemApp(valor: unknown): string | null {
+  const texto = textoOpaco(valor, 40, 'origin_app_code');
+  if (texto !== null && !/^[A-Z][A-Z0-9_]{1,39}$/.test(texto)) {
+    throw new AppError('INVALID_REQUEST', 'origin_app_code é inválido.');
+  }
+  return texto;
+}
+
+export function tipoDeTarefa(valor: unknown): string | null {
+  const texto = textoOpaco(valor, 80, 'task_type');
+  if (texto !== null && !/^[a-z][a-z0-9_]*(\.[a-z0-9_]+){0,2}$/.test(texto)) {
+    throw new AppError('INVALID_REQUEST', 'task_type é inválido.');
+  }
+  return texto;
 }
 
 function paraConsumo(
@@ -40,6 +81,11 @@ function paraConsumo(
     traceId: registro.traceId,
     costInternalCents: registro.costInternalCents,
     chargeAllocatedCents: registro.chargeAllocatedCents,
+    workflowRef: registro.workflowRef,
+    originAppCode: registro.originAppCode,
+    taskType: registro.taskType,
+    attempt: registro.attempt,
+    latencyMs: registro.latencyMs,
     reaproveitado,
   };
 }
@@ -79,6 +125,10 @@ export async function registrarConsumo(
     throw new AppError('NOT_ENTITLED', 'Não há assinatura ativa para registrar consumo.');
   }
 
+  const attempt = dados.attempt ?? 0;
+  if (!Number.isSafeInteger(attempt) || attempt < 0) {
+    throw new AppError('INVALID_REQUEST', 'attempt deve ser inteiro não negativo.');
+  }
   const dadosCore = dados.resposta.data ?? {};
   const [registro] = await tx.insert(usage).values({
     id: uuidv7(),
@@ -92,6 +142,13 @@ export async function registrarConsumo(
     tokens: inteiroDeCore(dadosCore['tokens']) ?? 0,
     costInternalCents: inteiroDeCore(dadosCore['cost_internal_cents']),
     chargeAllocatedCents: inteiroDeCore(dadosCore['charge_allocated_cents']),
+    workflowRef: textoOpaco(dados.workflowRef, 128, 'workflow_ref'),
+    originAppCode: origemApp(dados.originAppCode),
+    unidadeNegocioRef: textoOpaco(dados.unidadeNegocioRef, 128, 'unidade_negocio_ref'),
+    taskType: tipoDeTarefa(dados.taskType),
+    attempt,
+    primaryErrorCode: textoOpaco(dados.primaryErrorCode, 80, 'primary_error_code'),
+    latencyMs: inteiroDeCore(dados.resposta.duration_ms),
     createdAt: agora,
   }).returning();
 

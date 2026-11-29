@@ -62,3 +62,4 @@ process.env.AIDIA_PORT = '3011';
 process.env.APLICOM_CORE_URL = 'http://127.0.0.1:55470';
 process.env.APLICOM_CLIENT_ID = 'aidia.empresa-a';
 process.env.APLICOM_CLIENT_SECRET = 'segredo-teste';
+process.env.AIDIA_MAX_STEPS_PER_WORKFLOW = '2';

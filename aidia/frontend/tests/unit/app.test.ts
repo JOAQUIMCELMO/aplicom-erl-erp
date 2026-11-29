@@ -32,6 +32,17 @@ function clienteFalso(): ClienteAidia {
       },
       itens: [],
     })),
+    finopsSemanal: vi.fn(async () => ({
+      periodo: 'ultimos_7_dias' as const,
+      itens: [{
+        appCode: 'ERLY', taskType: 'erly_intent_router',
+        totalRequests: 3, totalWorkflows: 1, activeProjects: 1, sumTokens: 90,
+        weeklyCostBrl: 0.5, mtdCostBrl: 0.5, projectedMonthEndBrl: 3,
+        p95LatencyMs: 120, retryCount: 0, blockedCount: 0,
+      }],
+      geradoEm: '2026-11-29T12:00:00.000Z',
+      aviso: 'Valores financeiros são os devolvidos pelo Core.',
+    })),
     assinar: vi.fn(async () => ({}) as never),
   };
 }
@@ -122,5 +133,26 @@ describe('AIDIA frontend — fluxo de tela', () => {
     await ciclo();
 
     expect(cliente.assinar).toHaveBeenCalledWith('plano-1', true);
+  });
+
+  it('abre o painel de FinOps sem CSS local nem chamada a provedor', async () => {
+    const cliente = clienteFalso();
+    const armazenamento = armazenamentoMemoria();
+    armazenamento.salvar('token-teste');
+    criarApp(root, {
+      configuracao,
+      coreAuth: coreFalso(),
+      armazenamento,
+      clienteFactory: () => cliente,
+    }).iniciar();
+    await ciclo();
+
+    (root.querySelector('[data-secao="finops"]') as HTMLElement).click();
+    await ciclo();
+
+    expect(cliente.finopsSemanal).toHaveBeenCalled();
+    expect(root.innerHTML).toContain('Painel gerencial de FinOps');
+    expect(root.innerHTML).toContain('ERLY');
+    expect(root.innerHTML).not.toContain('style=');
   });
 });

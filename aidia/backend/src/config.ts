@@ -29,6 +29,9 @@ export const config = {
   issuer: process.env.JWT_ISSUER ?? 'aplicom',
   audience: process.env.JWT_AUDIENCE ?? 'aplicom-core',
   port: intEnv('AIDIA_PORT', 3011, 1, 65_535),
+  maxStepsPerWorkflow: intEnv('AIDIA_MAX_STEPS_PER_WORKFLOW', 12, 1, 1_000),
+  maxCostCentsPerWorkflow: intEnv('AIDIA_MAX_COST_CENTS_PER_WORKFLOW', 500, 1, 100_000_000),
+  alertThresholdPct: intEnv('AIDIA_ALERT_THRESHOLD_PCT', 80, 1, 100),
 } as const;
 
 export function isProduction(): boolean {

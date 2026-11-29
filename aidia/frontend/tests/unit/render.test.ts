@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  renderConsumo, renderHomologacao, renderLogin, renderMfa, renderPlanos,
-  renderShell, texto,
+  renderConsumo, renderFinops, renderHomologacao, renderLogin, renderMfa,
+  renderPlanos, renderShell, texto,
 } from '../../src/ui/render.js';
 
 describe('AIDIA frontend — renderização APLICOM_V1', () => {
@@ -73,5 +73,25 @@ describe('AIDIA frontend — renderização APLICOM_V1', () => {
     }, []);
     expect(consumo).toContain('<caption');
     expect(consumo).toContain('scope="col"');
+  });
+
+  it('FinOps mostra ranking, projeção e custo não informado pelo Core', () => {
+    const html = renderFinops({
+      periodo: 'ultimos_7_dias',
+      geradoEm: '2026-11-29T12:00:00.000Z',
+      aviso: 'Valores financeiros são os devolvidos pelo Core.',
+      itens: [{
+        appCode: 'ERLY', taskType: 'erly_intent_router', totalRequests: 2,
+        totalWorkflows: 1, activeProjects: 1, sumTokens: 40,
+        weeklyCostBrl: null, mtdCostBrl: null, projectedMonthEndBrl: null,
+        p95LatencyMs: 150, retryCount: 1, blockedCount: 2,
+      }],
+    });
+    expect(html).toContain('<caption');
+    expect(html).toContain('scope="col"');
+    expect(html).toContain('ERLY');
+    expect(html).toContain('não informado pelo Core');
+    expect(html).toContain('Projeção');
+    expect(html).not.toContain('style=');
   });
 });

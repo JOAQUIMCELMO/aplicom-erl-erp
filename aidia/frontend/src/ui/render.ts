@@ -1,8 +1,8 @@
 import type {
-  Assinatura, Cota, ModelosPublicados, Plano, Relatorio,
+  Assinatura, Cota, ModelosPublicados, PainelFinops, Plano, Relatorio,
 } from '../types.js';
 
-export type Secao = 'planos' | 'consumo' | 'homologacao';
+export type Secao = 'planos' | 'consumo' | 'finops' | 'homologacao';
 export type Vista = 'login' | 'mfa' | 'app';
 
 export interface Mensagem { tipo: 'erro' | 'aviso'; texto: string }
@@ -144,6 +144,50 @@ export function renderConsumo(relatorio: Relatorio | null, cotas: Cota[]): strin
     </div>`;
 }
 
+function custoBrl(valor: number | null): string {
+  return valor === null ? 'não informado pelo Core' : moeda(Math.round(valor * 100));
+}
+
+export function renderFinops(painel: PainelFinops | null): string {
+  if (!painel) return '<p class="cm-muted">Selecione o painel de FinOps.</p>';
+  const linhas = painel.itens.map((item) => `
+    <tr>
+      <td>${texto(item.appCode)}</td>
+      <td>${texto(item.taskType)}</td>
+      <td>${texto(item.totalRequests)}</td>
+      <td>${texto(item.totalWorkflows)}</td>
+      <td>${texto(item.sumTokens)}</td>
+      <td>${custoBrl(item.weeklyCostBrl)}</td>
+      <td>${custoBrl(item.mtdCostBrl)}</td>
+      <td>${custoBrl(item.projectedMonthEndBrl)}</td>
+      <td>${item.p95LatencyMs === null ? '—' : texto(Math.round(item.p95LatencyMs))}</td>
+      <td>${texto(item.retryCount)}</td>
+      <td>${texto(item.blockedCount)}</td>
+    </tr>`).join('');
+
+  return `
+    <div class="cm-sections">
+      <h2 class="cm-heading">Painel gerencial de FinOps</h2>
+      <p class="cm-muted">
+        Ranking de gasto nos últimos 7 dias ·
+        ${painel.geradoEm ? texto(painel.geradoEm) : 'sem atualização'}
+      </p>
+      <div class="cm-alert cm-alert--info">${texto(painel.aviso)}</div>
+      <table class="cm-table">
+        <caption class="cm-muted">Gasto por aplicativo e fluxo, com projeção de fechamento</caption>
+        <thead><tr>
+          <th scope="col">Aplicativo</th><th scope="col">Fluxo</th>
+          <th scope="col">Requisições</th><th scope="col">Workflows</th>
+          <th scope="col">Tokens</th><th scope="col">Custo semanal</th>
+          <th scope="col">Custo no mês</th><th scope="col">Projeção</th>
+          <th scope="col">P95 (ms)</th><th scope="col">Retries</th>
+          <th scope="col">Bloqueios</th>
+        </tr></thead>
+        <tbody>${linhas || '<tr><td colspan="11">Nenhum consumo no período.</td></tr>'}</tbody>
+      </table>
+    </div>`;
+}
+
 export function renderHomologacao(modelos: ModelosPublicados | null): string {
   return `
     <div class="cm-sections">
@@ -176,6 +220,7 @@ export function renderShell(
       <nav class="cm-shell__nav cm-inline" aria-label="Seções">
         ${aba('planos', 'Planos')}
         ${aba('consumo', 'Consumo')}
+        ${aba('finops', 'FinOps')}
         ${aba('homologacao', 'Homologação')}
         <button class="cm-button cm-button--quiet" data-sair="1" type="button">Sair</button>
       </nav>

@@ -5,11 +5,11 @@ import {
 } from '../auth/session.js';
 import { lerConfig, type Configuracao } from '../config.js';
 import type {
-  Assinatura, Cota, ModelosPublicados, Plano, Relatorio,
+  Assinatura, Cota, ModelosPublicados, PainelFinops, Plano, Relatorio,
 } from '../types.js';
 import {
-  renderConsumo, renderHomologacao, renderLogin, renderMfa, renderPlanos, renderShell,
-  type Mensagem, type Secao, type Vista,
+  renderConsumo, renderFinops, renderHomologacao, renderLogin, renderMfa,
+  renderPlanos, renderShell, type Mensagem, type Secao, type Vista,
 } from './render.js';
 
 interface Dados {
@@ -18,6 +18,7 @@ interface Dados {
   modelos?: ModelosPublicados;
   relatorio?: Relatorio;
   cotas?: Cota[];
+  finops?: PainelFinops;
 }
 
 interface Estado {
@@ -79,6 +80,8 @@ export function criarApp(root: HTMLElement, dependencias: Dependencias = {}): Ap
         return renderPlanos(estado.dados.planos ?? [], estado.dados.assinatura ?? null);
       case 'consumo':
         return renderConsumo(estado.dados.relatorio ?? null, estado.dados.cotas ?? []);
+      case 'finops':
+        return renderFinops(estado.dados.finops ?? null);
       case 'homologacao':
         return renderHomologacao(estado.dados.modelos ?? null);
     }
@@ -134,6 +137,8 @@ export function criarApp(root: HTMLElement, dependencias: Dependencias = {}): Ap
         ]);
         estado.dados.relatorio = relatorio;
         estado.dados.cotas = cotas;
+      } else if (secao === 'finops') {
+        estado.dados.finops = await cliente.finopsSemanal();
       } else {
         estado.dados.modelos = await cliente.listarModelos();
       }

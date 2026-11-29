@@ -1,6 +1,6 @@
 import type { FetchImpl } from '../auth/core-auth.js';
 import type {
-  Assinatura, Cota, ModelosPublicados, Plano, Relatorio,
+  Assinatura, Cota, ModelosPublicados, PainelFinops, Plano, Relatorio,
 } from '../types.js';
 
 export interface ClienteAidia {
@@ -9,6 +9,7 @@ export interface ClienteAidia {
   obterAssinatura(): Promise<Assinatura | null>;
   listarCotas(subscriptionId: string): Promise<Cota[]>;
   relatorio(de: string, ate: string): Promise<Relatorio>;
+  finopsSemanal(): Promise<PainelFinops>;
   assinar(planoId: string, efeitoImediato: boolean): Promise<Assinatura>;
 }
 
@@ -50,6 +51,7 @@ export function criarClienteAidia(
     relatorio: (de, ate) => pedir<Relatorio>(
       `/api/v1/aidia/consumo?de=${encodeURIComponent(de)}&ate=${encodeURIComponent(ate)}`,
     ),
+    finopsSemanal: () => pedir<PainelFinops>('/api/v1/aidia/finops/semanal'),
     assinar: (planoId, efeitoImediato) => pedir<Assinatura>(
       '/api/v1/aidia/assinatura',
       { method: 'POST', body: JSON.stringify({ plano_id: planoId, efeito_imediato: efeitoImediato }) },

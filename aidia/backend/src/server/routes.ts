@@ -10,8 +10,12 @@ import {
   buscarConsumoPorChave, registrarConsumo,
 } from '../domain/consumo.js';
 import {
-  definirCota, listarCotas, ratearCotas, verificarCota,
+  definirCota, listarCotas, ratearCotas,
 } from '../domain/cotas.js';
+import { painelFinopsSemanal } from '../domain/finops.js';
+import {
+  registrarEventoBloqueio, verificarGuard, type BudgetMode,
+} from '../domain/guard.js';
 import { criarPlano, listarPlanos, type EntradaPlano } from '../domain/planos.js';
 import { relatorioConsumo } from '../domain/relatorios.js';
 import { publicarEmailComOutbox } from '../outbox/email.js';
@@ -46,12 +50,25 @@ const rateioCorpo = tenantCorpo.extend({
   subscription_id: z.uuid(),
   project_ids: z.array(z.uuid()).min(1).max(200),
 });
+const metadadoGuard = {
+  workflow_ref: z.string().trim().min(1).max(128).optional(),
+  origin_app_code: z.string().trim().regex(/^[A-Z][A-Z0-9_]{1,39}$/).optional(),
+  unidade_negocio_ref: z.string().trim().min(1).max(128).optional(),
+  task_type: z.string().trim().regex(/^[a-z][a-z0-9_]*(\.[a-z0-9_]+){0,2}$/).optional(),
+  budget_mode: z.enum(['auto', 'economy', 'strict_primary']).optional(),
+};
 const avisoCorpo = tenantCorpo.extend({
+  ...metadadoGuard,
   project_id: z.uuid(),
   recipient: z.email().max(254),
   subject: z.string().trim().min(1).max(200),
   message: z.string().trim().min(1).max(4096),
   idempotency_key: z.string().min(16).max(128),
+});
+const guardCorpo = tenantCorpo.extend({
+  ...metadadoGuard,
+  project_id: z.uuid(),
+  capability: z.string().trim().regex(/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){1,2}$/),
 });
 const periodoQuery = z.object({
   de: z.iso.datetime(),
@@ -87,6 +104,34 @@ export function installErrorHandler(app: FastifyInstance): void {
     const { statusCode, corpo } = erroNormalizado(erro, request.traceId);
     void reply.code(statusCode).send(corpo);
   });
+}
+
+async function auditarBloqueio(
+  tenantId: string,
+  entrada: {
+    projectId: string;
+    originAppCode?: string | null;
+    taskType?: string | null;
+    workflowRef?: string | null;
+  },
+  erro: unknown,
+): Promise<void> {
+  if (!isAppError(erro) || erro.code !== 'QUOTA_EXCEEDED') return;
+  const reason = erro.details?.['motivo'] === 'BLOCKED_LOOP'
+    ? 'BLOCKED_LOOP' as const
+    : 'QUOTA_EXCEEDED' as const;
+  try {
+    await registrarEventoBloqueio({
+      tenantId,
+      projectId: entrada.projectId,
+      originAppCode: entrada.originAppCode,
+      taskType: entrada.taskType,
+      workflowRef: entrada.workflowRef,
+      reason,
+    });
+  } catch {
+    // A falha da auditoria não mascara a negativa original.
+  }
 }
 
 export async function rotasAidia(app: FastifyInstance): Promise<void> {
@@ -197,9 +242,21 @@ export async function rotasAidia(app: FastifyInstance): Promise<void> {
       buscarConsumoPorChave(tx, auth.tenantId, entrada.idempotency_key));
     if (reaproveitado) return { ...reaproveitado, reaproveitado: true };
 
-    await withTenant(auth.tenantId, (tx) => verificarCota(
-      tx, auth.tenantId, entrada.project_id, 'email.send',
-    ));
+    const dadosGuard = {
+      projectId: entrada.project_id,
+      capability: 'email.send',
+      workflowRef: entrada.workflow_ref ?? null,
+      originAppCode: entrada.origin_app_code ?? null,
+      unidadeNegocioRef: entrada.unidade_negocio_ref ?? null,
+      taskType: entrada.task_type ?? null,
+      budgetMode: entrada.budget_mode as BudgetMode | undefined,
+    };
+    try {
+      await withTenant(auth.tenantId, (tx) => verificarGuard(tx, auth.tenantId, dadosGuard));
+    } catch (erro) {
+      await auditarBloqueio(auth.tenantId, dadosGuard, erro);
+      throw erro;
+    }
 
     /** O outbox registra o evento antes do Core; a cota já foi verificada. */
     let resultado!: Awaited<ReturnType<typeof enviarAviso>>;
@@ -232,7 +289,40 @@ export async function rotasAidia(app: FastifyInstance): Promise<void> {
       capability: 'email.send',
       idempotencyKey: resultado.idempotencyKey,
       resposta: resultado.resposta,
+      workflowRef: dadosGuard.workflowRef,
+      originAppCode: dadosGuard.originAppCode,
+      unidadeNegocioRef: dadosGuard.unidadeNegocioRef,
+      taskType: dadosGuard.taskType,
+      attempt: 0,
     }));
+  });
+
+  /** Guard local para os 12 apps consultarem antes de acionar o Core. */
+  app.post(`${PREFIXO}/guard`, async (request) => {
+    const entrada = guardCorpo.parse(request.body);
+    conferirTenant(request, entrada.tenant_id);
+    const auth = exigirAuth(request);
+    const dados = {
+      projectId: entrada.project_id,
+      capability: entrada.capability,
+      workflowRef: entrada.workflow_ref ?? null,
+      originAppCode: entrada.origin_app_code ?? null,
+      unidadeNegocioRef: entrada.unidade_negocio_ref ?? null,
+      taskType: entrada.task_type ?? null,
+      budgetMode: entrada.budget_mode as BudgetMode | undefined,
+    };
+    try {
+      return await withTenant(auth.tenantId, (tx) => verificarGuard(tx, auth.tenantId, dados));
+    } catch (erro) {
+      await auditarBloqueio(auth.tenantId, dados, erro);
+      throw erro;
+    }
+  });
+
+  /** Painel gerencial: somente linhas do tenant autenticado. */
+  app.get(`${PREFIXO}/finops/semanal`, async (request) => {
+    const auth = exigirAuth(request);
+    return withTenant(auth.tenantId, (tx) => painelFinopsSemanal(tx, auth.tenantId));
   });
 
   /**
