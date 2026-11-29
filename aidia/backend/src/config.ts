@@ -32,6 +32,8 @@ export const config = {
   maxStepsPerWorkflow: intEnv('AIDIA_MAX_STEPS_PER_WORKFLOW', 12, 1, 1_000),
   maxCostCentsPerWorkflow: intEnv('AIDIA_MAX_COST_CENTS_PER_WORKFLOW', 500, 1, 100_000_000),
   alertThresholdPct: intEnv('AIDIA_ALERT_THRESHOLD_PCT', 80, 1, 100),
+  /** A4: abaixo desta média de quality_score informada pelo Core, há drift. */
+  qualityMinScore: intEnv('AIDIA_QUALITY_MIN_SCORE', 70, 1, 100),
   /**
    * Capacidade do Core usada pelo adaptador do OpenCode. Enquanto não houver
    * homologação ERL, capacidade de IA permanece bloqueada pelo Core.

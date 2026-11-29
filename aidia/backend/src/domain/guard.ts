@@ -6,6 +6,7 @@ import { guardEvents, taskPolicies, usage } from '../db/schema.js';
 import { AppError } from '../errors.js';
 import { origemApp, textoOpaco, tipoDeTarefa } from './consumo.js';
 import { verificarCota, type VerificacaoCota } from './cotas.js';
+import { verificarTetoTenant, type SituacaoTeto } from './limites.js';
 
 export type BudgetMode = 'auto' | 'economy' | 'strict_primary';
 export type OrigemLimite = 'tabela' | 'padrao_task' | 'config';
@@ -35,6 +36,7 @@ export interface ResultadoGuard extends VerificacaoCota {
   avisoOrcamento: boolean;
   budgetMode: BudgetMode;
   degradacaoPermitida: boolean;
+  tetoTenant: SituacaoTeto;
 }
 
 export interface EventoBloqueio {
@@ -105,9 +107,11 @@ export async function verificarGuard(
   const taskType = tipoDeTarefa(entrada.taskType);
   textoOpaco(entrada.unidadeNegocioRef, 128, 'unidade_negocio_ref');
   const codigoErroAtual = textoOpaco(entrada.primaryErrorCode, 80, 'primary_error_code');
+  const tetoTenant = await verificarTetoTenant(tx, tenantId);
 
   const { limite, origem } = await obterLimite(tx, tenantId, originAppCode, taskType);
-  const budgetMode = entrada.budgetMode ?? 'auto';
+  /** A5: a política do cliente pode forçar economia quando o teto é atingido. */
+  const budgetMode: BudgetMode = tetoTenant.degradar ? 'economy' : (entrada.budgetMode ?? 'auto');
   const limiteAvisoPct = budgetMode === 'economy'
     ? Math.max(1, limite.alertPct - 10)
     : limite.alertPct;
@@ -117,7 +121,7 @@ export async function verificarGuard(
   const usoTokens = cota.limiteTokens > 0
     ? (cota.usadoTokens / cota.limiteTokens) * 100
     : 0;
-  const avisoOrcamento = Math.max(usoRequests, usoTokens) >= limiteAvisoPct;
+  const avisoOrcamento = Math.max(usoRequests, usoTokens) >= limiteAvisoPct || tetoTenant.aviso;
 
   let passosWorkflow = 0;
   let custoWorkflowCentavos: number | null = null;
@@ -181,6 +185,7 @@ export async function verificarGuard(
     origemLimite: origem,
     avisoOrcamento,
     budgetMode,
-    degradacaoPermitida: budgetMode !== 'strict_primary',
+    degradacaoPermitida: tetoTenant.degradar || budgetMode !== 'strict_primary',
+    tetoTenant,
   };
 }

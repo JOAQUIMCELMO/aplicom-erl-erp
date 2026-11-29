@@ -13,7 +13,11 @@ import {
 import {
   definirCota, listarCotas, ratearCotas,
 } from '../domain/cotas.js';
+import { painelEvals } from '../domain/evals.js';
 import { painelFinopsSemanal } from '../domain/finops.js';
+import {
+  calcularSituacaoTeto, definirLimite, obterLimite, verificarTetoTenant,
+} from '../domain/limites.js';
 import {
   registrarEventoBloqueio, verificarGuard, type BudgetMode,
 } from '../domain/guard.js';
@@ -82,6 +86,11 @@ const periodoQuery = z.object({
   ate: z.iso.datetime(),
 });
 const cotaQuery = z.object({ subscription_id: z.uuid() });
+const limiteCorpo = tenantCorpo.extend({
+  monthly_budget_cents: z.number().int().positive().max(100_000_000),
+  alert_pct: z.number().int().min(1).max(100),
+  on_limit_action: z.enum(['block', 'degrade_to_economy']),
+});
 const politicaCorpo = tenantCorpo.extend({
   app_code: z.string().trim().regex(/^[A-Z][A-Z0-9_]{1,39}$/),
   task_type: z.string().trim().regex(/^[a-z][a-z0-9_]*(\.[a-z0-9_]+){0,2}$/),
@@ -431,6 +440,37 @@ export async function rotasAidia(app: FastifyInstance): Promise<void> {
     reply.header('x-aidia-task-type', resolucao.taskType);
     reply.header('x-aidia-budget-mode', resolucao.budgetMode);
     return respostaOpenAI(respostaCore, resolucao.alias);
+  });
+
+  /**
+   * A5: teto mensal do cliente ativo. Nunca aceita tenant do corpo: a linha é
+   * sempre a do token validado.
+   */
+  app.get(`${PREFIXO}/limites`, async (request) => {
+    const auth = exigirAuth(request);
+    return withTenant(auth.tenantId, async (tx) => ({
+      limite: await obterLimite(tx, auth.tenantId),
+      situacao: await calcularSituacaoTeto(tx, auth.tenantId),
+    }));
+  });
+
+  app.put(`${PREFIXO}/limites`, async (request) => {
+    const entrada = limiteCorpo.parse(request.body);
+    conferirTenant(request, entrada.tenant_id);
+    const auth = exigirAuth(request);
+    return withTenant(auth.tenantId, (tx) => definirLimite(tx, auth.tenantId, {
+      monthlyBudgetCents: entrada.monthly_budget_cents,
+      alertPct: entrada.alert_pct,
+      onLimitAction: entrada.on_limit_action,
+    }));
+  });
+
+  /** A4: evals e drift por app + task, com qualidade informada pelo Core. */
+  app.get(`${PREFIXO}/evals`, async (request) => {
+    const { de, ate } = periodoQuery.parse(request.query);
+    const auth = exigirAuth(request);
+    return withTenant(auth.tenantId, (tx) =>
+      painelEvals(tx, auth.tenantId, new Date(de), new Date(ate)));
   });
 
   /** Painel gerencial: somente linhas do tenant autenticado. */

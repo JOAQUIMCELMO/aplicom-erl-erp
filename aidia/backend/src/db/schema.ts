@@ -1,5 +1,5 @@
 import {
-  boolean, index, integer, pgTable, text, timestamp, uniqueIndex, uuid,
+  boolean, doublePrecision, index, integer, pgTable, text, timestamp, uniqueIndex, uuid,
 } from 'drizzle-orm/pg-core';
 
 /** Toda tabela de domínio tem tenant_id; a política RLS usa essa coluna. */
@@ -72,6 +72,8 @@ export const usage = pgTable('aidia_usage', {
   attempt: integer('attempt').notNull().default(0),
   primaryErrorCode: text('primary_error_code'),
   latencyMs: integer('latency_ms'),
+  /** A4: qualidade informada pelo Core; nunca calculada ou estimada no AIDIA. */
+  qualityScore: doublePrecision('quality_score'),
   createdAt: timestamp('created_at', tempo).notNull().defaultNow(),
 }, (t) => [
   uniqueIndex('aidia_usage_tenant_idempotency_uq').on(t.tenantId, t.idempotencyKey),
@@ -129,6 +131,20 @@ export const taskPolicies = pgTable('aidia_task_policies', {
   uniqueIndex('aidia_task_policies_unico').on(t.tenantId, t.appCode, t.taskType),
 ]);
 
+/** A5: teto mensal do cliente ativo, além da cota por app/projeto (A2). */
+export const tenantLimits = pgTable('aidia_tenant_limits', {
+  id: uuid('id').primaryKey(),
+  tenantId: uuid('tenant_id').notNull(),
+  monthlyBudgetCents: integer('monthly_budget_cents').notNull(),
+  alertPct: integer('alert_pct').notNull(),
+  onLimitAction: text('on_limit_action').notNull(),
+  createdAt: timestamp('created_at', tempo).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', tempo).notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex('aidia_tenant_limits_tenant_uq').on(t.tenantId),
+]);
+
 export const schema = {
   plans, subscriptions, projectQuotas, usage, emailOutbox, guardEvents, taskPolicies,
+  tenantLimits,
 };

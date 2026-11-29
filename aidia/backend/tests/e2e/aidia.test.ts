@@ -1,6 +1,6 @@
 import { and, eq } from 'drizzle-orm';
 import { uuidv7 } from 'uuidv7';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { app as coreApp } from '../../../../aplicom-core/src/server/app.js';
 import {
   appCapabilities, appCredentials, appTenants, apps, capabilities, executions,
@@ -13,7 +13,9 @@ import { adminDb, resetDb } from '../../../../aplicom-core/tests/helpers/db.js';
 import { seedFase1 } from '../../../../aplicom-core/tests/helpers/seed.js';
 import { limparCacheToken } from '../../src/core/client.js';
 import { fecharBanco, withTenant } from '../../src/db/client.js';
-import { emailOutbox, guardEvents, taskPolicies, usage } from '../../src/db/schema.js';
+import {
+  emailOutbox, guardEvents, taskPolicies, tenantLimits, usage,
+} from '../../src/db/schema.js';
 import { app as aidiaApp } from '../../src/server/app.js';
 import { atualizarFinops, limparEventosGuard, resetAidiaDb } from '../helpers/db.js';
 
@@ -118,6 +120,11 @@ beforeAll(async () => {
   await aidiaApp.listen({ host: '127.0.0.1', port: 3011 });
   await resetAidiaDb();
   limparCacheToken();
+});
+
+/** O teto é configurado por um caso; nunca deve vazar para os seguintes. */
+afterEach(async () => {
+  await withTenant(tenantA, (tx) => tx.delete(tenantLimits));
 });
 
 afterAll(async () => {
@@ -425,6 +432,138 @@ describe('APLICOM AIDIA — fatia vertical com Core real', () => {
       eq(taskPolicies.appCode, 'ERLY'),
       eq(taskPolicies.taskType, 'opencode_code_edit'),
     )));
+  });
+
+  it('A4/A5/A6 avalia qualidade, aplica teto mensal e preserva custo ausente', async () => {
+    const plano = await criarPlano('A456-TESTE', 50, tokenA, 5_000_000);
+    const novaAssinatura = await post(`${PREFIXO}/assinatura`, {
+      plano_id: plano.id, efeito_imediato: true,
+    });
+    expect(novaAssinatura.statusCode).toBe(200);
+    const assinatura = novaAssinatura.json() as { id: string };
+    const projeto = uuidv7();
+    const cota = await post(`${PREFIXO}/cotas`, {
+      subscription_id: assinatura.id,
+      project_id: projeto,
+      request_limit: 20,
+      token_limit: 500_000,
+    });
+    expect(cota.statusCode).toBe(201);
+
+    const limite = await aidiaApp.inject({
+      method: 'PUT', url: `${PREFIXO}/limites`, headers: auth(tokenA),
+      payload: {
+        tenant_id: tenantA,
+        monthly_budget_cents: 100,
+        alert_pct: 50,
+        on_limit_action: 'block',
+      },
+    });
+    expect(limite.statusCode).toBe(200);
+    expect(limite.json()).toMatchObject({
+      monthlyBudgetCents: 100, alertPct: 50, onLimitAction: 'block',
+    });
+
+    const wf = 'wf-a456-teto';
+    await withTenant(tenantA, (tx) => tx.insert(usage).values([
+      {
+        id: uuidv7(), tenantId: tenantA, projectId: projeto, subscriptionId: assinatura.id,
+        capability: 'ai.completion', executionId: uuidv7(), traceId: 'tr-a456-1',
+        idempotencyKey: `a456-custo-${uuidv7()}`, tokens: 10,
+        costInternalCents: 120, chargeAllocatedCents: null,
+        workflowRef: wf, originAppCode: 'OPENCODE', taskType: 'opencode_code_edit',
+        attempt: 0, primaryErrorCode: null, latencyMs: 120, qualityScore: 88,
+      },
+      {
+        id: uuidv7(), tenantId: tenantA, projectId: projeto, subscriptionId: assinatura.id,
+        capability: 'ai.completion', executionId: uuidv7(), traceId: 'tr-a456-2',
+        idempotencyKey: `a456-sem-custo-${uuidv7()}`, tokens: 10,
+        costInternalCents: null, chargeAllocatedCents: null,
+        workflowRef: wf, originAppCode: 'OPENCODE', taskType: 'opencode_code_edit',
+        attempt: 1, primaryErrorCode: 'TS2322', latencyMs: null, qualityScore: null,
+      },
+    ]));
+
+    const periodo = {
+      de: new Date(Date.now() - 86_400_000).toISOString(),
+      ate: new Date(Date.now() + 3_600_000).toISOString(),
+    };
+    const query = `de=${encodeURIComponent(periodo.de)}&ate=${encodeURIComponent(periodo.ate)}`;
+
+    const evals = await get(`${PREFIXO}/evals?${query}`);
+    expect(evals.statusCode).toBe(200);
+    const item = (evals.json() as {
+      itens: Array<{
+        appCode: string; taskType: string; totalRequests: number; totalErros: number;
+        totalRetries: number; latenciaP95Ms: number | null; qualidadeMedia: number | null;
+        amostrasQualidade: number; situacao: string;
+      }>;
+      execucoes: Array<{ qualityScore: number | null; falha: boolean }>;
+    }).itens.find((linha) => linha.appCode === 'OPENCODE'
+      && linha.taskType === 'opencode_code_edit');
+    expect(item).toMatchObject({
+      totalRequests: 2, totalErros: 1, totalRetries: 1,
+      latenciaP95Ms: 120, qualidadeMedia: 88, amostrasQualidade: 1, situacao: 'estavel',
+    });
+    const execucoes = (evals.json() as {
+      execucoes: Array<{ qualityScore: number | null; falha: boolean }>;
+    }).execucoes.filter((linha) => linha.falha);
+    expect(execucoes[0]?.qualityScore).toBeNull();
+
+    const relatorio = await get(`${PREFIXO}/consumo?${query}`);
+    expect(relatorio.statusCode).toBe(200);
+    expect((relatorio.json() as {
+      totals: { custoInternoCentavos: number | null; cobrancaAlocadaCentavos: number | null };
+    }).totals).toMatchObject({
+      custoInternoCentavos: 120, cobrancaAlocadaCentavos: null,
+    });
+
+    const situacao = await get(`${PREFIXO}/limites`);
+    expect(situacao.statusCode).toBe(200);
+    expect((situacao.json() as {
+      situacao: { atingido: boolean; aviso: boolean; degradar: boolean; custoInformado: boolean };
+    }).situacao).toMatchObject({
+      atingido: true, aviso: true, degradar: false, custoInformado: true,
+    });
+
+    const bloqueado = await post(`${PREFIXO}/guard`, {
+      project_id: projeto, capability: 'email.send',
+      origin_app_code: 'OPENCODE', task_type: 'opencode_code_edit',
+    });
+    expect(bloqueado.statusCode).toBe(429);
+    expect(bloqueado.json().error.details).toMatchObject({
+      motivo: 'TETO_TENANT', tipo: 'TETO_MENSAL',
+    });
+
+    const degrado = await aidiaApp.inject({
+      method: 'PUT', url: `${PREFIXO}/limites`, headers: auth(tokenA),
+      payload: {
+        tenant_id: tenantA,
+        monthly_budget_cents: 100,
+        alert_pct: 50,
+        on_limit_action: 'degrade_to_economy',
+      },
+    });
+    expect(degrado.statusCode).toBe(200);
+    const guard = await post(`${PREFIXO}/guard`, {
+      project_id: projeto, capability: 'email.send',
+      origin_app_code: 'OPENCODE', task_type: 'opencode_code_edit',
+    });
+    expect(guard.statusCode).toBe(200);
+    expect(guard.json()).toMatchObject({
+      budgetMode: 'economy', avisoOrcamento: true, degradacaoPermitida: true,
+    });
+    expect((guard.json() as {
+      tetoTenant: { degradar: boolean; custoMtdCentavos: number | null };
+    }).tetoTenant).toMatchObject({ degradar: true, custoMtdCentavos: 120 });
+
+    const outroTenant = await get(`${PREFIXO}/limites`, tokenB);
+    expect(outroTenant.statusCode).toBe(200);
+    expect((outroTenant.json() as { limite: unknown }).limite).toBeNull();
+
+    await limparEventosGuard(wf);
+    await withTenant(tenantA, (tx) => tx.delete(tenantLimits)
+      .where(eq(tenantLimits.tenantId, tenantA)));
   });
 
   it('rateia cota por projeto, bloqueia excesso e preserva idempotência', async () => {

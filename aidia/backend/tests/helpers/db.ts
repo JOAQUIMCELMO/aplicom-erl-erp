@@ -7,7 +7,7 @@ export async function resetAidiaDb(): Promise<void> {
   try {
     await pool.query(`
       TRUNCATE TABLE
-        aidia_usage, aidia_guard_events, aidia_task_policies,
+        aidia_usage, aidia_guard_events, aidia_task_policies, aidia_tenant_limits,
         aidia_project_quotas, aidia_subscriptions, aidia_plans, email_outbox
       RESTART IDENTITY CASCADE
     `);

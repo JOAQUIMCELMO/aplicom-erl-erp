@@ -33,12 +33,27 @@ export interface ConsumoRegistrado {
   taskType: string | null;
   attempt: number;
   latencyMs: number | null;
+  /** A4: informado pelo Core; null quando o Core não informa. */
+  qualityScore: number | null;
   reaproveitado: boolean;
 }
 
 /** Nenhum valor é calculado localmente: só o que o Core devolveu, ou null. */
+export function numeroDeCore(valor: unknown, min: number, max: number): number | null {
+  return typeof valor === 'number'
+    && Number.isFinite(valor)
+    && valor >= min
+    && valor <= max
+    ? valor
+    : null;
+}
+
 function inteiroDeCore(valor: unknown): number | null {
-  return typeof valor === 'number' && Number.isSafeInteger(valor) && valor >= 0 ? valor : null;
+  return typeof valor === 'number'
+    && Number.isSafeInteger(valor)
+    && valor >= 0
+    ? valor
+    : null;
 }
 
 export function textoOpaco(valor: unknown, max: number, nome: string): string | null {
@@ -86,6 +101,7 @@ function paraConsumo(
     taskType: registro.taskType,
     attempt: registro.attempt,
     latencyMs: registro.latencyMs,
+    qualityScore: registro.qualityScore,
     reaproveitado,
   };
 }
@@ -149,6 +165,7 @@ export async function registrarConsumo(
     attempt,
     primaryErrorCode: textoOpaco(dados.primaryErrorCode, 80, 'primary_error_code'),
     latencyMs: inteiroDeCore(dados.resposta.duration_ms),
+    qualityScore: numeroDeCore(dadosCore['quality_score'], 0, 100),
     createdAt: agora,
   }).returning();
 

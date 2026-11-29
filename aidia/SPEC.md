@@ -62,7 +62,7 @@ Especificação da Parte 2. Nenhum código de domínio foi implementado ainda.
 
 ## 7. Alvo normativo — núcleo de FinOps e governança de IA (registrado em 29/11/2026)
 
-> Esta seção registra o **alvo autorizado**. Em 29/11/2026, A1–A3 e A7 foram implementados: migrações `0002_finops.sql` e `0003_task_policies.sql`, guard local em `POST /api/v1/aidia/guard`, painel em `GET /api/v1/aidia/finops/semanal`, aba FinOps no frontend e adaptador OpenAI em `POST /api/v1/aidia/openai/chat/completions`. A4–A6 permanecem como alvo. As seções 1–6 permanecem integrais. Nada aqui altera o OpenAPI do Core (`3E86111548B18559D8F545E962F17E1A7928422A1905FC9B5C24`), o COLOR STUDIO (ambiente de cores do Vision) ou as fronteiras das seções 2 e 4. O AIDIA é o plano de controle de IA dos 12 aplicativos; o Core continua sendo o único executor de capacidade, guardião dos segredos e fonte do custo; o ERLY continua sendo o agente de linha de frente.
+> Esta seção registra o **alvo autorizado**. Em 29/11/2026, A1–A7 foram implementados: migrações `0002_finops.sql`, `0003_task_policies.sql` e `0004_eval_e_limites.sql`, guard local em `POST /api/v1/aidia/guard`, painel em `GET /api/v1/aidia/finops/semanal`, aba FinOps no frontend, adaptador OpenAI em `POST /api/v1/aidia/openai/chat/completions`, evals em `GET /api/v1/aidia/evals` e teto mensal em `GET/PUT /api/v1/aidia/limites`. As seções 1–6 permanecem integrais. Nada aqui altera o OpenAPI do Core (`3E86111548B18559D8F545E962F17E1A7928422A1905FC9B5C24`), o COLOR STUDIO (ambiente de cores do Vision) ou as fronteiras das seções 2 e 4. O AIDIA é o plano de controle de IA dos 12 aplicativos; o Core continua sendo o único executor de capacidade, guardião dos segredos e fonte do custo; o ERLY continua sendo o agente de linha de frente.
 
 ### 7.1 Ordem de entrega
 
@@ -100,6 +100,9 @@ Condições normativas da consulta acima:
 - **CA-AID-011** — o painel semanal não expõe consumo entre tenants.
 - **CA-AID-012** — o adaptador OpenAI recusa `stream`, não lê segredo, não escolhe provedor e não altera o OpenAPI do Core.
 - **CA-AID-013** — o tenant do adaptador vem do token validado; `origin_app_code=OPENCODE` é fixo no servidor, nunca informado pelo cliente.
+- **CA-AID-014** — `quality_score` é informado pelo Core; quando ausente permanece `null` e a situação de eval é `sem_qualidade`.
+- **CA-AID-015** — o teto mensal por tenant usa somente custo informado pelo Core; sem custo informado não há bloqueio nem estimativa local.
+- **CA-AID-016** — `monthly_budget_cents` e `price_cents` são inteiros; nenhum valor financeiro é recalculado no AIDIA.
 
 ### 7.5 A7 — agente de código no terminal
 
@@ -112,3 +115,11 @@ Aliases locais aceitos no adaptador: `aidia-auto-code` → `opencode_code_edit` 
 O adaptador `POST /api/v1/aidia/openai/chat/completions` usa corpo OpenAI estrito (sem `stream`), exige `x-aidia-project-id`, aceita `x-session-id` opcional e deriva `workflow_ref` por hash opaco quando o cabeçalho falta. O tenant vem do token, a origem é fixa `OPENCODE`, e a chamada só é feita se a capacidade estiver homologada no Core; caso contrário, `403 CAPABILITY_NOT_PUBLISHED`. O custo registrado é o devolvido pelo Core.
 
 Fora do escopo: modelos nomeados no AIDIA, Vault, chaves de provedor, Edge Function, `esm.sh`, ledger paralelo, cache de resposta, escolha de modelo por ML e streaming SSE.
+
+### 7.6 A4/A5/A6 — evals, teto mensal e integridade financeira
+
+`GET /api/v1/aidia/evals?de=&ate=` agrega por `app_code + task_type` (quando ausentes, `APLICOM_AIDIA` e `capability`), ligando cada `execution_id` a latência, falha (`primary_error_code`), retry (`attempt`) e `quality_score` informado pelo Core. A média de qualidade abaixo de `AIDIA_QUALITY_MIN_SCORE` (padrão 70) marca `drift`; sem amostras, a situação é `sem_qualidade`. O período é limitado a 366 dias.
+
+`aidia_tenant_limits` guarda um teto mensal por tenant (`monthly_budget_cents`, `alert_pct`, `on_limit_action`), com RLS `ENABLE` + `FORCE` e policy `p_tenant`. `GET/PUT /api/v1/aidia/limites` operam somente sobre o tenant do token. Atingido o teto, a ação `block` devolve `429 QUOTA_EXCEEDED` com `details.motivo = TETO_TENANT`; `degrade_to_economy` força `budget_mode=economy` no guard e mantém `avisoOrcamento=true`.
+
+Integridade financeira: `cost_internal_cents` e `charge_allocated_cents` não podem ser negativos (CHECK no banco); valores ausentes permanecem `null` em `GET /api/v1/aidia/consumo` e no painel FinOps. A AIDIA nunca preenche, estima ou recalcula custo, e projeção de fim de mês não é custo lançado.
