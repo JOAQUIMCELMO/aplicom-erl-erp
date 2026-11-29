@@ -79,3 +79,64 @@ export interface ModelosPublicados {
   situacao: string;
   motivo: string;
 }
+
+export interface ItemEval {
+  appCode: string;
+  taskType: string;
+  totalRequests: number;
+  totalErros: number;
+  totalRetries: number;
+  latenciaP95Ms: number | null;
+  qualidadeMedia: number | null;
+  amostrasQualidade: number;
+  situacao: 'sem_qualidade' | 'estavel' | 'drift';
+}
+
+export interface ExecucaoEval {
+  executionId: string;
+  appCode: string;
+  taskType: string;
+  latencyMs: number | null;
+  falha: boolean;
+  attempt: number;
+  qualityScore: number | null;
+  createdAt: string;
+}
+
+export interface PainelEvals {
+  periodo: { de: string; ate: string };
+  limiteQualidade: number;
+  itens: ItemEval[];
+  execucoes: ExecucaoEval[];
+  aviso: string;
+}
+
+export type AcaoLimite = 'block' | 'degrade_to_economy';
+
+export interface LimiteTenant {
+  id: string;
+  tenantId: string;
+  monthlyBudgetCents: number;
+  alertPct: number;
+  onLimitAction: AcaoLimite;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SituacaoTeto {
+  configurado: boolean;
+  monthlyBudgetCents: number | null;
+  alertPct: number | null;
+  onLimitAction: AcaoLimite | null;
+  custoMtdCentavos: number | null;
+  usoPct: number | null;
+  atingido: boolean;
+  aviso: boolean;
+  degradar: boolean;
+  custoInformado: boolean;
+}
+
+export interface PainelLimites {
+  limite: LimiteTenant | null;
+  situacao: SituacaoTeto;
+}

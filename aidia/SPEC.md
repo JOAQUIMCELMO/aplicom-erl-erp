@@ -123,3 +123,5 @@ Fora do escopo: modelos nomeados no AIDIA, Vault, chaves de provedor, Edge Funct
 `aidia_tenant_limits` guarda um teto mensal por tenant (`monthly_budget_cents`, `alert_pct`, `on_limit_action`), com RLS `ENABLE` + `FORCE` e policy `p_tenant`. `GET/PUT /api/v1/aidia/limites` operam somente sobre o tenant do token. Atingido o teto, a ação `block` devolve `429 QUOTA_EXCEEDED` com `details.motivo = TETO_TENANT`; `degrade_to_economy` força `budget_mode=economy` no guard e mantém `avisoOrcamento=true`.
 
 Integridade financeira: `cost_internal_cents` e `charge_allocated_cents` não podem ser negativos (CHECK no banco); valores ausentes permanecem `null` em `GET /api/v1/aidia/consumo` e no painel FinOps. A AIDIA nunca preenche, estima ou recalcula custo, e projeção de fim de mês não é custo lançado.
+
+O painel do AIDIA expõe essas rotas nas abas **Evals** e **Limites**, ao lado de FinOps. A aba Limites envia `monthly_budget_cents`, `alert_pct` e `on_limit_action` sem `tenant_id`: o tenant é sempre o do token. Nenhuma aba exibe segredo, provedor ou catálogo externo.

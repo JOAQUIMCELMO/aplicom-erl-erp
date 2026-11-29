@@ -1,8 +1,10 @@
 import type {
-  Assinatura, Cota, ModelosPublicados, PainelFinops, Plano, Relatorio,
+  AcaoLimite, Assinatura, Cota, ModelosPublicados, PainelEvals,
+  PainelFinops, PainelLimites, Plano, Relatorio,
 } from '../types.js';
 
-export type Secao = 'planos' | 'consumo' | 'finops' | 'homologacao';
+export type Secao =
+  | 'planos' | 'consumo' | 'finops' | 'evals' | 'limites' | 'homologacao';
 export type Vista = 'login' | 'mfa' | 'app';
 
 export interface Mensagem { tipo: 'erro' | 'aviso'; texto: string }
@@ -188,6 +190,121 @@ export function renderFinops(painel: PainelFinops | null): string {
     </div>`;
 }
 
+function classeSituacao(situacao: string): string {
+  if (situacao === 'drift') return 'cm-badge--danger';
+  if (situacao === 'estavel') return 'cm-badge--success';
+  return 'cm-badge--neutral';
+}
+
+/** A4: eval e drift por app/task; qualidade ausente nunca vira zero. */
+export function renderEvals(painel: PainelEvals | null): string {
+  if (!painel) return '<p class="cm-muted">Selecione o painel de avaliações.</p>';
+  const linhas = painel.itens.map((item) => `
+    <tr>
+      <td>${texto(item.appCode)}</td>
+      <td>${texto(item.taskType)}</td>
+      <td>${texto(item.totalRequests)}</td>
+      <td>${texto(item.totalErros)}</td>
+      <td>${texto(item.totalRetries)}</td>
+      <td>${item.latenciaP95Ms === null ? '—' : texto(Math.round(item.latenciaP95Ms))}</td>
+      <td>${item.qualidadeMedia === null ? 'não informado pelo Core' : texto(item.qualidadeMedia)}</td>
+      <td>${texto(item.amostrasQualidade)}</td>
+      <td><span class="cm-badge ${classeSituacao(item.situacao)}">${texto(item.situacao)}</span></td>
+    </tr>`).join('');
+  const execucoes = painel.execucoes.map((execucao) => `
+    <tr>
+      <td>${texto(execucao.executionId)}</td>
+      <td>${texto(execucao.appCode)}</td>
+      <td>${texto(execucao.taskType)}</td>
+      <td>${execucao.falha ? 'sim' : 'não'}</td>
+      <td>${texto(execucao.attempt)}</td>
+      <td>${execucao.qualityScore === null ? 'não informado pelo Core' : texto(execucao.qualityScore)}</td>
+      <td>${execucao.latencyMs === null ? '—' : texto(execucao.latencyMs)}</td>
+      <td>${texto(execucao.createdAt)}</td>
+    </tr>`).join('');
+
+  return `
+    <div class="cm-sections">
+      <h2 class="cm-heading">Avaliações e drift por aplicativo e fluxo</h2>
+      <p class="cm-muted">
+        ${texto(painel.periodo.de)} a ${texto(painel.periodo.ate)} ·
+        limite de qualidade ${texto(painel.limiteQualidade)}
+      </p>
+      <div class="cm-alert cm-alert--info">${texto(painel.aviso)}</div>
+      <table class="cm-table">
+        <caption class="cm-muted">Qualidade, latência, falha e retry agregados por aplicativo e fluxo</caption>
+        <thead><tr>
+          <th scope="col">Aplicativo</th><th scope="col">Fluxo</th>
+          <th scope="col">Requisições</th><th scope="col">Erros</th><th scope="col">Retries</th>
+          <th scope="col">P95 (ms)</th><th scope="col">Qualidade média</th>
+          <th scope="col">Amostras</th><th scope="col">Situação</th>
+        </tr></thead>
+        <tbody>${linhas || '<tr><td colspan="9">Nenhuma avaliação no período.</td></tr>'}</tbody>
+      </table>
+      <table class="cm-table">
+        <caption class="cm-muted">Execuções do Core ligadas ao avaliado</caption>
+        <thead><tr>
+          <th scope="col">Execução</th><th scope="col">Aplicativo</th><th scope="col">Fluxo</th>
+          <th scope="col">Falha</th><th scope="col">Tentativa</th>
+          <th scope="col">Qualidade</th><th scope="col">Latência (ms)</th><th scope="col">Criado em</th>
+        </tr></thead>
+        <tbody>${execucoes || '<tr><td colspan="8">Nenhuma execução no período.</td></tr>'}</tbody>
+      </table>
+    </div>`;
+}
+
+function selecionado(valor: AcaoLimite, atual: AcaoLimite): string {
+  return valor === atual ? ' selected' : '';
+}
+
+/** A5: teto mensal do tenant. O identificador da empresa vem do token, nunca do form. */
+export function renderLimites(painel: PainelLimites | null): string {
+  if (!painel) return '<p class="cm-muted">Selecione o painel de limites.</p>';
+  const { limite, situacao } = painel;
+  const atual = limite ?? {
+    monthlyBudgetCents: 10_000, alertPct: 80, onLimitAction: 'block' as AcaoLimite,
+  };
+  const uso = situacao.usoPct === null
+    ? 'não informado pelo Core'
+    : `${Math.round(situacao.usoPct)}%`;
+  const custo = situacao.custoMtdCentavos === null
+    ? 'não informado pelo Core'
+    : moeda(situacao.custoMtdCentavos);
+
+  return `
+    <div class="cm-sections">
+      <h2 class="cm-heading">Limites mensais da empresa</h2>
+      <p class="cm-muted">
+        ${situacao.configurado
+          ? 'Teto configurado para o tenant autenticado.'
+          : 'Nenhum teto configurado; somente as cotas por projeto estão ativas.'}
+      </p>
+      <div class="cm-alert cm-alert--${situacao.atingido ? 'warning' : 'info'}">
+        Custo no mês: ${texto(custo)} · Uso do teto: ${texto(uso)} ·
+        ${situacao.atingido ? 'teto atingido' : 'dentro do teto'}
+      </div>
+      <form data-form="limite" class="cm-stack">
+        <div class="cm-field">
+          <label class="cm-field__label" for="monthly_budget_cents">Teto mensal (centavos)</label>
+          <input class="cm-input" id="monthly_budget_cents" name="monthly_budget_cents" type="number" min="1" step="1" value="${texto(String(atual.monthlyBudgetCents))}" required />
+        </div>
+        <div class="cm-field">
+          <label class="cm-field__label" for="alert_pct">Avisar ao atingir (%)</label>
+          <input class="cm-input" id="alert_pct" name="alert_pct" type="number" min="1" max="100" step="1" value="${texto(String(atual.alertPct))}" required />
+        </div>
+        <div class="cm-field">
+          <label class="cm-field__label" for="on_limit_action">Ao atingir o teto</label>
+          <select class="cm-input" id="on_limit_action" name="on_limit_action">
+            <option value="block"${selecionado('block', atual.onLimitAction)}>Bloquear antes do Core</option>
+            <option value="degrade_to_economy"${selecionado('degrade_to_economy', atual.onLimitAction)}>Degradar para economia</option>
+          </select>
+        </div>
+        <button class="cm-button cm-button--primary" type="submit">Salvar limite</button>
+      </form>
+      <p class="cm-muted">O tenant vem do token validado; nenhum identificador de empresa é enviado no corpo.</p>
+    </div>`;
+}
+
 export function renderHomologacao(modelos: ModelosPublicados | null): string {
   return `
     <div class="cm-sections">
@@ -221,6 +338,8 @@ export function renderShell(
         ${aba('planos', 'Planos')}
         ${aba('consumo', 'Consumo')}
         ${aba('finops', 'FinOps')}
+        ${aba('evals', 'Evals')}
+        ${aba('limites', 'Limites')}
         ${aba('homologacao', 'Homologação')}
         <button class="cm-button cm-button--quiet" data-sair="1" type="button">Sair</button>
       </nav>

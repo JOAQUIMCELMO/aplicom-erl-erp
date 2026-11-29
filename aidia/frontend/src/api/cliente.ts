@@ -1,6 +1,7 @@
 import type { FetchImpl } from '../auth/core-auth.js';
 import type {
-  Assinatura, Cota, ModelosPublicados, PainelFinops, Plano, Relatorio,
+  AcaoLimite, Assinatura, Cota, LimiteTenant, ModelosPublicados,
+  PainelEvals, PainelFinops, PainelLimites, Plano, Relatorio,
 } from '../types.js';
 
 export interface ClienteAidia {
@@ -10,6 +11,13 @@ export interface ClienteAidia {
   listarCotas(subscriptionId: string): Promise<Cota[]>;
   relatorio(de: string, ate: string): Promise<Relatorio>;
   finopsSemanal(): Promise<PainelFinops>;
+  evals(de: string, ate: string): Promise<PainelEvals>;
+  limites(): Promise<PainelLimites>;
+  definirLimite(entrada: {
+    monthlyBudgetCents: number;
+    alertPct: number;
+    onLimitAction: AcaoLimite;
+  }): Promise<LimiteTenant>;
   assinar(planoId: string, efeitoImediato: boolean): Promise<Assinatura>;
 }
 
@@ -52,6 +60,18 @@ export function criarClienteAidia(
       `/api/v1/aidia/consumo?de=${encodeURIComponent(de)}&ate=${encodeURIComponent(ate)}`,
     ),
     finopsSemanal: () => pedir<PainelFinops>('/api/v1/aidia/finops/semanal'),
+    evals: (de, ate) => pedir<PainelEvals>(
+      `/api/v1/aidia/evals?de=${encodeURIComponent(de)}&ate=${encodeURIComponent(ate)}`,
+    ),
+    limites: () => pedir<PainelLimites>('/api/v1/aidia/limites'),
+    definirLimite: (entrada) => pedir<LimiteTenant>('/api/v1/aidia/limites', {
+      method: 'PUT',
+      body: JSON.stringify({
+        monthly_budget_cents: entrada.monthlyBudgetCents,
+        alert_pct: entrada.alertPct,
+        on_limit_action: entrada.onLimitAction,
+      }),
+    }),
     assinar: (planoId, efeitoImediato) => pedir<Assinatura>(
       '/api/v1/aidia/assinatura',
       { method: 'POST', body: JSON.stringify({ plano_id: planoId, efeito_imediato: efeitoImediato }) },

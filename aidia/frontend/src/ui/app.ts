@@ -5,11 +5,13 @@ import {
 } from '../auth/session.js';
 import { lerConfig, type Configuracao } from '../config.js';
 import type {
-  Assinatura, Cota, ModelosPublicados, PainelFinops, Plano, Relatorio,
+  Assinatura, Cota, ModelosPublicados, PainelEvals,
+  PainelFinops, PainelLimites, Plano, Relatorio,
 } from '../types.js';
 import {
-  renderConsumo, renderFinops, renderHomologacao, renderLogin, renderMfa,
-  renderPlanos, renderShell, type Mensagem, type Secao, type Vista,
+  renderConsumo, renderEvals, renderFinops, renderHomologacao, renderLimites,
+  renderLogin, renderMfa, renderPlanos, renderShell,
+  type Mensagem, type Secao, type Vista,
 } from './render.js';
 
 interface Dados {
@@ -19,6 +21,8 @@ interface Dados {
   relatorio?: Relatorio;
   cotas?: Cota[];
   finops?: PainelFinops;
+  evals?: PainelEvals;
+  limites?: PainelLimites;
 }
 
 interface Estado {
@@ -82,6 +86,10 @@ export function criarApp(root: HTMLElement, dependencias: Dependencias = {}): Ap
         return renderConsumo(estado.dados.relatorio ?? null, estado.dados.cotas ?? []);
       case 'finops':
         return renderFinops(estado.dados.finops ?? null);
+      case 'evals':
+        return renderEvals(estado.dados.evals ?? null);
+      case 'limites':
+        return renderLimites(estado.dados.limites ?? null);
       case 'homologacao':
         return renderHomologacao(estado.dados.modelos ?? null);
     }
@@ -139,6 +147,11 @@ export function criarApp(root: HTMLElement, dependencias: Dependencias = {}): Ap
         estado.dados.cotas = cotas;
       } else if (secao === 'finops') {
         estado.dados.finops = await cliente.finopsSemanal();
+      } else if (secao === 'evals') {
+        const { de, ate } = periodo();
+        estado.dados.evals = await cliente.evals(de, ate);
+      } else if (secao === 'limites') {
+        estado.dados.limites = await cliente.limites();
       } else {
         estado.dados.modelos = await cliente.listarModelos();
       }
@@ -208,6 +221,38 @@ export function criarApp(root: HTMLElement, dependencias: Dependencias = {}): Ap
     await carregar('planos');
   }
 
+  async function salvarLimite(formulario: HTMLFormElement): Promise<void> {
+    const cliente = estado.cliente;
+    if (!cliente) return;
+    const dados = campos(formulario);
+    const monthlyBudgetCents = Number(dados.monthly_budget_cents);
+    const alertPct = Number(dados.alert_pct);
+    const acao = dados.on_limit_action;
+    if (
+      !Number.isSafeInteger(monthlyBudgetCents) || monthlyBudgetCents < 1
+      || !Number.isSafeInteger(alertPct) || alertPct < 1 || alertPct > 100
+      || (acao !== 'block' && acao !== 'degrade_to_economy')
+    ) {
+      estado.mensagem = { tipo: 'erro', texto: 'Limite mensal inválido.' };
+      desenhar();
+      return;
+    }
+    try {
+      await cliente.definirLimite({ monthlyBudgetCents, alertPct, onLimitAction: acao });
+      await carregar('limites');
+      estado.mensagem = {
+        tipo: 'aviso', texto: 'Limite mensal salvo para o tenant autenticado.',
+      };
+      desenhar();
+    } catch (erro) {
+      estado.mensagem = {
+        tipo: 'erro',
+        texto: erro instanceof Error ? erro.message : 'Não foi possível salvar o limite.',
+      };
+      desenhar();
+    }
+  }
+
   async function carregar(secao: Secao): Promise<void> {
     estado.secao = secao;
     await carregarSegura(secao);
@@ -221,6 +266,7 @@ export function criarApp(root: HTMLElement, dependencias: Dependencias = {}): Ap
       const tipo = formulario.getAttribute('data-form');
       if (tipo === 'login') void entrar(formulario as HTMLFormElement);
       if (tipo === 'mfa') void confirmarMfa(formulario as HTMLFormElement);
+      if (tipo === 'limite') void salvarLimite(formulario as HTMLFormElement);
     });
 
     root.addEventListener('click', (evento) => {

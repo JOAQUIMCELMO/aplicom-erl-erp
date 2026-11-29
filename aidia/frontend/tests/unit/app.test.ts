@@ -43,6 +43,35 @@ function clienteFalso(): ClienteAidia {
       geradoEm: '2026-11-29T12:00:00.000Z',
       aviso: 'Valores financeiros são os devolvidos pelo Core.',
     })),
+    evals: vi.fn(async () => ({
+      periodo: { de: '2026-01-01T00:00:00.000Z', ate: '2026-01-31T00:00:00.000Z' },
+      limiteQualidade: 70,
+      itens: [{
+        appCode: 'OPENCODE', taskType: 'opencode_code_edit',
+        totalRequests: 2, totalErros: 1, totalRetries: 1,
+        latenciaP95Ms: 120, qualidadeMedia: 88, amostrasQualidade: 1,
+        situacao: 'estavel' as const,
+      }],
+      execucoes: [{
+        executionId: 'exec-1', appCode: 'OPENCODE', taskType: 'opencode_code_edit',
+        latencyMs: 120, falha: false, attempt: 0, qualityScore: 88,
+        createdAt: '2026-01-01T00:00:00.000Z',
+      }],
+      aviso: 'Qualidade informada pelo Core.',
+    })),
+    limites: vi.fn(async () => ({
+      limite: {
+        id: 'l1', tenantId: 't1', monthlyBudgetCents: 10_000, alertPct: 80,
+        onLimitAction: 'block' as const,
+        createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z',
+      },
+      situacao: {
+        configurado: true, monthlyBudgetCents: 10_000, alertPct: 80,
+        onLimitAction: 'block' as const, custoMtdCentavos: null, usoPct: null,
+        atingido: false, aviso: false, degradar: false, custoInformado: false,
+      },
+    })),
+    definirLimite: vi.fn(async () => ({}) as never),
     assinar: vi.fn(async () => ({}) as never),
   };
 }
@@ -153,6 +182,47 @@ describe('AIDIA frontend — fluxo de tela', () => {
     expect(cliente.finopsSemanal).toHaveBeenCalled();
     expect(root.innerHTML).toContain('Painel gerencial de FinOps');
     expect(root.innerHTML).toContain('ERLY');
+    expect(root.innerHTML).not.toContain('style=');
+  });
+
+  it('abre Evals e Limites e salva o teto sem enviar tenant', async () => {
+    const cliente = clienteFalso();
+    const armazenamento = armazenamentoMemoria();
+    armazenamento.salvar('token-teste');
+    criarApp(root, {
+      configuracao,
+      coreAuth: coreFalso(),
+      armazenamento,
+      clienteFactory: () => cliente,
+    }).iniciar();
+    await ciclo();
+
+    (root.querySelector('[data-secao="evals"]') as HTMLElement).click();
+    await ciclo();
+    expect(cliente.evals).toHaveBeenCalled();
+    expect(root.innerHTML).toContain('Avaliações e drift');
+    expect(root.innerHTML).toContain('OPENCODE');
+
+    (root.querySelector('[data-secao="limites"]') as HTMLElement).click();
+    await ciclo();
+    expect(cliente.limites).toHaveBeenCalled();
+    expect(root.innerHTML).toContain('Limites mensais da empresa');
+
+    const formulario = root.querySelector('form[data-form="limite"]') as HTMLFormElement;
+    (formulario.querySelector('#monthly_budget_cents') as HTMLInputElement).value = '15000';
+    (formulario.querySelector('#alert_pct') as HTMLInputElement).value = '75';
+    (formulario.querySelector('#on_limit_action') as HTMLSelectElement).value =
+      'degrade_to_economy';
+    formulario.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await ciclo();
+    await ciclo();
+    await ciclo();
+    await ciclo();
+
+    expect(cliente.definirLimite).toHaveBeenCalledWith({
+      monthlyBudgetCents: 15000, alertPct: 75, onLimitAction: 'degrade_to_economy',
+    });
+    expect(root.innerHTML).toContain('Limite mensal salvo');
     expect(root.innerHTML).not.toContain('style=');
   });
 });
