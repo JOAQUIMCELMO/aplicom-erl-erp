@@ -1,0 +1,36 @@
+{
+  "name": "@aplicom/vision",
+  "version": "1.1.0",
+  "description": "Design e layout. Nada mais.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./design/theme.css": "./design/theme.css",
+    "./design/color-studio.css": "./design/color-studio.css",
+    "./layout/shell.css": "./layout/shell.css"
+  },
+  "bin": {
+    "aplicom-vision-validar": "./bin/validar.js"
+  },
+  "files": [
+    "dist",
+    "design",
+    "layout",
+    "bin"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node bin/gerar-color-studio-css.js",
+    "test": "vitest run",
+    "validar": "node bin/validar.js"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  }
+}

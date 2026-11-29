@@ -1,0 +1,323 @@
+/**
+ * UM-006/UM-010: cada aplicativo recebe da base geral somente o que lhe pertence.
+ * A particularidade do domínio fica isolada no backend do próprio aplicativo —
+ * o "segundo backend", distinto do Core.
+ */
+export type FatiaBase =
+  | 'identidade'
+  | 'tenant'
+  | 'politica'
+  | 'execucao'
+  | 'capacidades'
+  | 'auditoria'
+  | 'catalogo_aplicativos'
+  | 'regras_universais';
+
+export interface Particularidade {
+  nome: string;
+  isolamento: 'backend_do_aplicativo';
+  descricao: string;
+}
+
+export interface PerfilAplicativo {
+  codigo: string;
+  publico: string;
+  fatiasBase: readonly FatiaBase[];
+  particularidades: readonly Particularidade[];
+  backendProprio: boolean;
+  bancoProprio: boolean;
+}
+
+export const PERFIS_APLICATIVOS: readonly PerfilAplicativo[] = [
+  {
+    codigo: 'APLICOM_RCAFACIL',
+    publico: 'Representantes comerciais',
+    fatiasBase: [
+      'identidade',
+      'tenant',
+      'politica',
+      'execucao',
+      'capacidades',
+      'auditoria',
+      'catalogo_aplicativos',
+      'regras_universais',
+    ],
+    particularidades: [
+      { nome: 'Representadas', isolamento: 'backend_do_aplicativo', descricao: 'Empresas representadas pelo representante comercial.' },
+      { nome: 'Prepostos', isolamento: 'backend_do_aplicativo', descricao: 'Pessoas que atuam em nome da representada.' },
+      { nome: 'Tabelas de comissão', isolamento: 'backend_do_aplicativo', descricao: 'Tabelas, faixas e regras de cálculo da representação.' },
+      { nome: 'Funil e atividades', isolamento: 'backend_do_aplicativo', descricao: 'Contatos, oportunidades, etapas e atividades.' },
+      { nome: 'Propostas, metas e comissões', isolamento: 'backend_do_aplicativo', descricao: 'Domínio comercial do RCAFácil.' },
+    ],
+    backendProprio: true,
+    bancoProprio: true,
+  },
+  {
+    codigo: 'APLICOM_CLASSIXMAIL',
+    publico: 'Empresas que gerenciam caixas, domínios, templates e campanhas de e-mail',
+    fatiasBase: [
+      'identidade',
+      'tenant',
+      'politica',
+      'execucao',
+      'capacidades',
+      'auditoria',
+      'catalogo_aplicativos',
+      'regras_universais',
+    ],
+    particularidades: [
+      { nome: 'Caixas e domínios', isolamento: 'backend_do_aplicativo', descricao: 'Caixas por tenant e verificação interna de domínio antes do envio.' },
+      { nome: 'Templates versionados', isolamento: 'backend_do_aplicativo', descricao: 'Modelos versionados com aprovação interna e variáveis permitidas.' },
+      { nome: 'Campanhas e destinatários', isolamento: 'backend_do_aplicativo', descricao: 'Agendamento, lotes e preferências de opt-out por tenant.' },
+      { nome: 'Registro de envios', isolamento: 'backend_do_aplicativo', descricao: 'execution_id e trace_id devolvidos pelo Core; nenhuma credencial de provedor.' },
+    ],
+    backendProprio: true,
+    bancoProprio: true,
+  },
+  {
+    codigo: 'APLICOM_CLASSIXPAY',
+    publico: 'Empresas que organizam cobranças, assinaturas, reembolsos e conciliação',
+    fatiasBase: [
+      'identidade',
+      'tenant',
+      'politica',
+      'execucao',
+      'capacidades',
+      'auditoria',
+      'catalogo_aplicativos',
+      'regras_universais',
+    ],
+    particularidades: [
+      { nome: 'Cobranças e idempotência', isolamento: 'backend_do_aplicativo', descricao: 'Cobranças por pedido, chave determinística e nenhuma confirmação sem capacidade homologada.' },
+      { nome: 'Assinaturas e eventos', isolamento: 'backend_do_aplicativo', descricao: 'Ciclos, pausa, cancelamento e renovação registrados como eventos internos.' },
+      { nome: 'Reembolsos e disputas', isolamento: 'backend_do_aplicativo', descricao: 'Aprovação interna, limite de valor e prazo de contestação.' },
+      { nome: 'Conciliação e avisos', isolamento: 'backend_do_aplicativo', descricao: 'Extratos confrontados com cobranças; avisos por email.send, a única capacidade executável.' },
+    ],
+    backendProprio: true,
+    bancoProprio: true,
+  },
+  {
+    codigo: 'APLICOM_CLASSIXPRESTO',
+    publico: 'Empresas que controlam despesas, alçadas, adiantamentos e reembolsos',
+    fatiasBase: [
+      'identidade',
+      'tenant',
+      'politica',
+      'execucao',
+      'capacidades',
+      'auditoria',
+      'catalogo_aplicativos',
+      'regras_universais',
+    ],
+    particularidades: [
+      { nome: 'Solicitações e política', isolamento: 'backend_do_aplicativo', descricao: 'Despesa por tenant com valor, categoria, centro de custo e validação de limites.' },
+      { nome: 'Alçadas de aprovação', isolamento: 'backend_do_aplicativo', descricao: 'Hierarquia por valor com aprovador, data e parecer registrados no backend.' },
+      { nome: 'Documento e reembolso', isolamento: 'backend_do_aplicativo', descricao: 'fiscal.document_process e payment.refund ficam a homologar; somente email.send é executado.' },
+      { nome: 'Adiantamentos e fechamento', isolamento: 'backend_do_aplicativo', descricao: 'Saldo por colaborador, prestação de contas e bloqueio retroativo após a data de corte.' },
+      { nome: 'Exportação contábil', isolamento: 'backend_do_aplicativo', descricao: 'Lote contábil para o ERP do mesmo tenant declarado como metadado/capacidade via Core.' },
+    ],
+    backendProprio: true,
+    bancoProprio: true,
+  },
+  {
+    codigo: 'APLICOM_OFICINA',
+    publico: 'Oficinas que gerenciam veículos, ordens de serviço, peças e agendamentos',
+    fatiasBase: [
+      'identidade',
+      'tenant',
+      'politica',
+      'execucao',
+      'capacidades',
+      'auditoria',
+      'catalogo_aplicativos',
+      'regras_universais',
+    ],
+    particularidades: [
+      { nome: 'Placa canônica e histórico', isolamento: 'backend_do_aplicativo', descricao: 'Validação local LLLNLNN, conversão determinística 0→A…9→J e vigência por placa; vehicle.data_query fica a homologar.' },
+      { nome: 'Ordens de serviço e orçamento', isolamento: 'backend_do_aplicativo', descricao: 'Diagnóstico, itens, aprovação registrada do cliente e status de execução no backend da oficina.' },
+      { nome: 'Agenda e boxes', isolamento: 'backend_do_aplicativo', descricao: 'Reserva por equipe e box sem sobreposição de horário, com conflito explícito por tenant.' },
+      { nome: 'Estoque e inspeções', isolamento: 'backend_do_aplicativo', descricao: 'Baixa atômica de peças sem saldo negativo e checklist com referências de foto fora do navegador.' },
+      { nome: 'Avisos e faturamento', isolamento: 'backend_do_aplicativo', descricao: 'Aviso de OS pronta somente por email.send; fiscal.document_process fica a homologar e o vínculo contábil com IAVENDAI é metadado via Core.' },
+    ],
+    backendProprio: true,
+    bancoProprio: true,
+  },
+  {
+    codigo: 'APLICOM_IAVENDAI',
+    publico: 'Empresas que gerenciam contabilidade, inventário, fechamento e relatórios gerenciais',
+    fatiasBase: [
+      'identidade',
+      'tenant',
+      'politica',
+      'execucao',
+      'capacidades',
+      'auditoria',
+      'catalogo_aplicativos',
+      'regras_universais',
+    ],
+    particularidades: [
+      { nome: 'Organização e plano de contas', isolamento: 'backend_do_aplicativo', descricao: 'Empresas, filiais, centros de custo e contas hierárquicas com reclassificação histórica.' },
+      { nome: 'Lançamentos balanceados', isolamento: 'backend_do_aplicativo', descricao: 'Débito igual a crédito na mesma transação, linhas append-only e estorno por lançamento compensatório.' },
+      { nome: 'Inventário e conciliação', isolamento: 'backend_do_aplicativo', descricao: 'Movimentações com saldo não negativo e extratos registrados no backend; vínculo com CLASSIXPAY é metadado via Core.' },
+      { nome: 'Fechamento e relatórios', isolamento: 'backend_do_aplicativo', descricao: 'Data de corte que bloqueia lançamento retroativo e relatórios derivados de lançamentos publicados.' },
+      { nome: 'Avisos e emissão fiscal', isolamento: 'backend_do_aplicativo', descricao: 'Aviso de fechamento somente por email.send; fiscal.document_process e payment.charge ficam a homologar e são negados antes de validar corpo.' },
+    ],
+    backendProprio: true,
+    bancoProprio: true,
+  },
+  {
+    codigo: 'WEBNETSHOP',
+    publico: 'Lojas que operam vitrine, carrinho, pedidos e devoluções',
+    fatiasBase: [
+      'identidade',
+      'tenant',
+      'politica',
+      'execucao',
+      'capacidades',
+      'auditoria',
+      'catalogo_aplicativos',
+      'regras_universais',
+    ],
+    particularidades: [
+      { nome: 'Catálogo e carrinho', isolamento: 'backend_do_aplicativo', descricao: 'Produtos publicados, variantes, preços vigentes e carrinho por sessão com recálculo no checkout.' },
+      { nome: 'Checkout idempotente', isolamento: 'backend_do_aplicativo', descricao: 'Pedido único por chave de idempotência, preço travado e baixa atômica de estoque sem saldo negativo.' },
+      { nome: 'Frete local e devoluções', isolamento: 'backend_do_aplicativo', descricao: 'Opções de entrega cadastradas pelo tenant e devoluções com aprovação interna; cotação externa fica a homologar.' },
+      { nome: 'Pedidos e relatórios', isolamento: 'backend_do_aplicativo', descricao: 'Pedido nasce pendente de pagamento, cancelamento devolve estoque e vendas são agregadas por período, produto e canal.' },
+      { nome: 'Avisos e cobrança', isolamento: 'backend_do_aplicativo', descricao: 'Confirmação somente por email.send; payment.charge, payment.refund e shipping.quote ficam a homologar e são negados antes de validar corpo.' },
+    ],
+    backendProprio: true,
+    bancoProprio: true,
+  },
+  {
+    codigo: 'APLICOM_ENTREGAS',
+    publico: 'Empresas que operam entregas, rotas e rastreio',
+    fatiasBase: [
+      'identidade',
+      'tenant',
+      'politica',
+      'execucao',
+      'capacidades',
+      'auditoria',
+      'catalogo_aplicativos',
+      'regras_universais',
+    ],
+    particularidades: [
+      { nome: 'Cobertura e frota', isolamento: 'backend_do_aplicativo', descricao: 'Zonas por CEP, opções locais de entrega, veículos e entregadores por tenant.' },
+      { nome: 'Pedidos idempotentes', isolamento: 'backend_do_aplicativo', descricao: 'Pedido único por chave de idempotência com referência opaca a pedidos de outros apps.' },
+      { nome: 'Rotas e atribuição', isolamento: 'backend_do_aplicativo', descricao: 'Paradas ordenadas e atribuição de veículo e entregador sem sobreposição sob bloqueio de linha.' },
+      { nome: 'Checkpoints e comprovante', isolamento: 'backend_do_aplicativo', descricao: 'Eventos append-only, transições de status e comprovante com metadado no backend; rastreio externo fica a homologar.' },
+      { nome: 'Avisos e rastreio', isolamento: 'backend_do_aplicativo', descricao: 'Saída e conclusão somente por email.send; shipping.quote e tracking.query ficam a homologar e são negados antes de validar corpo.' },
+    ],
+    backendProprio: true,
+    bancoProprio: true,
+  },
+  {
+    codigo: 'APLICOM_CLASSIXQUESTY',
+    publico: 'Equipes que aplicam pesquisas, formulários e relatórios agregados',
+    fatiasBase: [
+      'identidade',
+      'tenant',
+      'politica',
+      'execucao',
+      'capacidades',
+      'auditoria',
+      'catalogo_aplicativos',
+      'regras_universais',
+    ],
+    particularidades: [
+      { nome: 'Formulários versionados', isolamento: 'backend_do_aplicativo', descricao: 'Perguntas, tipos, validações e lógica condicional com versão a cada publicação.' },
+      { nome: 'Distribuição e convites', isolamento: 'backend_do_aplicativo', descricao: 'Links por tenant e convites por email.send; survey.create e notification.push ficam a homologar.' },
+      { nome: 'Respostas e anonimato', isolamento: 'backend_do_aplicativo', descricao: 'Submissão única por participante, sem expor identidade em pesquisas anônimas.' },
+      { nome: 'Prazos e relatórios', isolamento: 'backend_do_aplicativo', descricao: 'Encerramento automático e agregação com mínimo amostral para evitar reidentificação.' },
+      { nome: 'Consentimento e LGPD', isolamento: 'backend_do_aplicativo', descricao: 'Registro de consentimento, anonimização e exclusão conforme política do tenant.' },
+    ],
+    backendProprio: true,
+    bancoProprio: true,
+  },
+  {
+    codigo: 'APLICOM_AIDIA',
+    publico: 'Empresas que contratam planos e cotas de IA',
+    fatiasBase: [
+      'identidade',
+      'tenant',
+      'politica',
+      'execucao',
+      'capacidades',
+      'auditoria',
+      'catalogo_aplicativos',
+      'regras_universais',
+    ],
+    particularidades: [
+      { nome: 'Planos e catálogo', isolamento: 'backend_do_aplicativo', descricao: 'Planos por tenant com limites de requisições, tokens e preço; nenhum modelo é publicado sem homologação ERL.' },
+      { nome: 'Assinaturas e ciclos', isolamento: 'backend_do_aplicativo', descricao: 'Upgrade imediato e downgrade no início do ciclo, com pausa e cancelamento no backend do aplicativo.' },
+      { nome: 'Cotas e rateio por projeto', isolamento: 'backend_do_aplicativo', descricao: 'Rateio determinístico por projeto e verificação de cota antes de qualquer chamada ao Core.' },
+      { nome: 'Consumo e relatórios', isolamento: 'backend_do_aplicativo', descricao: 'Registro idempotente de consumo; custo financeiro apenas quando devolvido pelo Core.' },
+      { nome: 'Gate de capacidades a homologar', isolamento: 'backend_do_aplicativo', descricao: 'ai.completion, embedding.create e payment.charge retornam 403 antes de validar corpo, sem chamada ao Core, sem execução e sem estado.' },
+    ],
+    backendProprio: true,
+    bancoProprio: true,
+  },
+  {
+    codigo: 'APLICOM_ERLY',
+    publico: 'Pessoas que precisam conversar com o manual vivo do ecossistema',
+    fatiasBase: [
+      'identidade',
+      'tenant',
+      'politica',
+      'execucao',
+      'capacidades',
+      'auditoria',
+      'catalogo_aplicativos',
+      'regras_universais',
+    ],
+    particularidades: [
+      { nome: 'Manual oficial determinístico', isolamento: 'backend_do_aplicativo', descricao: 'Base local curada do ecossistema: resposta com fonte declarada e nenhuma invenção quando não há fundamento.' },
+      { nome: 'Conversas e retenção', isolamento: 'backend_do_aplicativo', descricao: 'Sessões por usuário e tenant com histórico limitado pela política de retenção da conversa.' },
+      { nome: 'Templates versionados', isolamento: 'backend_do_aplicativo', descricao: 'Prompts aprovados, com variáveis explícitas e proibição de texto que pareça segredo.' },
+      { nome: 'Contexto por tenant', isolamento: 'backend_do_aplicativo', descricao: 'Documentos selecionados somente do tenant autenticado, com trilha de origem.' },
+      { nome: 'Avaliação e moderação local', isolamento: 'backend_do_aplicativo', descricao: 'Nota, correção e motivo para revisão humana; bloqueio local de credencial e tentativa de injunção antes de exibir ou gravar.' },
+      { nome: 'Privacidade e relatórios', isolamento: 'backend_do_aplicativo', descricao: 'Anonimização, exclusão e exportação conforme solicitação registrada; relatório apenas por email.send, com idempotência e rastro.' },
+    ],
+    backendProprio: true,
+    bancoProprio: true,
+  },
+  {
+    codigo: 'APLICOM_CONVENS',
+    publico: 'Clientes e empresas compradoras via WhatsApp',
+    fatiasBase: [
+      'identidade',
+      'tenant',
+      'politica',
+      'execucao',
+      'capacidades',
+      'auditoria',
+      'catalogo_aplicativos',
+      'regras_universais',
+    ],
+    particularidades: [
+      { nome: 'Contatos e empresas compradoras', isolamento: 'backend_do_aplicativo', descricao: 'Cadastro do público do CRM por tenant, com vínculo declarativo a oportunidades do RCAFácil.' },
+      { nome: 'Conversas e atendimento', isolamento: 'backend_do_aplicativo', descricao: 'Histórico, operadores, tags e roteamento; whatsapp.send fica a homologar e nunca é chamado.' },
+      { nome: 'Catálogo conversacional', isolamento: 'backend_do_aplicativo', descricao: 'Produtos e preços usados na conversa, com disponibilidade do próprio app.' },
+      { nome: 'Pedidos via conversa', isolamento: 'backend_do_aplicativo', descricao: 'Conversão da conversa em pedido pendente; cobrança depende de capacidade homologada no Core.' },
+      { nome: 'Consentimento e anonimização', isolamento: 'backend_do_aplicativo', descricao: 'Registro de consentimento e anonimização por tenant, conforme LGPD.' },
+    ],
+    backendProprio: true,
+    bancoProprio: true,
+  },
+] as const;
+
+export function obterPerfil(codigo: string): PerfilAplicativo | undefined {
+  return PERFIS_APLICATIVOS.find((perfil) => perfil.codigo === codigo);
+}
+
+/** Nenhuma particularidade pode ser implementada na base ou no Core. */
+export function particularidadesIsoladas(codigo: string): boolean {
+  const perfil = obterPerfil(codigo);
+  return perfil !== undefined
+    && perfil.particularidades.every((item) => item.isolamento === 'backend_do_aplicativo');
+}
+
+/** Um aplicativo com backend próprio usa o Core como primeiro backend. */
+export function usaSegundoBackend(codigo: string): boolean {
+  return obterPerfil(codigo)?.backendProprio ?? false;
+}

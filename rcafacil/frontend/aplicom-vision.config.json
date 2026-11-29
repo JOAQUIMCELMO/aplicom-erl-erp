@@ -1,0 +1,23 @@
+{
+  "padrao": "APLICOM_V1",
+  "contrasteTexto": 7,
+  "contrasteTextoGrande": 4.5,
+  "familiaFonte": "system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "tamanhosFonte": ["0.875rem", "1rem", "1.25rem", "1.75rem"],
+  "pesosFonte": ["400", "600", "700"],
+  "espacamentos": ["4px", "8px", "16px", "24px", "32px", "48px"],
+  "raios": ["4px", "8px", "12px", "999px"],
+  "estadosBotao": ["normal", "hover", "disabled", "focus-visible"],
+  "regioesShell": [
+    "cm-shell__header",
+    "cm-shell__nav",
+    "cm-shell__main",
+    "cm-shell__footer"
+  ],
+  "breakpoints": ["640px", "768px", "1024px", "1280px"],
+  "densidades": ["cm-density--confortavel", "cm-density--compacta"],
+  "coresPersonalizadas": ["#14243A", "#E9E0CC", "#C69A35"],
+  "focoVisivel": true,
+  "movimentoReduzido": true,
+  "usaApiOuTenant": false
+}

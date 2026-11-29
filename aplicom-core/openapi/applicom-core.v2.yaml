@@ -1,0 +1,447 @@
+openapi: 3.1.0
+info:
+  title: APLICOM Core — API de Execução
+  version: 2026.V2
+  description: |
+    Contrato único pelo qual os aplicativos solicitam capacidades universais ao motor APLICOM.
+    O aplicativo nunca conhece fornecedores, URLs, chaves ou detalhes de conector.
+    A identidade vem do JWT. Corpo divergente gera 403 TENANT_MISMATCH.
+    PDP de dupla conferência: regras do Core E tabelas sob RLS.
+    Escopo deste documento: somente a API de execução e a consulta de execuções.
+    As rotas de autenticação, JWKS e health-check do servidor não são descritas aqui.
+  contact:
+    name: E R L TECNOLOGIAS
+servers:
+  - url: https://api.aplicom.local/api/v1
+    description: Homologação
+  - url: https://api.aplicom.io/api/v1
+    description: Produção
+security:
+  - bearerAuth: []
+tags:
+  - name: Execução
+
+paths:
+  /services/execute:
+    post:
+      tags: [Execução]
+      operationId: executeCapability
+      summary: Executar uma capacidade universal do ecossistema
+      description: |
+        Todas as execuções são síncronas (200). Não há resposta 202 nesta versão;
+        operações com efeito colateral são registradas antes da resposta.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/TraceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/CapabilityRequest'
+                - $ref: '#/components/schemas/LegacyRequest'
+            examples:
+              preferido:
+                summary: Forma preferida — capability
+                value:
+                  capability: email.send
+                  tenant_id: 018f3c2a-7b4e-7c11-9a03-4f2d8e1b6c90
+                  application_id: APLICOM_RCAFACIL
+                  parameters:
+                    recipient: destinatario@exemplo.com
+                    subject: Notificação
+                    message: Seu pedido foi processado.
+              legado:
+                summary: Forma legada — service_id + operation_id
+                value:
+                  service_id: email
+                  operation_id: send_message
+                  tenant_id: 018f3c2a-7b4e-7c11-9a03-4f2d8e1b6c90
+                  application_id: APLICOM_RCAFACIL
+                  parameters:
+                    recipient: destinatario@exemplo.com
+                    subject: Notificação
+                    message: Seu pedido foi processado.
+      responses:
+        '200':
+          description: Execução síncrona concluída
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecuteResponse'
+              examples:
+                sucesso:
+                  value:
+                    success: true
+                    execution_id: 018f3d10-9a21-7c88-bb4e-1b2c3d4e5f60
+                    capability: email.send
+                    operation_id: send_message
+                    status: completed
+                    data:
+                      external_reference: ref-fornecedor-8842
+                    error: null
+                    trace_id: 018f3d10-9a21-7c88-bb4e-1b2c3d4e5f60
+                    connector_version: 1.3.0
+                    quota:
+                      remaining: 812
+                      limit: 1000
+                      reset_at: '2026-12-01T00:00:00Z'
+                    duration_ms: 241
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/InvalidParameters' }
+        '429': { $ref: '#/components/responses/QuotaExceeded' }
+        '502': { $ref: '#/components/responses/ProviderError' }
+        '503': { $ref: '#/components/responses/ConnectorUnavailable' }
+        '504': { $ref: '#/components/responses/Timeout' }
+
+  /executions/{execution_id}:
+    get:
+      tags: [Execução]
+      operationId: getExecution
+      summary: Consultar o estado de uma execução assíncrona
+      parameters:
+        - name: execution_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Estado atual da execução
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionView'
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404':
+          description: Execução inexistente ou de outro tenant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token emitido pelo próprio APLICOM.
+
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: |
+        Obrigatória para operações assíncronas. Chave única por (tenant_id, app_id).
+        O campo idempotency_key no corpo é aceito como legado por uma versão.
+      schema:
+        type: string
+        minLength: 16
+        maxLength: 128
+      example: 7f3c9a21-44b0-4c81-9f11-aa22bb33cc44
+    TraceId:
+      name: X-Trace-Id
+      in: header
+      required: false
+      description: Correlation ID. Se ausente, o Core gera um.
+      schema:
+        type: string
+      example: 018f3d10-9a21-7c88-bb4e-1b2c3d4e5f60
+
+  schemas:
+    CapabilityRequest:
+      type: object
+      additionalProperties: false
+      required: [capability, parameters]
+      properties:
+        capability:
+          type: string
+          pattern: '^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){1,2}$'
+          example: email.send
+        tenant_id:
+          type: string
+          format: uuid
+          description: Conferência opcional; divergência do token gera 403.
+        application_id:
+          type: string
+          description: Conferência opcional; divergência do token gera 403.
+          example: APLICOM_RCAFACIL
+        parameters:
+          type: object
+          additionalProperties: true
+        idempotency_key:
+          type: string
+          minLength: 16
+          maxLength: 128
+          description: Alias legado do header Idempotency-Key.
+        trace_id:
+          type: string
+          pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
+          description: Alias legado do header X-Trace-Id.
+    LegacyRequest:
+      type: object
+      additionalProperties: false
+      required: [service_id, operation_id, parameters]
+      description: Forma do PRD 2026.V1, aceita por uma versão.
+      properties:
+        service_id:
+          type: string
+          example: email
+        operation_id:
+          type: string
+          example: send_message
+        tenant_id:
+          type: string
+          format: uuid
+        application_id:
+          type: string
+          example: APLICOM_RCAFACIL
+        parameters:
+          type: object
+          additionalProperties: true
+        idempotency_key:
+          type: string
+          minLength: 16
+          maxLength: 128
+        trace_id:
+          type: string
+          pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
+    ExecuteResponse:
+      type: object
+      required: [success, execution_id, status, error, trace_id]
+      properties:
+        success:
+          const: true
+        execution_id:
+          type: string
+          format: uuid
+          description: Identificador da execução no Core.
+          example: 018f3d10-9a21-7c88-bb4e-1b2c3d4e5f60
+        capability:
+          type: string
+          example: email.send
+        operation_id:
+          type: string
+          description: Mantido por compatibilidade; código da operação do conector.
+          example: send_message
+        status:
+          type: string
+          enum: [queued, running, completed, failed, cancelled]
+        data:
+          type: object
+          nullable: true
+          description: Somente referências públicas. Nunca segredos.
+          additionalProperties: true
+        error:
+          oneOf:
+            - $ref: '#/components/schemas/ErrorDetail'
+            - type: 'null'
+        trace_id:
+          type: string
+        connector_version:
+          type: string
+          nullable: true
+          example: 1.3.0
+        quota:
+          $ref: '#/components/schemas/Quota'
+        duration_ms:
+          type: integer
+          minimum: 0
+
+    ExecutionView:
+      type: object
+      required: [execution_id, capability, status, created_at]
+      properties:
+        execution_id:
+          type: string
+          format: uuid
+        capability:
+          type: string
+        status:
+          type: string
+          enum: [queued, running, completed, failed, cancelled]
+        created_at:
+          type: string
+          format: date-time
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        connector_version:
+          type: string
+          nullable: true
+        attempt:
+          type: integer
+        data:
+          type: object
+          nullable: true
+          additionalProperties: true
+        input_redacted:
+          type: object
+          nullable: true
+          additionalProperties: true
+          description: Parâmetros enviados, com campos sensíveis removidos.
+        error:
+          oneOf:
+            - $ref: '#/components/schemas/ErrorDetail'
+            - type: 'null'
+        trace_id:
+          type: string
+
+    Quota:
+      type: object
+      properties:
+        remaining:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+        reset_at:
+          type: string
+          format: date-time
+
+    ErrorDetail:
+      type: object
+      required: [code, message, retryable]
+      properties:
+        code:
+          type: string
+          enum:
+            - INVALID_REQUEST
+            - UNAUTHORIZED
+            - RATE_LIMITED
+            - MFA_REQUIRED
+            - TENANT_MISMATCH
+            - APP_NOT_ENABLED
+            - TENANT_SUSPENDED
+            - NOT_ENTITLED
+            - CAPABILITY_NOT_PUBLISHED
+            - CAPABILITY_SUSPENDED
+            - CONNECTOR_INACTIVE
+            - IDEMPOTENCY_CONFLICT
+            - INVALID_PARAMETERS
+            - QUOTA_EXCEEDED
+            - PROVIDER_ERROR
+            - CONNECTOR_UNAVAILABLE
+            - EXECUTION_TIMEOUT
+            - PDP_DISAGREEMENT
+            - NOT_FOUND
+            - INTERNAL_ERROR
+            - CODE_CONFLICT
+            - INVALID_STATE
+            - PLANO_INCOMPATIVEL
+            - PERIOD_CLOSED
+            - SALDO_INSUFICIENTE
+            - ROUTE_CONFLICT
+            - CONTEUDO_BLOQUEADO
+            - CONTEXTO_ALHEIO
+            - TEMPLATE_INVALIDO
+            - ENTRY_UNBALANCED
+            - INSUFFICIENT_STOCK
+            - ACCOUNT_INACTIVE
+            - PLATE_CONFLICT
+            - SCHEDULE_CONFLICT
+            - ESTOQUE_INSUFICIENTE
+            - BUDGET_NOT_APPROVED
+            - PLATE_NOT_VALID
+            - PRODUCT_NOT_PUBLISHED
+            - OUT_OF_STOCK
+        message:
+          type: string
+          description: Mensagem segura em português brasileiro.
+        retryable:
+          type: boolean
+        details:
+          type: object
+          nullable: true
+          additionalProperties: true
+          description: Detalhes sanitizados. Nunca chave, URL ou erro cru do fornecedor.
+
+    ErrorResponse:
+      type: object
+      required: [success, error, trace_id]
+      properties:
+        success:
+          type: boolean
+          enum: [false]
+        error:
+          $ref: '#/components/schemas/ErrorDetail'
+        trace_id:
+          type: string
+
+  responses:
+    BadRequest:
+      description: Requisição malformada ou capability inválida
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: Token ausente, expirado ou revogado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Forbidden:
+      description: Negado pelo PDP — inclui TENANT_MISMATCH e PDP_DISAGREEMENT
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            divergencia:
+              value:
+                success: false
+                error:
+                  code: TENANT_MISMATCH
+                  message: A empresa informada no corpo não corresponde ao token.
+                  retryable: false
+                  details: null
+                trace_id: 018f3d10-9a21-7c88-bb4e-1b2c3d4e5f60
+    Conflict:
+      description: Idempotency-Key reutilizada com payload diferente
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    InvalidParameters:
+      description: Parâmetros não conformes ao input_schema da operação
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    QuotaExceeded:
+      description: Limite de utilização atingido
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ProviderError:
+      description: Falha no serviço externo, já normalizada pelo Core
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ConnectorUnavailable:
+      description: Conector suspenso, circuit breaker aberto ou health check falho
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Timeout:
+      description: Tempo limite excedido antes da resposta do conector
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'

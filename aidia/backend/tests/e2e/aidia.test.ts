@@ -1,0 +1,310 @@
+import { and, eq } from 'drizzle-orm';
+import { uuidv7 } from 'uuidv7';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { app as coreApp } from '../../../../aplicom-core/src/server/app.js';
+import {
+  appCapabilities, appCredentials, appTenants, apps, capabilities, executions,
+  quotaCounters, servicePermissions,
+} from '../../../../aplicom-core/src/db/schema.js';
+import { emitirToken } from '../../../../aplicom-core/src/modules/auth/token.service.js';
+import { hashSenha } from '../../../../aplicom-core/src/modules/auth/password.service.js';
+import { janelaAtual } from '../../../../aplicom-core/src/modules/metering/quota.service.js';
+import { adminDb, resetDb } from '../../../../aplicom-core/tests/helpers/db.js';
+import { seedFase1 } from '../../../../aplicom-core/tests/helpers/seed.js';
+import { limparCacheToken } from '../../src/core/client.js';
+import { fecharBanco, withTenant } from '../../src/db/client.js';
+import { emailOutbox } from '../../src/db/schema.js';
+import { app as aidiaApp } from '../../src/server/app.js';
+import { resetAidiaDb } from '../helpers/db.js';
+
+type Seed = Awaited<ReturnType<typeof seedFase1>>;
+
+let s: Seed;
+let tokenA: string;
+let tokenB: string;
+let tenantA: string;
+let tenantB: string;
+
+const PREFIXO = '/api/v1/aidia';
+
+function auth(token: string): { authorization: string } {
+  return { authorization: `Bearer ${token}` };
+}
+
+function post(url: string, payload: unknown, token = tokenA) {
+  return aidiaApp.inject({ method: 'POST', url, headers: auth(token), payload });
+}
+
+function get(url: string, token = tokenA) {
+  return aidiaApp.inject({ method: 'GET', url, headers: auth(token) });
+}
+
+async function garantirAcessoNoCore() {
+  const [app] = await adminDb.insert(apps).values({
+    code: 'APLICOM_AIDIA', name: 'AIDIA',
+  }).returning();
+
+  await adminDb.insert(appTenants).values([
+    { appId: app!.id, tenantId: tenantA, enabledBy: app!.id },
+    { appId: app!.id, tenantId: tenantB, enabledBy: app!.id },
+  ]);
+
+  await adminDb.insert(appCredentials).values({
+    id: uuidv7(), appId: app!.id, tenantId: tenantA,
+    clientId: 'aidia.empresa-a', secretHash: await hashSenha('segredo-teste'),
+  });
+
+  const [capacidade] = await adminDb.select().from(capabilities)
+    .where(eq(capabilities.code, 'email.send')).limit(1);
+  if (!capacidade) throw new Error('Capacidade email.send ausente no seed do Core.');
+
+  await adminDb.insert(servicePermissions).values({
+    id: uuidv7(), tenantId: tenantA, appId: app!.id,
+    capabilityId: capacidade.id, grantedBy: app!.id,
+  });
+  await adminDb.insert(appCapabilities).values({
+    id: uuidv7(), appId: app!.id, capabilityId: capacidade.id,
+  }).onConflictDoNothing();
+
+  const { inicio, fim } = janelaAtual();
+  await adminDb.insert(quotaCounters).values({
+    id: uuidv7(), tenantId: tenantA, appId: app!.id,
+    capabilityId: capacidade.id, windowStart: inicio, windowEnd: fim,
+    used: 0, limitOverride: 1000,
+  }).onConflictDoNothing();
+}
+
+async function contarExecucoes(): Promise<number> {
+  const linhas = await adminDb.select({ id: executions.id }).from(executions);
+  return linhas.length;
+}
+
+async function criarPlano(codigo: string, requestLimit: number, token = tokenA) {
+  const resposta = await post(`${PREFIXO}/planos`, {
+    code: codigo,
+    name: `Plano ${codigo}`,
+    description: 'Plano de teste da AIDIA',
+    request_limit: requestLimit,
+    token_limit: 1_000_000,
+    price_cents: 4_900,
+    billing_period: 'mensal',
+  }, token);
+  expect(resposta.statusCode).toBe(201);
+  return resposta.json() as { id: string; code: string };
+}
+
+beforeAll(async () => {
+  await resetDb();
+  s = await seedFase1();
+  tenantA = s.empresaA.id;
+  tenantB = s.empresaB.id;
+  await garantirAcessoNoCore();
+
+  tokenA = emitirToken({
+    subjectType: 'user', subjectId: s.usuario.id,
+    appId: 'APLICOM_AIDIA', tenantId: tenantA, scope: 'full',
+  });
+  tokenB = emitirToken({
+    subjectType: 'user', subjectId: uuidv7(),
+    appId: 'APLICOM_AIDIA', tenantId: tenantB, scope: 'full',
+  });
+
+  await coreApp.listen({ host: '127.0.0.1', port: 55_470 });
+  await aidiaApp.listen({ host: '127.0.0.1', port: 3011 });
+  await resetAidiaDb();
+  limparCacheToken();
+});
+
+afterAll(async () => {
+  await aidiaApp.close();
+  await coreApp.close();
+  await fecharBanco();
+});
+
+describe('APLICOM AIDIA — fatia vertical com Core real', () => {
+  it('expõe health e rejeita token de outra finalidade', async () => {
+    const health = await aidiaApp.inject({ method: 'GET', url: '/health' });
+    expect(health.statusCode).toBe(200);
+    expect(health.json()).toEqual({ status: 'ok', app: 'APLICOM AIDIA' });
+
+    const semToken = await aidiaApp.inject({ method: 'GET', url: `${PREFIXO}/planos` });
+    expect(semToken.statusCode).toBe(401);
+
+    const maquina = await coreApp.inject({
+      method: 'POST', url: '/api/v1/auth/token',
+      payload: {
+        grant_type: 'client_credentials',
+        client_id: 'aidia.empresa-a', client_secret: 'segredo-teste',
+      },
+    });
+    expect(maquina.statusCode).toBe(200);
+    const comMaquina = await get(`${PREFIXO}/planos`, maquina.json().access_token);
+    expect(comMaquina.statusCode).toBe(401);
+  });
+
+  it('bloqueia capacidades a homologar antes do corpo, sem Core e sem estado', async () => {
+    const antes = await contarExecucoes();
+    const usoAntes = await withTenant(tenantA, (tx) =>
+      tx.query.usage.findMany());
+
+    for (const codigo of ['ai.completion', 'embedding.create', 'payment.charge']) {
+      const resposta = await aidiaApp.inject({
+        method: 'POST',
+        url: `${PREFIXO}/capacidades/${codigo}/executar`,
+        headers: auth(tokenA),
+        payload: { valor: 'corpo inválido que nunca deve ser validado' },
+      });
+      expect(resposta.statusCode).toBe(403);
+      expect(resposta.json().error.code).toBe('CAPABILITY_NOT_PUBLISHED');
+      expect(resposta.json().error.details).toMatchObject({ capability: codigo });
+    }
+
+    expect(await contarExecucoes()).toBe(antes);
+    const usoDepois = await withTenant(tenantA, (tx) =>
+      tx.query.usage.findMany());
+    expect(usoDepois).toHaveLength(usoAntes.length);
+
+    const desconhecida = await post(`${PREFIXO}/capacidades/outro.servico/executar`, {});
+    expect(desconhecida.statusCode).toBe(404);
+  });
+
+  it('publica planos, não publica modelos e registra assinatura no tenant', async () => {
+    const plano = await criarPlano('BASICO-TESTE', 3);
+    const duplicado = await post(`${PREFIXO}/planos`, {
+      code: plano.code, name: 'Duplicado', request_limit: 1, token_limit: 1,
+      price_cents: 0, billing_period: 'mensal',
+    });
+    expect(duplicado.statusCode).toBe(409);
+    expect(duplicado.json().error.code).toBe('CODE_CONFLICT');
+
+    const modelos = await get(`${PREFIXO}/modelos`);
+    expect(modelos.json()).toMatchObject({
+      modelos: [], situacao: 'sem_modelo_homologado',
+    });
+
+    const assinatura = await post(`${PREFIXO}/assinatura`, {
+      plano_id: plano.id, efeito_imediato: true,
+    });
+    expect(assinatura.statusCode).toBe(200);
+    expect(assinatura.json()).toMatchObject({
+      status: 'ativa', planId: plano.id, pendingPlanId: null,
+    });
+
+    const consulta = await get(`${PREFIXO}/assinatura`);
+    expect(consulta.json()).toMatchObject({ planId: plano.id });
+  });
+
+  it('isolada por tenant e rejeita divergência de tenant no corpo', async () => {
+    const planosB = await get(`${PREFIXO}/planos`, tokenB);
+    expect(planosB.json()).toEqual([]);
+    const assinaturaB = await get(`${PREFIXO}/assinatura`, tokenB);
+    expect(assinaturaB.json()).toBeNull();
+
+    const divergente = await aidiaApp.inject({
+      method: 'POST',
+      url: `${PREFIXO}/assinatura/pausar`,
+      headers: auth(tokenA),
+      payload: { tenant_id: tenantB },
+    });
+    expect(divergente.statusCode).toBe(403);
+    expect(divergente.json().error.code).toBe('TENANT_MISMATCH');
+  });
+
+  it('rateia cota por projeto, bloqueia excesso e preserva idempotência', async () => {
+    const assinatura = (await get(`${PREFIXO}/assinatura`)).json() as { id: string };
+    const projetoA = uuidv7();
+    const projetoB = uuidv7();
+
+    const rateio = await post(`${PREFIXO}/cotas/ratear`, {
+      subscription_id: assinatura.id,
+      project_ids: [projetoA, projetoB],
+    });
+    expect(rateio.statusCode).toBe(200);
+    expect(rateio.json()).toHaveLength(2);
+
+    const invalida = await post(`${PREFIXO}/cotas`, {
+      subscription_id: assinatura.id,
+      project_id: projetoA,
+      request_limit: 999,
+      token_limit: 1,
+    });
+    expect(invalida.statusCode).toBe(400);
+    expect(invalida.json().error.code).toBe('PLANO_INCOMPATIVEL');
+
+    const chave = `aviso-idempotente-${uuidv7()}`;
+    const corpo = {
+      project_id: projetoA,
+      recipient: 'usuario@empresa-a.com',
+      subject: 'Aviso AIDIA',
+      message: 'Plano contratado com sucesso.',
+      idempotency_key: chave,
+    };
+    const primeiro = await post(`${PREFIXO}/avisos`, corpo);
+    expect(primeiro.statusCode).toBe(200);
+    expect(primeiro.json()).toMatchObject({
+      reaproveitado: false, capability: 'email.send',
+    });
+    const executionId = (primeiro.json() as { executionId: string }).executionId;
+
+    const eventos = await withTenant(tenantA, (tx) => tx.select().from(emailOutbox)
+      .where(eq(emailOutbox.idempotencyKey, chave)));
+    expect(eventos).toHaveLength(1);
+    expect(eventos[0]).toEqual(expect.objectContaining({
+      status: 'publicado', executionId,
+    }));
+
+    const repetido = await post(`${PREFIXO}/avisos`, corpo);
+    expect(repetido.statusCode).toBe(200);
+    expect(repetido.json()).toMatchObject({ reaproveitado: true, executionId });
+
+    const esgotar = await post(`${PREFIXO}/cotas`, {
+      subscription_id: assinatura.id,
+      project_id: projetoA,
+      request_limit: 1,
+      token_limit: 1,
+    });
+    expect(esgotar.statusCode).toBe(201);
+    const bloqueado = await post(`${PREFIXO}/avisos`, {
+      ...corpo, idempotency_key: `outra-chave-${uuidv7()}`,
+    });
+    expect(bloqueado.statusCode).toBe(429);
+    expect(bloqueado.json().error.code).toBe('QUOTA_EXCEEDED');
+
+    const relatorio = await get(`${PREFIXO}/consumo?de=2020-01-01T00:00:00.000Z&ate=2035-01-01T00:00:00.000Z`);
+    expect(relatorio.statusCode).toBe(200);
+    expect(relatorio.json().totals).toMatchObject({
+      requisicoes: 1, custoInternoCentavos: null, cobrancaAlocadaCentavos: null,
+    });
+  });
+
+  it('aplica upgrade imediato e mantém downgrade pendente até o ciclo', async () => {
+    const planoAtual = (await get(`${PREFIXO}/assinatura`)).json() as {
+      id: string; planId: string;
+    };
+    const superior = await criarPlano('SUPERIOR-TESTE', 10);
+    const inferior = await criarPlano('INFERIOR-TESTE', 2);
+
+    const upgrade = await post(`${PREFIXO}/assinatura`, {
+      plano_id: superior.id, efeito_imediato: true,
+    });
+    expect(upgrade.json()).toMatchObject({ planId: superior.id, pendingPlanId: null });
+
+    const downgrade = await post(`${PREFIXO}/assinatura`, {
+      plano_id: inferior.id, efeito_imediato: false,
+    });
+    expect(downgrade.json()).toMatchObject({
+      planId: superior.id, pendingPlanId: inferior.id,
+    });
+    expect(downgrade.json().effectiveChangeAt).not.toBeNull();
+
+    const pausada = await post(`${PREFIXO}/assinatura/pausar`, {});
+    expect(pausada.json().status).toBe('pausada');
+    const cancelada = await post(`${PREFIXO}/assinatura/cancelar`, {});
+    expect(cancelada.json().status).toBe('cancelada');
+
+    const consulta = await adminDb.select({ id: apps.id }).from(apps)
+      .where(and(eq(apps.code, 'APLICOM_AIDIA'))).limit(1);
+    expect(consulta).toHaveLength(1);
+    expect(planoAtual.id).toBeTruthy();
+  });
+});

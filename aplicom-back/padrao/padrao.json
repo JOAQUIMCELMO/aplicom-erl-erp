@@ -1,0 +1,62 @@
+{
+  "codigo": "APLICOM_DADOS_V1",
+  "versao": "1.0.0",
+  "titulo": "Padrão universal de dados APLICOM",
+  "aviso": "Este padrão organiza dados universais. Nenhuma tabela de domínio de aplicativo vive neste orquestrador.",
+  "regras": [
+    { "id": "DB-001", "titulo": "Tenant nas tabelas sob RLS", "descricao": "Toda tabela listada na política RLS declara tenant_id uuid. Valor nulo é uso restrito e não expõe linha sem contexto." },
+    { "id": "DB-002", "titulo": "Colunas universais de auditoria", "descricao": "Toda tabela registra um carimbo temporal de criação: created_at ou alias declarado para tabela universal do Core. Tabelas mutáveis registram updated_at. timestamp with time zone é equivalente a timestamptz." },
+    { "id": "DB-003", "titulo": "RLS fail-closed", "descricao": "Toda tabela de tenant habilita RLS, força RLS e usa current_setting('app.current_tenant', true)::uuid em USING e WITH CHECK." },
+    { "id": "DB-004", "titulo": "Contexto fornecido pelo Core", "descricao": "O contexto do tenant é definido pelo Core a partir do token validado. Nenhum aplicativo define tenant_id manualmente." },
+    { "id": "DB-005", "titulo": "Defesa em profundidade", "descricao": "Repositórios filtram por tenant mesmo com RLS ativo; RLS é a última barreira, não a única." },
+    { "id": "DB-006", "titulo": "Migrações versionadas", "descricao": "Migrações são imutáveis após aplicação, numeradas em ordem e executadas em transação." },
+    { "id": "DB-007", "titulo": "Repositórios por agregado", "descricao": "Cada repositório expõe operações de leitura/escrita do agregado; regras universais vêm da base e do Core." },
+    { "id": "DB-008", "titulo": "Banco próprio por aplicativo", "descricao": "O aplicativo mantém seu segundo backend e seu banco. O Back publica o padrão; não cria tabelas de domínio do app." },
+    { "id": "DB-009", "titulo": "Segredos nunca em claro", "descricao": "Bancos guardam referências a segredos; valores ficam no cofre do Core." },
+    { "id": "DB-010", "titulo": "Idempotência e outbox", "descricao": "Efeitos externos seguem os contratos de idempotência e outbox publicados pela base e executados pelo Core." },
+    { "id": "DB-011", "titulo": "Dados pessoais com retenção", "descricao": "Toda tabela com dados pessoais prevê política de retenção e anonimização; a regra específica fica no backend do app." },
+    { "id": "DB-012", "titulo": "Sem BYPASSRLS", "descricao": "Nenhuma role de runtime pode desativar RLS ou receber BYPASSRLS; exceções passam por auditoria do Core." }
+  ],
+  "verificacao": {
+    "tiposTemporais": ["timestamptz", "timestamp with time zone"],
+    "chaveTenantPorTabela": { "tenants": "id" },
+    "aliasCreatedAtPorTabela": {
+      "revoked_jti": "revoked_at",
+      "webhook_events": "received_at"
+    },
+    "colunaTenant": {
+      "id": "DB-001",
+      "nome": "tenant_id",
+      "tipos": ["uuid"],
+      "notNull": false,
+      "mensagem": "tabela sob RLS sem tenant_id uuid"
+    },
+    "colunasObrigatorias": [
+      {
+        "id": "DB-002",
+        "nome": "created_at",
+        "tiposTemporais": true,
+        "notNull": true,
+        "mensagem": "tabela sem created_at temporal NOT NULL"
+      }
+    ],
+    "colunaRecomendada": {
+      "id": "DB-002",
+      "nome": "updated_at",
+      "tiposTemporais": true,
+      "notNull": false,
+      "mensagem": "tabela sem updated_at (aceitável se for append-only)"
+    },
+    "rlsObrigatorio": [
+      "ENABLE ROW LEVEL SECURITY",
+      "FORCE ROW LEVEL SECURITY",
+      "current_setting('app.current_tenant', true)::uuid",
+      "USING",
+      "WITH CHECK"
+    ],
+    "proibidos": [
+      { "id": "DB-003", "padrao": "DISABLE\\s+ROW\\s+LEVEL\\s+SECURITY", "mensagem": "RLS desativado" },
+      { "id": "DB-012", "padrao": "\\bBYPASSRLS\\b", "mensagem": "role com BYPASSRLS" }
+    ]
+  }
+}

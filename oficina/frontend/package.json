@@ -1,0 +1,24 @@
+{
+  "name": "@aplicom/oficina-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "validar": "aplicom-vision-validar ."
+  },
+  "dependencies": {
+    "@aplicom/vision": "file:../../aplicom-vision"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "happy-dom": "^21.0.4",
+    "typescript": "^5.9.0",
+    "vite": "^6.0.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest';
+import {
+  renderConsumo, renderHomologacao, renderLogin, renderMfa, renderPlanos,
+  renderShell, texto,
+} from '../../src/ui/render.js';
+
+describe('AIDIA frontend — renderização APLICOM_V1', () => {
+  it('usa shell e classes publicadas, sem estilo inline', () => {
+    const html = renderShell('planos', '<p class="cm-muted">Teste</p>');
+    expect(html).toContain('cm-shell__header');
+    expect(html).toContain('cm-shell__nav');
+    expect(html).toContain('cm-shell__main');
+    expect(html).toContain('cm-shell__footer');
+    expect(html).not.toContain('style=');
+  });
+
+  it('mantém login sem segredos de provedor', () => {
+    const html = renderLogin();
+    expect(html).toContain('data-form="login"');
+    expect(html).toContain('type="password"');
+    expect(html).not.toMatch(/sk-|api[_-]?key/i);
+  });
+
+  it('mostra capacidades bloqueadas e custo não informado', () => {
+    const html = renderHomologacao(null);
+    expect(html).toContain('ai.completion');
+    expect(html).toContain('embedding.create');
+    expect(html).toContain('payment.charge');
+    expect(html).toContain('homologação ERL');
+  });
+
+  it('escapa texto exibido', () => {
+    expect(texto('<script>vazamento</script>')).toContain('&lt;script&gt;');
+  });
+
+  it('P6: mostra mensagem e aceita dicas de preenchimento em login e MFA', () => {
+    const aviso = { tipo: 'erro' as const, texto: 'Credenciais recusadas pelo Core.' };
+    const login = renderLogin(aviso);
+    const mfa = renderMfa(aviso);
+    expect(login).toContain('Credenciais recusadas pelo Core.');
+    expect(login).toContain('role="alert"');
+    expect(login).toContain('autocomplete="username"');
+    expect(login).toContain('autocomplete="current-password"');
+    expect(login).toContain('autocomplete="off"');
+    expect(mfa).toContain('Credenciais recusadas pelo Core.');
+    expect(mfa).toContain('autocomplete="one-time-code"');
+    expect(mfa).toContain('inputmode="numeric"');
+    expect(mfa).toContain('maxlength="6"');
+  });
+
+  it('P6: oferece link de pulo, títulos h2 e tabela com legenda e escopo', () => {
+    const shell = renderShell('planos', '<p>Conteúdo</p>');
+    expect(shell).toContain('class="cm-skip-link" href="#conteudo"');
+    expect(shell).toContain('id="conteudo"');
+    expect(shell).toContain('aria-label="Seções"');
+
+    const planos = renderPlanos([{
+      id: 'p1', code: 'BASICO', name: 'Básico', description: 'Plano de teste',
+      requestLimit: 10, tokenLimit: 100, priceCents: 1000,
+      billingPeriod: 'mensal', active: true,
+    }], null);
+    expect(planos).toContain('<h2 class="cm-heading">Básico</h2>');
+    expect(planos).not.toContain('<h3');
+
+    const consumo = renderConsumo({
+      periodo: { de: '2026-01-01', ate: '2026-02-01' },
+      plano: 'Básico',
+      totals: {
+        requisicoes: 0, tokens: 0,
+        custoInternoCentavos: null, cobrancaAlocadaCentavos: null,
+      },
+      itens: [],
+    }, []);
+    expect(consumo).toContain('<caption');
+    expect(consumo).toContain('scope="col"');
+  });
+});

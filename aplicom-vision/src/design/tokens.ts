@@ -1,0 +1,61 @@
+/** Tokens visuais publicados. Nenhum dado, tenant ou regra de negócio. */
+
+export const colors = {
+  surface: '#ffffff',
+  surfaceMuted: '#f5f7fa',
+  text: '#16202c',
+  textMuted: '#5b6875',
+  primary: '#0b5fff',
+  primaryStrong: '#0846c4',
+  success: '#16794b',
+  successSoft: '#e6f4ec',
+  warning: '#9a6700',
+  warningSoft: '#fff4d6',
+  danger: '#b3261e',
+  dangerSoft: '#fdecea',
+  infoSoft: '#eef4ff',
+  border: '#d8dee7',
+  focus: '#ffbf47',
+} as const;
+
+export const spacing = {
+  xs: '4px',
+  sm: '8px',
+  md: '16px',
+  lg: '24px',
+  xl: '32px',
+  xxl: '48px',
+} as const;
+
+export const typography = {
+  family: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+  sizeSm: '0.875rem',
+  sizeMd: '1rem',
+  sizeLg: '1.25rem',
+  sizeXl: '1.75rem',
+  weightRegular: '400',
+  weightMedium: '600',
+  weightBold: '700',
+  lineHeight: '1.5',
+} as const;
+
+export const radius = {
+  sm: '4px',
+  md: '8px',
+  lg: '12px',
+  pill: '999px',
+} as const;
+
+export const elevation = {
+  none: 'none',
+  low: '0 1px 2px rgba(22, 32, 44, 0.08)',
+  medium: '0 6px 18px rgba(22, 32, 44, 0.12)',
+} as const;
+
+export const designTokens = {
+  colors,
+  spacing,
+  typography,
+  radius,
+  elevation,
+} as const;

@@ -1,0 +1,31 @@
+{
+  "name": "@aplicom/aidia-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Segundo backend da APLICOM AIDIA: planos, assinaturas, cotas, rateio e consumo. Sem provedores de IA.",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "test": "vitest run",
+    "db:bootstrap": "tsx scripts/bootstrap.ts",
+    "db:migrate": "tsx scripts/migrate.ts"
+  },
+  "dependencies": {
+    "@aplicom/base": "file:../../aplicom",
+    "drizzle-orm": "^0.45.4",
+    "fastify": "^5.0.0",
+    "jose": "^6.0.0",
+    "pg": "^8.13.0",
+    "uuidv7": "^1.0.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.11.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  }
+}

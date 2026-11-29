@@ -1,0 +1,16 @@
+{
+  "name": "@aplicom/back",
+  "version": "1.0.0",
+  "description": "Orquestrador de dados: esquemas, migrações, repositórios e RLS universais. Não é aplicativo.",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "aplicom-back-validar": "./bin/validar.js"
+  },
+  "files": ["padrao", "bin"],
+  "sideEffects": false,
+  "scripts": {
+    "test": "node --test",
+    "validar": "node bin/validar.js padrao"
+  }
+}

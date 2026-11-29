@@ -1,0 +1,123 @@
+/* APLICOM Vision — shell, grids e densidade. Nenhum dado ou comportamento. */
+
+.cm-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto auto;
+  grid-template-areas:
+    "header"
+    "nav"
+    "main"
+    "aside"
+    "footer";
+}
+
+.cm-shell__header {
+  grid-area: header;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cm-space-md);
+  padding: var(--cm-space-md) var(--cm-space-lg);
+  background: var(--cm-surface);
+  border-bottom: 1px solid var(--cm-border);
+}
+
+.cm-shell__nav {
+  grid-area: nav;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cm-space-xs);
+  padding: var(--cm-space-sm) var(--cm-space-lg);
+  background: var(--cm-surface);
+  border-bottom: 1px solid var(--cm-border);
+}
+
+.cm-shell__main {
+  grid-area: main;
+  padding: var(--cm-space-lg);
+}
+
+.cm-skip-link {
+  position: absolute;
+  top: -1000px;
+  left: var(--cm-space-sm);
+  z-index: 10;
+  padding: var(--cm-space-sm) var(--cm-space-md);
+  background: var(--cm-surface);
+  color: var(--cm-text);
+  border: 1px solid var(--cm-border);
+  border-radius: var(--cm-radius-sm);
+  text-decoration: none;
+}
+
+.cm-skip-link:focus,
+.cm-skip-link:focus-visible {
+  top: var(--cm-space-sm);
+}
+
+.cm-shell__aside {
+  grid-area: aside;
+}
+
+.cm-shell__footer {
+  grid-area: footer;
+  padding: var(--cm-space-md) var(--cm-space-lg);
+  color: var(--cm-text-muted);
+  font-size: var(--cm-size-sm);
+  background: var(--cm-surface);
+  border-top: 1px solid var(--cm-border);
+}
+
+.cm-container {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+}
+
+.cm-sections {
+  display: grid;
+  gap: var(--cm-space-lg);
+}
+
+.cm-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--cm-space-lg);
+}
+
+.cm-column {
+  min-width: 0;
+}
+
+.cm-density--confortavel {
+  --cm-space-md: 16px;
+  --cm-space-lg: 24px;
+  --cm-space-xl: 32px;
+}
+
+.cm-density--compacta {
+  --cm-space-md: 8px;
+  --cm-space-lg: 12px;
+  --cm-space-xl: 16px;
+}
+
+@media (min-width: 768px) {
+  .cm-shell {
+    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto auto;
+    grid-template-areas:
+      "header header"
+      "nav main"
+      "nav aside"
+      "footer footer";
+  }
+
+  .cm-shell__nav {
+    flex-direction: column;
+    border-right: 1px solid var(--cm-border);
+    border-bottom: 0;
+  }
+}
