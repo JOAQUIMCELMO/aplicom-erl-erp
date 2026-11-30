@@ -510,7 +510,9 @@ describe('APLICOM CLASSIXPRESTO — fatia vertical com Core real', () => {
   });
 
   it('bloqueia período encerrado e permite submissão após exceção justificada', async () => {
-    const data = new Date(Date.now() - 75 * 86_400_000);
+    // Datas fixas e distintas: offsets relativos podem cair no mesmo mês e
+    // colidir no índice único (tenant_id, period) entre testes da suíte.
+    const data = new Date('2025-09-15T12:00:00.000Z');
     const period = data.toISOString().slice(0, 7);
     const fechamento = await prestoApp.inject({
       method: 'POST',
@@ -584,7 +586,7 @@ describe('APLICOM CLASSIXPRESTO — fatia vertical com Core real', () => {
   });
 
   it('mantém o período bloqueado depois de reaberto e fechado novamente', async () => {
-    const data = new Date(Date.now() - 90 * 86_400_000);
+    const data = new Date('2025-08-15T12:00:00.000Z');
     const period = data.toISOString().slice(0, 7);
     const fechamento = await prestoApp.inject({
       method: 'POST',
@@ -639,7 +641,7 @@ describe('APLICOM CLASSIXPRESTO — fatia vertical com Core real', () => {
 
   it('agrega no lote contábil apenas despesas aprovadas do período e do tenant', async () => {
     // Período exclusivo desta suíte: nenhuma outra despesa aprovada deve entrar.
-    const data = new Date(Date.now() - 200 * 86_400_000);
+    const data = new Date('2025-05-15T12:00:00.000Z');
     const period = data.toISOString().slice(0, 7);
     await criarPolitica({
       category: 'lote',
