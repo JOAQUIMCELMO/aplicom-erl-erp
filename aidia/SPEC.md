@@ -125,3 +125,7 @@ Fora do escopo: modelos nomeados no AIDIA, Vault, chaves de provedor, Edge Funct
 Integridade financeira: `cost_internal_cents` e `charge_allocated_cents` não podem ser negativos (CHECK no banco); valores ausentes permanecem `null` em `GET /api/v1/aidia/consumo` e no painel FinOps. A AIDIA nunca preenche, estima ou recalcula custo, e projeção de fim de mês não é custo lançado.
 
 O painel do AIDIA expõe essas rotas nas abas **Evals** e **Limites**, ao lado de FinOps. A aba Limites envia `monthly_budget_cents`, `alert_pct` e `on_limit_action` sem `tenant_id`: o tenant é sempre o do token. Nenhuma aba exibe segredo, provedor ou catálogo externo.
+
+### 7.7 D8 — reforço de não promoção
+
+A UM-008 (D8) determina que somente a Admin ERL promove capacidade e versão de conector no catálogo. No AIDIA isso é reforçado por dois testes: `exigirHomologacao` continua devolvendo `403 CAPABILITY_NOT_PUBLISHED` mesmo que o catálogo universal passe a marcar `ai.completion` como executável, e nenhum módulo de produção (`backend/src`, `frontend/src`) registra conector nem escreve em `capabilities`, `connector_versions`, `app_capabilities`, `service_permissions` ou `service_plans`. O AIDIA não mantém lista editável de homologação, não promove modelo e não publica `ai.completion`/`embedding.create`: o pedido à Admin ERL está em `DOSSIE_HOMOLOGACAO_ERL.md`. O Core permanece o único executor e guardião do catálogo.
