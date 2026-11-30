@@ -293,7 +293,9 @@ describe('APLICOM AIDIA — fatia vertical com Core real', () => {
     const registros = await withTenant(tenantA, (tx) => tx.select().from(usage)
       .where(eq(usage.workflowRef, 'wf-erly-teste')));
     expect(registros).toHaveLength(2);
-    expect(registros[0]).toMatchObject({ originAppCode: 'ERLY', attempt: 0 });
+    expect(registros[0]).toMatchObject({
+      originAppCode: 'ERLY', attempt: 0, codigoControle: 'OBDC',
+    });
 
     await atualizarFinops();
     const painel = await get(`${PREFIXO}/finops/semanal`);

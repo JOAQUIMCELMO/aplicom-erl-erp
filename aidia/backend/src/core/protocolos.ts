@@ -39,7 +39,7 @@ export const PROTOCOLOS_CONTROLE: readonly ProtocoloControle[] = [
     funcao:
       'Regra primária de submissão da IA às diretivas, limites, formatos e políticas do AIDIA antes de qualquer ação, sem atalhos ou improvisos.',
     mecanismo:
-      'Gate exigirObedencia() nas rotas: valida corpo, cabeçalhos, projeto, token e homologação antes de despachar, registrar consumo ou mudar estado.',
+      'Gate exigirObedencia() no adaptador, em onRequest: bloqueia cabeçalhos de tenant/app antes de qualquer efeito; corpo, projeto, token e homologação são validados em sequência no handler.',
     adaptacaoErl: null,
   },
   {

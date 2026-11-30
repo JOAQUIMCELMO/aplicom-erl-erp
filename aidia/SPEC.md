@@ -136,7 +136,7 @@ A UM-008 (D8) determina que somente a Admin ERL promove capacidade e versão de 
 
 | Ordem | Código | Expansão | Controle executado no AIDIA |
 |---|---|---|---|
-| 1 | `OBDC` | Obedecer · Bloquear desvios · Determinar · Cumprir | Gate `exigirObedencia()`: valida corpo, cabeçalhos, projeto, token e homologação antes de despachar, registrar consumo ou mudar estado. |
+| 1 | `OBDC` | Obedecer · Bloquear desvios · Determinar · Cumprir | Gate `exigirObedencia()` no adaptador, em `onRequest`: bloqueia cabeçalhos de tenant/app antes de qualquer efeito; corpo, projeto, token e homologação são validados em sequência no handler. |
 | 2 | `OOOO` | Olhar · Observar · Orientar · Otimizar | Telemetria A1 (`workflow_ref`, `attempt`, `primary_error_code`, `latency_ms`), evals e detecção de anomalias/loops. |
 | 3 | `AAAA` | Analisar · Absorver · Adquirir · Agilizar | Agregação de evals por `app_code + task_type` e aliases determinísticos `aidia-auto-code` / `aidia-fast-agent`. |
 | 4 | `PPPP` | Proteger · Prevenir · Preservar · Provar | Token de usuário, circuit breaker, cota, teto mensal e registro auditável em `aidia_usage`. |
@@ -146,6 +146,8 @@ A UM-008 (D8) determina que somente a Admin ERL promove capacidade e versão de 
 | 8 | `OODA` | Observar · Orientar · Decidir · Agir | Ciclo `exigirObedencia()` → guard → adaptador → registro de uso, sempre subordinado a `OBDC`. |
 
 Adaptações obrigatórias à ERL, preservadas na tabela `PROTOCOLOS_CONTROLE`: segredos apenas no `secret-provider.ts` do Core (nunca Vault, `api_key_hash` ou `SUPABASE_SERVICE_ROLE_KEY`); nenhum ML local nem cache de resposta no AIDIA; nenhuma escolha de provedor, fallback ou retry local; nenhum `stream`, `workflow_id` ou `budget_mode` enviado ao Core; custo ausente mantido como `null`; nenhuma promoção de capacidade ou conector fora da Admin ERL.
+
+O gate de identidade do `OBDC` cobre o adaptador, que é o único caminho de execução de capacidade. Nas demais rotas a identidade vem do token validado e, quando o corpo informa `tenant_id`, `conferirTenant()` exige correspondência; a rota fail-closed de capacidades continua bloqueando antes da autenticação. Nenhuma rota aceita tenant ou aplicativo por cabeçalho.
 
 - **CA-AID-017** — `OBDC` é aplicado antes de qualquer ação e nenhum outro protocolo pode invertê-lo ou contorná-lo.
 - **CA-AID-018** — um código é executável somente quando mapeado a um mecanismo real já implementado no AIDIA; rótulos sem mecanismo ficam fora da listagem.
