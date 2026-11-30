@@ -13,7 +13,7 @@ Solicito a homologação da capacidade `ai.completion` no catálogo executável 
 - **Código:** `ai.completion`
 - **Uso:** geração de texto pelo adaptador OpenAI→Core do AIDIA, consumido pelo OpenCode.
 - **Origem de uso:** `origin_app_code=OPENCODE`, fixa no servidor. OPENCODE não é aplicativo do catálogo nem uma 13ª linha de catálogo.
-- **Estado atual:** capacidade `a_homologar`; o adaptador responde `403 CAPABILITY_NOT_PUBLISHED` antes de ler corpo, chamar o Core, gravar `executions` ou registrar consumo. Fail-closed intencional.
+- **Estado atual:** capacidade `a_homologar`; o adaptador valida corpo, `x-aidia-project-id` e token e responde `403 CAPABILITY_NOT_PUBLISHED` antes de chamar o Core, gravar `executions` ou registrar consumo. A rota genérica `POST /api/v1/aidia/capacidades/:codigo/executar` bloqueia em `onRequest`, antes mesmo da autenticação e do corpo. Fail-closed intencional.
 
 ## 2. Evidências de conformidade
 

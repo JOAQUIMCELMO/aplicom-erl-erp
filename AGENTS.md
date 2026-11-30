@@ -33,7 +33,7 @@ Este arquivo vale para o OpenAI Codex/OpenCode executando dentro do workspace AP
 
 ## 5. Configuração do ambiente
 
-- `AIDIA_OPENCODE_KEY`: token de acesso emitido pelo Core (`POST /api/v1/auth/token`, `client_credentials`), nunca chave estática nem hash de API key.
+- `AIDIA_OPENCODE_KEY`: token de **usuário** emitido pelo Core (`POST /api/v1/auth/login`, com `application_id=APLICOM_AIDIA`, `tenant_id` e MFA quando ativo, `scope=full`), nunca chave estática nem hash de API key. `client_credentials` emite token `subject_type=app`, rejeitado pelo AIDIA com `401`; o adaptador exige `subject_type=user`.
 - `AIDIA_PROJECT_ID`: UUID do projeto APLICOM usado para cota e rateio.
 - `baseURL` em `opencode.json` aponta para o backend do AIDIA (`/api/v1/aidia/openai`); ajuste o host ao publicar, sem alterar o caminho.
 - Enquanto `ai.completion` não for homologada, o adaptador responde `403 CAPABILITY_NOT_PUBLISHED`. Isso é fail-closed esperado, não erro de rede.
