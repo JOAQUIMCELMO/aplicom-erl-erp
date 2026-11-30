@@ -1,7 +1,7 @@
 import type { FetchImpl } from '../auth/core-auth.js';
 import type {
   AcaoLimite, Assinatura, Cota, LimiteTenant, ModelosPublicados,
-  PainelEvals, PainelFinops, PainelLimites, Plano, Relatorio,
+  PainelEvals, PainelFinops, PainelLimites, PainelProtocolos, Plano, Relatorio,
 } from '../types.js';
 
 export interface ClienteAidia {
@@ -13,6 +13,7 @@ export interface ClienteAidia {
   finopsSemanal(): Promise<PainelFinops>;
   evals(de: string, ate: string): Promise<PainelEvals>;
   limites(): Promise<PainelLimites>;
+  protocolos(): Promise<PainelProtocolos>;
   definirLimite(entrada: {
     monthlyBudgetCents: number;
     alertPct: number;
@@ -64,6 +65,7 @@ export function criarClienteAidia(
       `/api/v1/aidia/evals?de=${encodeURIComponent(de)}&ate=${encodeURIComponent(ate)}`,
     ),
     limites: () => pedir<PainelLimites>('/api/v1/aidia/limites'),
+    protocolos: () => pedir<PainelProtocolos>('/api/v1/aidia/protocolos'),
     definirLimite: (entrada) => pedir<LimiteTenant>('/api/v1/aidia/limites', {
       method: 'PUT',
       body: JSON.stringify({

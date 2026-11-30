@@ -4,6 +4,9 @@ import { uuidv7 } from 'uuidv7';
 import type { TenantDb } from '../db/client.js';
 import { usage } from '../db/schema.js';
 import { AppError } from '../errors.js';
+import {
+  codigoProtocoloValido, protocoloPrimario, type CodigoProtocolo,
+} from '../core/protocolos.js';
 import { assinaturaAtiva } from './assinaturas.js';
 
 export interface DadosConsumo {
@@ -19,6 +22,8 @@ export interface DadosConsumo {
   taskType?: string | null;
   attempt?: number;
   primaryErrorCode?: string | null;
+  /** Código do protocolo aplicado; ausente usa OBDC, o primário. */
+  codigoControle?: CodigoProtocolo | null;
 }
 
 export interface ConsumoRegistrado {
@@ -145,6 +150,10 @@ export async function registrarConsumo(
   if (!Number.isSafeInteger(attempt) || attempt < 0) {
     throw new AppError('INVALID_REQUEST', 'attempt deve ser inteiro não negativo.');
   }
+  const codigoControle = dados.codigoControle ?? protocoloPrimario();
+  if (!codigoProtocoloValido(codigoControle)) {
+    throw new AppError('INVALID_REQUEST', 'Protocolo de controle desconhecido.');
+  }
   const dadosCore = dados.resposta.data ?? {};
   const [registro] = await tx.insert(usage).values({
     id: uuidv7(),
@@ -166,6 +175,7 @@ export async function registrarConsumo(
     primaryErrorCode: textoOpaco(dados.primaryErrorCode, 80, 'primary_error_code'),
     latencyMs: inteiroDeCore(dados.resposta.duration_ms),
     qualityScore: numeroDeCore(dadosCore['quality_score'], 0, 100),
+    codigoControle,
     createdAt: agora,
   }).returning();
 

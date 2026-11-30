@@ -53,6 +53,10 @@ Base: `/api/v1/aidia`.
 - `GET/POST /cotas`, `POST /cotas/ratear`
 - `GET /consumo?de=...&ate=...`
 - `POST /avisos` — aviso determinístico pelo Core, com idempotência e verificação de cota antes da chamada.
+- `GET/POST /guard`, `GET/PUT /politicas`, `GET/PUT /limites`
+- `GET /evals`, `GET /finops/semanal`
+- `POST /openai/chat/completions` — adaptador não-streaming; `OBDC` em `onRequest` bloqueia desvio de identidade antes de qualquer efeito.
+- `GET /protocolos` — catálogo somente leitura dos oito códigos de controle; tenant sempre do token.
 - `POST /capacidades/:codigo/executar` — sempre `403` para as capacidades a homologar.
 
 Contratos HTTP usam `snake_case`, como o Core. Custos financeiros só aparecem quando o Core devolve o valor; ausência permanece `null`, sem estimativa local.

@@ -129,3 +129,24 @@ O painel do AIDIA expõe essas rotas nas abas **Evals** e **Limites**, ao lado d
 ### 7.7 D8 — reforço de não promoção
 
 A UM-008 (D8) determina que somente a Admin ERL promove capacidade e versão de conector no catálogo. No AIDIA isso é reforçado por dois testes: `exigirHomologacao` continua devolvendo `403 CAPABILITY_NOT_PUBLISHED` mesmo que o catálogo universal passe a marcar `ai.completion` como executável, e nenhum módulo de produção (`backend/src`, `frontend/src`) registra conector nem escreve em `capabilities`, `connector_versions`, `app_capabilities`, `service_permissions` ou `service_plans`. O AIDIA não mantém lista editável de homologação, não promove modelo e não publica `ai.completion`/`embedding.create`: o pedido à Admin ERL está em `DOSSIE_HOMOLOGACAO_ERL.md`. O Core permanece o único executor e guardião do catálogo.
+
+### 7.8 Protocolos de controle das ações (OBDC → OODA)
+
+> Os oito códigos mnemônicos passam a ser **mecanismos executáveis do AIDIA**, não credenciais, comandos ocultos ou capacidades do Core. `OBDC` é a regra primária e precede qualquer observação, aprendizagem, proteção, execução, controle ou isolamento. A listagem normativa fica em `backend/src/core/protocolos.ts` e é servida por `GET /api/v1/aidia/protocolos`, somente leitura, autenticada e filtrada pelo tenant do token.
+
+| Ordem | Código | Expansão | Controle executado no AIDIA |
+|---|---|---|---|
+| 1 | `OBDC` | Obedecer · Bloquear desvios · Determinar · Cumprir | Gate `exigirObedencia()`: valida corpo, cabeçalhos, projeto, token e homologação antes de despachar, registrar consumo ou mudar estado. |
+| 2 | `OOOO` | Olhar · Observar · Orientar · Otimizar | Telemetria A1 (`workflow_ref`, `attempt`, `primary_error_code`, `latency_ms`), evals e detecção de anomalias/loops. |
+| 3 | `AAAA` | Analisar · Absorver · Adquirir · Agilizar | Agregação de evals por `app_code + task_type` e aliases determinísticos `aidia-auto-code` / `aidia-fast-agent`. |
+| 4 | `PPPP` | Proteger · Prevenir · Preservar · Provar | Token de usuário, circuit breaker, cota, teto mensal e registro auditável em `aidia_usage`. |
+| 5 | `EEEE` | Executar · Equilibrar · Escalar · Estabilizar | Adaptador OpenAI→Core não-streaming, com limites; balanceamento, filas, fallback e retry permanecem no Core. |
+| 6 | `CCCC` | Controlar · Contabilizar · Corrigir · Consolidar | Guard de cota, `budget_mode` local, custo informado pelo Core, degradação `economy` e painel `finops/semanal`. |
+| 7 | `IIII` | Isolar · Integrar · Intervir · Impulsionar | Tenant do token validado, `x-aidia-project-id` apenas para rateio, contrato OpenAPI imutável e intervenções do guard. |
+| 8 | `OODA` | Observar · Orientar · Decidir · Agir | Ciclo `exigirObedencia()` → guard → adaptador → registro de uso, sempre subordinado a `OBDC`. |
+
+Adaptações obrigatórias à ERL, preservadas na tabela `PROTOCOLOS_CONTROLE`: segredos apenas no `secret-provider.ts` do Core (nunca Vault, `api_key_hash` ou `SUPABASE_SERVICE_ROLE_KEY`); nenhum ML local nem cache de resposta no AIDIA; nenhuma escolha de provedor, fallback ou retry local; nenhum `stream`, `workflow_id` ou `budget_mode` enviado ao Core; custo ausente mantido como `null`; nenhuma promoção de capacidade ou conector fora da Admin ERL.
+
+- **CA-AID-017** — `OBDC` é aplicado antes de qualquer ação e nenhum outro protocolo pode invertê-lo ou contorná-lo.
+- **CA-AID-018** — um código é executável somente quando mapeado a um mecanismo real já implementado no AIDIA; rótulos sem mecanismo ficam fora da listagem.
+- **CA-AID-019** — `GET /api/v1/aidia/protocolos` não expõe segredos, tenants alheios nem estado de homologação editável; o tenant vem do token.

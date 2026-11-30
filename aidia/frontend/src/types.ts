@@ -80,6 +80,20 @@ export interface ModelosPublicados {
   motivo: string;
 }
 
+export interface ProtocoloControle {
+  codigo: string;
+  ordem: number;
+  expansao: string;
+  funcao: string;
+  mecanismo: string;
+  adaptacaoErl: string | null;
+}
+
+export interface PainelProtocolos {
+  primario: string;
+  protocolos: readonly ProtocoloControle[];
+}
+
 export interface ItemEval {
   appCode: string;
   taskType: string;

@@ -6,11 +6,11 @@ import {
 import { lerConfig, type Configuracao } from '../config.js';
 import type {
   Assinatura, Cota, ModelosPublicados, PainelEvals,
-  PainelFinops, PainelLimites, Plano, Relatorio,
+  PainelFinops, PainelLimites, PainelProtocolos, Plano, Relatorio,
 } from '../types.js';
 import {
   renderConsumo, renderEvals, renderFinops, renderHomologacao, renderLimites,
-  renderLogin, renderMfa, renderPlanos, renderShell,
+  renderLogin, renderMfa, renderPlanos, renderProtocolos, renderShell,
   type Mensagem, type Secao, type Vista,
 } from './render.js';
 
@@ -23,6 +23,7 @@ interface Dados {
   finops?: PainelFinops;
   evals?: PainelEvals;
   limites?: PainelLimites;
+  protocolos?: PainelProtocolos;
 }
 
 interface Estado {
@@ -92,6 +93,8 @@ export function criarApp(root: HTMLElement, dependencias: Dependencias = {}): Ap
         return renderLimites(estado.dados.limites ?? null);
       case 'homologacao':
         return renderHomologacao(estado.dados.modelos ?? null);
+      case 'protocolos':
+        return renderProtocolos(estado.dados.protocolos ?? null);
     }
   }
 
@@ -152,6 +155,8 @@ export function criarApp(root: HTMLElement, dependencias: Dependencias = {}): Ap
         estado.dados.evals = await cliente.evals(de, ate);
       } else if (secao === 'limites') {
         estado.dados.limites = await cliente.limites();
+      } else if (secao === 'protocolos') {
+        estado.dados.protocolos = await cliente.protocolos();
       } else {
         estado.dados.modelos = await cliente.listarModelos();
       }

@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { z, ZodError } from 'zod';
 import { exigirHomologacao, listarModelosPublicados } from '../core/capacidades.js';
 import { capacidadePublicada, enviarAviso, executarCapacidade } from '../core/client.js';
+import { exigirObedencia, listarProtocolos, protocoloPrimario } from '../core/protocolos.js';
 import { config } from '../config.js';
 import { withTenant } from '../db/client.js';
 import {
@@ -374,10 +375,17 @@ export async function rotasAidia(app: FastifyInstance): Promise<void> {
    * Adaptador OpenAI -> Core, sem streaming, sem segredo e sem escolha de modelo.
    * O tenant vem do token; o app de origem é fixo porque este endpoint é do OpenCode.
    */
-  app.post(`${PREFIXO}/openai/chat/completions`, async (request, reply) => {
+  app.post(`${PREFIXO}/openai/chat/completions`, {
+    // OBDC roda em onRequest: antes da autenticação, do corpo e de qualquer efeito.
+    onRequest: async (request) => {
+      exigirObedencia(request.headers);
+    },
+  }, async (request, reply) => {
     const entrada = openaiCorpo.parse(request.body);
     const projectId = z.uuid().parse(request.headers['x-aidia-project-id']);
     const auth = exigirAuth(request);
+    // OBDC: nenhuma homologação, guard, chamada ao Core ou gravação antes disto.
+    const protocolo = exigirObedencia(request.headers);
     const capacidade = config.openCodeCapability;
     if (!capacidadePublicada(capacidade)) {
       throw new AppError(
@@ -435,10 +443,12 @@ export async function rotasAidia(app: FastifyInstance): Promise<void> {
       originAppCode: dadosGuard.originAppCode,
       taskType: dadosGuard.taskType,
       attempt: 0,
+      codigoControle: protocolo,
     }));
 
     reply.header('x-aidia-task-type', resolucao.taskType);
     reply.header('x-aidia-budget-mode', resolucao.budgetMode);
+    reply.header('x-aidia-protocolo', protocolo);
     return respostaOpenAI(respostaCore, resolucao.alias);
   });
 
@@ -477,6 +487,18 @@ export async function rotasAidia(app: FastifyInstance): Promise<void> {
   app.get(`${PREFIXO}/finops/semanal`, async (request) => {
     const auth = exigirAuth(request);
     return withTenant(auth.tenantId, (tx) => painelFinopsSemanal(tx, auth.tenantId));
+  });
+
+  /**
+   * Protocolos de controle das ações. Somente leitura: o catálogo é estático,
+   * não aceita tenant do cliente e não expõe segredo nem homologação editável.
+   */
+  app.get(`${PREFIXO}/protocolos`, async (request) => {
+    const auth = exigirAuth(request);
+    return withTenant(auth.tenantId, async () => ({
+      primario: protocoloPrimario(),
+      protocolos: listarProtocolos(),
+    }));
   });
 
   /**

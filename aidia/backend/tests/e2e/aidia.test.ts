@@ -434,6 +434,48 @@ describe('APLICOM AIDIA — fatia vertical com Core real', () => {
     )));
   });
 
+  it('publica os oito protocolos e OBDC bloqueia desvio de identidade antes de qualquer efeito', async () => {
+    const resposta = await get(`${PREFIXO}/protocolos`);
+    expect(resposta.statusCode).toBe(200);
+    const corpo = resposta.json() as {
+      primario: string;
+      protocolos: { codigo: string; ordem: number; funcao: string; mecanismo: string }[];
+    };
+    expect(corpo.primario).toBe('OBDC');
+    expect(corpo.protocolos.map((p) => p.codigo)).toEqual([
+      'OBDC', 'OOOO', 'AAAA', 'PPPP', 'EEEE', 'CCCC', 'IIII', 'OODA',
+    ]);
+    expect(corpo.protocolos).toHaveLength(8);
+    expect(corpo.protocolos[0].funcao).toContain('submissão');
+
+    const semToken = await aidiaApp.inject({ method: 'GET', url: `${PREFIXO}/protocolos` });
+    expect(semToken.statusCode).toBe(401);
+
+    const outroTenant = await get(`${PREFIXO}/protocolos`, tokenB);
+    expect(outroTenant.statusCode).toBe(200);
+    expect(outroTenant.json()).toEqual(corpo);
+
+    const execucoesAntes = await contarExecucoes();
+    const desvio = await aidiaApp.inject({
+      method: 'POST', url: `${PREFIXO}/openai/chat/completions`,
+      headers: {
+        ...auth(tokenA),
+        'x-aidia-project-id': uuidv7(),
+        'x-aidia-tenant-id': tenantB,
+      },
+      payload: {
+        model: 'aidia-fast-agent',
+        messages: [{ role: 'user', content: ' Explique este trecho ' }],
+      },
+    });
+    expect(desvio.statusCode).toBe(400);
+    expect(desvio.json().error).toMatchObject({
+      code: 'INVALID_REQUEST',
+      details: { protocolo: 'OBDC', desvio: 'cabecalho_proibido', cabecalho: 'x-aidia-tenant-id' },
+    });
+    expect(await contarExecucoes()).toBe(execucoesAntes);
+  });
+
   it('A4/A5/A6 avalia qualidade, aplica teto mensal e preserva custo ausente', async () => {
     const plano = await criarPlano('A456-TESTE', 50, tokenA, 5_000_000);
     const novaAssinatura = await post(`${PREFIXO}/assinatura`, {

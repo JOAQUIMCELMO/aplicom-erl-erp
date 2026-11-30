@@ -71,6 +71,16 @@ function clienteFalso(): ClienteAidia {
         atingido: false, aviso: false, degradar: false, custoInformado: false,
       },
     })),
+    protocolos: vi.fn(async () => ({
+      primario: 'OBDC',
+      protocolos: ['OBDC', 'OOOO', 'AAAA', 'PPPP', 'EEEE', 'CCCC', 'IIII', 'OODA'].map(
+        (codigo, ordem) => ({
+          codigo, ordem: ordem + 1, expansao: 'Expansão de teste',
+          funcao: 'Função de controle de teste.', mecanismo: 'Mecanismo de teste.',
+          adaptacaoErl: null,
+        }),
+      ),
+    })),
     definirLimite: vi.fn(async () => ({}) as never),
     assinar: vi.fn(async () => ({}) as never),
   };
@@ -182,6 +192,30 @@ describe('AIDIA frontend — fluxo de tela', () => {
     expect(cliente.finopsSemanal).toHaveBeenCalled();
     expect(root.innerHTML).toContain('Painel gerencial de FinOps');
     expect(root.innerHTML).toContain('ERLY');
+    expect(root.innerHTML).not.toContain('style=');
+  });
+
+  it('abre Protocolos com os oito códigos e destaca a regra primária', async () => {
+    const cliente = clienteFalso();
+    const armazenamento = armazenamentoMemoria();
+    armazenamento.salvar('token-teste');
+    criarApp(root, {
+      configuracao,
+      coreAuth: coreFalso(),
+      armazenamento,
+      clienteFactory: () => cliente,
+    }).iniciar();
+    await ciclo();
+
+    (root.querySelector('[data-secao="protocolos"]') as HTMLElement).click();
+    await ciclo();
+
+    expect(cliente.protocolos).toHaveBeenCalled();
+    for (const codigo of ['OBDC', 'OOOO', 'AAAA', 'PPPP', 'EEEE', 'CCCC', 'IIII', 'OODA']) {
+      expect(root.innerHTML).toContain(`>${codigo}</span>`);
+    }
+    expect(root.innerHTML).toContain('Protocolos de controle das ações');
+    expect(root.innerHTML).toContain('regra primária');
     expect(root.innerHTML).not.toContain('style=');
   });
 

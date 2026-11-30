@@ -1,10 +1,11 @@
 import type {
   AcaoLimite, Assinatura, Cota, ModelosPublicados, PainelEvals,
-  PainelFinops, PainelLimites, Plano, Relatorio,
+  PainelFinops, PainelLimites, PainelProtocolos, Plano, Relatorio,
 } from '../types.js';
 
 export type Secao =
-  | 'planos' | 'consumo' | 'finops' | 'evals' | 'limites' | 'homologacao';
+  | 'planos' | 'consumo' | 'finops' | 'evals' | 'limites'
+  | 'homologacao' | 'protocolos';
 export type Vista = 'login' | 'mfa' | 'app';
 
 export interface Mensagem { tipo: 'erro' | 'aviso'; texto: string }
@@ -323,6 +324,37 @@ export function renderHomologacao(modelos: ModelosPublicados | null): string {
     </div>`;
 }
 
+export function renderProtocolos(painel: PainelProtocolos | null): string {
+  if (!painel) return '<p class="cm-muted">Selecione os protocolos de controle.</p>';
+  const linhas = painel.protocolos.map((protocolo) => `
+    <tr>
+      <td>${texto(protocolo.ordem)}</td>
+      <td><span class="cm-badge ${protocolo.codigo === painel.primario ? 'cm-badge--success' : 'cm-badge--neutral'}">${texto(protocolo.codigo)}</span></td>
+      <td>${texto(protocolo.expansao)}</td>
+      <td>${texto(protocolo.funcao)}</td>
+      <td>${texto(protocolo.mecanismo)}</td>
+      <td>${protocolo.adaptacaoErl === null ? '—' : texto(protocolo.adaptacaoErl)}</td>
+    </tr>`).join('');
+
+  return `
+    <div class="cm-sections">
+      <h2 class="cm-heading">Protocolos de controle das ações</h2>
+      <div class="cm-alert cm-alert--info">
+        ${texto(painel.primario)} é a regra primária: antes de qualquer ação, a IA obedece
+        às diretivas do AIDIA (EI DI EI). Nenhum código autoriza burlar a homologação ERL,
+        gravar segredo local ou estimar custo.
+      </div>
+      <table class="cm-table">
+        <caption class="cm-muted">Códigos executáveis, da regra primária ao ciclo de decisão</caption>
+        <thead><tr>
+          <th scope="col">#</th><th scope="col">Código</th><th scope="col">Expansão</th>
+          <th scope="col">Função</th><th scope="col">Controle executado</th><th scope="col">Adaptação ERL</th>
+        </tr></thead>
+        <tbody>${linhas}</tbody>
+      </table>
+    </div>`;
+}
+
 export function renderShell(
   secao: Secao,
   conteudo: string,
@@ -341,6 +373,7 @@ export function renderShell(
         ${aba('evals', 'Evals')}
         ${aba('limites', 'Limites')}
         ${aba('homologacao', 'Homologação')}
+        ${aba('protocolos', 'Protocolos')}
         <button class="cm-button cm-button--quiet" data-sair="1" type="button">Sair</button>
       </nav>
       <main class="cm-shell__main" id="conteudo">

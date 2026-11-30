@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   renderConsumo, renderEvals, renderFinops, renderHomologacao, renderLimites,
-  renderLogin, renderMfa, renderPlanos, renderShell, texto,
+  renderLogin, renderMfa, renderPlanos, renderProtocolos, renderShell, texto,
 } from '../../src/ui/render.js';
 
 describe('AIDIA frontend — renderização APLICOM_V1', () => {
@@ -27,6 +27,26 @@ describe('AIDIA frontend — renderização APLICOM_V1', () => {
     expect(html).toContain('embedding.create');
     expect(html).toContain('payment.charge');
     expect(html).toContain('homologação ERL');
+  });
+
+  it('lista os oito protocolos com OBDC em destaque, sem estilo inline', () => {
+    const codigos = ['OBDC', 'OOOO', 'AAAA', 'PPPP', 'EEEE', 'CCCC', 'IIII', 'OODA'];
+    const html = renderProtocolos({
+      primario: 'OBDC',
+      protocolos: codigos.map((codigo, ordem) => ({
+        codigo, ordem: ordem + 1, expansao: 'Olhar · Observar · Orientar · Otimizar',
+        funcao: 'Função de controle.', mecanismo: 'Mecanismo executado.',
+        adaptacaoErl: null,
+      })),
+    });
+
+    expect(html).toContain('Protocolos de controle das ações');
+    expect(html).toContain('cm-badge--success">OBDC<');
+    expect(html).toContain('<caption class="cm-muted">');
+    expect(html).toContain('scope="col">Código');
+    for (const codigo of codigos) expect(html).toContain(`>${codigo}</span>`);
+    expect(html).not.toContain('style=');
+    expect(renderProtocolos(null)).toContain('Selecione os protocolos');
   });
 
   it('escapa texto exibido', () => {
@@ -55,6 +75,7 @@ describe('AIDIA frontend — renderização APLICOM_V1', () => {
     expect(shell).toContain('aria-label="Seções"');
     expect(shell).toContain('data-secao="evals"');
     expect(shell).toContain('data-secao="limites"');
+    expect(shell).toContain('data-secao="protocolos"');
 
     const planos = renderPlanos([{
       id: 'p1', code: 'BASICO', name: 'Básico', description: 'Plano de teste',

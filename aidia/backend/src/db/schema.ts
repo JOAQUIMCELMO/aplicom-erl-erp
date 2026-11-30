@@ -74,6 +74,8 @@ export const usage = pgTable('aidia_usage', {
   latencyMs: integer('latency_ms'),
   /** A4: qualidade informada pelo Core; nunca calculada ou estimada no AIDIA. */
   qualityScore: doublePrecision('quality_score'),
+  /** Protocolo de controle aplicado na decisão; sempre escolhido pelo AIDIA. */
+  codigoControle: text('codigo_controle'),
   createdAt: timestamp('created_at', tempo).notNull().defaultNow(),
 }, (t) => [
   uniqueIndex('aidia_usage_tenant_idempotency_uq').on(t.tenantId, t.idempotencyKey),

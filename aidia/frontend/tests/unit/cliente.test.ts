@@ -18,6 +18,21 @@ describe('AIDIA frontend — cliente HTTP', () => {
     expect(url).not.toMatch(/openai|anthropic|freellm/i);
   });
 
+  it('consome protocolos sem enviar tenant', async () => {
+    const fetchImpl = vi.fn(async (_url: string, _init?: RequestInit) => new Response(
+      JSON.stringify({ primario: 'OBDC', protocolos: [] }),
+      { status: 200, headers: { 'content-type': 'application/json' } },
+    ));
+    const cliente = criarClienteAidia('http://127.0.0.1:3011', 'token-teste', fetchImpl);
+
+    const painel = await cliente.protocolos();
+    const [url, init] = fetchImpl.mock.calls[0]!;
+    expect(url).toBe('http://127.0.0.1:3011/api/v1/aidia/protocolos');
+    expect((init as RequestInit).method).toBeUndefined();
+    expect(JSON.stringify((init as RequestInit).body ?? null)).toBe('null');
+    expect(painel.primario).toBe('OBDC');
+  });
+
   it('normaliza falha sem expor corpo bruto', async () => {
     const fetchImpl = vi.fn(async () => new Response(
       JSON.stringify({ error: { code: 'QUOTA_EXCEEDED', message: 'Cota excedida.' } }),

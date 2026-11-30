@@ -22,4 +22,8 @@ Não foram incluídos provedores, chaves de provedor, roteador de inferência, s
 
 O §6 da `SPEC.md` registra o estado original da especificação, anterior à implementação; foi preservado integralmente por determinação de governança e não foi reescrito. O custo financeiro continua `null` porque a API do Core ainda não expõe os valores do ledger; a AIDIA não os estima nem recalcula.
 
+## Protocolos de controle das ações
+
+Os oito códigos normativos — `OBDC`, `OOOO`, `AAAA`, `PPPP`, `EEEE`, `CCCC`, `IIII` e `OODA` — são camadas executáveis do plano de controle, não credenciais nem capacidades do Core. `OBDC` (Obedecer · Bloquear desvios · Determinar · Cumprir) é a regra primária e roda em `onRequest` antes de qualquer autenticação, leitura de corpo, guard, chamada ao Core ou gravação. A listagem autorizada, com função, mecanismo e adaptação ERL de cada código, está em `backend/src/core/protocolos.ts`, `SPEC.md` §7.8 e na aba “Protocolos” do frontend; a leitura autenticada é `GET /api/v1/aidia/protocolos`, somente leitura e com tenant do token.
+
 Detalhes operacionais: [`backend/README.md`](./backend/README.md) e [`frontend/README.md`](./frontend/README.md).
