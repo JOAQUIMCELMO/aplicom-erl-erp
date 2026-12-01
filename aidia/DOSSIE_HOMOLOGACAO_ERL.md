@@ -22,14 +22,15 @@ Solicito a homologação da capacidade `ai.completion` no catálogo executável 
 - Segredos e criptografia exclusivamente no `secret-provider.ts` do Core. Sem Vault, chave estática, `.env` versionado, `SUPABASE_SERVICE_ROLE_KEY`, FCM ou `esm.sh`.
 - Valores financeiros em centavos inteiros. Custo ausente permanece `null` — “não informado pelo Core” — nunca `0` nem estimativa local. Projeção não é custo lançado.
 - Ledger, catálogo de modelos e fonte de custo continuam apenas no Core. Sem ledger paralelo, trigger local de custo ou tabela duplicando catálogo.
-- Controles ativos: A2 (cota, circuit breaker por `workflow_ref`, aviso de 80%), A5 (teto mensal por tenant), A6 (integridade financeira), A7 (limites por `app_code + task_type` e `ERRO_REPETIDO`), A4 (`quality_score` e drift em Evals).
+- Controles ativos: A2 (cota, circuit breaker por `workflow_ref`, aviso de 80%), A5 (teto mensal por tenant), A6 (integridade financeira), A7 (limites por `app_code + task_type` e `ERRO_REPETIDO`), A4 (`quality_score` e drift em Evals) e os oito protocolos de controle (`OBDC` → `OODA`), com `OBDC` em `onRequest` no adaptador antes de qualquer efeito.
+- Rastreabilidade: o código do protocolo aplicado é gravado em `aidia_usage.codigo_controle` e o catálogo normativo é servido por `GET /api/v1/aidia/protocolos`, autenticado e somente leitura, com tenant do token. Nenhum segredo ou estado de homologação editável é exposto.
 - Aliases são rótulos de política, não modelos de provedor: `aidia-auto-code` → `opencode_code_edit` + `auto`; `aidia-fast-agent` → `opencode_fast_search` + `economy`. Roteamento real de modelo, segredo e preço permanece no Core.
 
 ## 3. Validação
 
 - Cadeia oficial: **94 etapas, 0 falhas**.
-- Backend: **17/17**. Frontend: **19/19**.
-- Vision sem violações; validador de dados: **DENTRO DO PADRÃO**.
+- Backend AIDIA: **26/26**. Frontend AIDIA: **22/22**.
+- Vision: **17 regras, 0 violações**; validador de dados: **DENTRO DO PADRÃO**.
 - OpenAPI do Core inalterado — hash `3E86111548B18559D8F545E962F17E1A7928422A1905FC9B5C24DDB35369F217`.
 
 ## 4. Pedido
