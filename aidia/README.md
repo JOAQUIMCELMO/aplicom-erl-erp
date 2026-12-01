@@ -18,6 +18,8 @@ A primeira fatia entregou o domínio local em `backend/` e as telas em `frontend
 
 A especificação em [`SPEC.md`](./SPEC.md) continua integral e é o alvo normativo. A implementação atual é parcial por decisão de governança: `ai.completion`, `embedding.create` e `payment.charge` permanecem `a_homologar` e são bloqueados com `403 CAPABILITY_NOT_PUBLISHED` antes de qualquer validação de corpo, chamada ao Core, execução ou mudança de estado. Nenhum modelo é publicado sem documentação oficial e homologação ERL. `email.send` segue como demo determinística do Core.
 
+Documentos de homologação: [`HOMOLOGACAO_RUNBOOK.md`](./HOMOLOGACAO_RUNBOOK.md) descreve o procedimento da Admin ERL; os pedidos estão em [`DOSSIE_HOMOLOGACAO_ERL.md`](./DOSSIE_HOMOLOGACAO_ERL.md) (`ai.completion`), [`DOSSIE_HOMOLOGACAO_ERL_EMBEDDING.md`](./DOSSIE_HOMOLOGACAO_ERL_EMBEDDING.md) (`embedding.create`) e [`DOSSIE_HOMOLOGACAO_ERL_PAYMENT.md`](./DOSSIE_HOMOLOGACAO_ERL_PAYMENT.md) (`payment.charge`).
+
 Não foram incluídos provedores, chaves de provedor, roteador de inferência, sync de catálogo externo, licença/Premium, MCP, desktop nem integrações externas. O repositório externo analisado serviu apenas como referência de estrutura e padrões, nunca como código ou autoridade normativa.
 
 O §6 da `SPEC.md` registra o estado original da especificação, anterior à implementação; foi preservado integralmente por determinação de governança e não foi reescrito. O custo financeiro continua `null` porque a API do Core ainda não expõe os valores do ledger; a AIDIA não os estima nem recalcula.

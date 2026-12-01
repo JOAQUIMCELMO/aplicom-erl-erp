@@ -37,7 +37,7 @@ Solicito a homologação da capacidade `ai.completion` no catálogo executável 
 
 Promover `ai.completion` no catálogo executável do Core, com versão de conector homologada pela Admin ERL, mantendo o contrato OpenAPI inalterado e o comportamento fail-closed até a publicação.
 
-`embedding.create` e `payment.charge` seguem `a_homologar` e podem ser tratados em solicitações separadas.
+`embedding.create` e `payment.charge` seguem `a_homologar` e podem ser tratados em solicitações separadas. O procedimento completo da Admin ERL, incluindo os dois portões (catálogo do Core e catálogo universal/gate do aplicativo), está em [`HOMOLOGACAO_RUNBOOK.md`](./HOMOLOGACAO_RUNBOOK.md).
 
 Atenciosamente,  
 Time AIDIA / APLICOM
