@@ -387,6 +387,7 @@ describe('base APLICOM — regras universais', () => {
 
   it('não apresenta capacidade a homologar como disponível', () => {
     expect(capacidadeExecutavel('email.send')).toBe(true);
+    expect(capacidadeExecutavel('email.inbox_sync')).toBe(false);
     expect(capacidadeExecutavel('payment.charge')).toBe(false);
     expect(CAPACIDADES_UNIVERSAIS.every((item) => item.documentacaoOficial || item.status === 'a_homologar')).toBe(true);
   });

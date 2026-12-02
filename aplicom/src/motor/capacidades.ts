@@ -20,6 +20,8 @@ export const CAPACIDADES_UNIVERSAIS: readonly CapacidadeUniversal[] = [
     descricao: 'Envio de e-mail pelo conector demo determinístico (echo).',
     documentacaoOficial: true,
   },
+  { codigo: 'email.inbox_sync', status: 'a_homologar', descricao: 'Leitura e sincronização de mensagens para arquivamento; exige documentação oficial e autorização ERL.', documentacaoOficial: false },
+  { codigo: 'email.event_ingest', status: 'a_homologar', descricao: 'Ingestão de eventos de abertura, clique e bounce; exige documentação oficial e autorização ERL.', documentacaoOficial: false },
   { codigo: 'payment.charge', status: 'a_homologar', descricao: 'Cobrança em gateway; exige documentação oficial e autorização ERL.', documentacaoOficial: false },
   { codigo: 'payment.refund', status: 'a_homologar', descricao: 'Estorno em gateway; exige documentação oficial e autorização ERL.', documentacaoOficial: false },
   { codigo: 'fiscal.document_process', status: 'a_homologar', descricao: 'Processamento de documento fiscal.', documentacaoOficial: false },

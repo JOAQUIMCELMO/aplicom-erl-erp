@@ -244,7 +244,7 @@ Uma entrega só é concluída quando:
 - Vision: build, **30/30** testes e validador aprovado.
 - Aplicativos consolidados:
   - RCAFácil **12/12 + 35/35**;
-  - CLASSIXMAIL **9/9 + 40/40**;
+  - CLASSIXMAIL **15/15 + 40/40** (backend do arquivador; frontend legado em migração);
   - CLASSIXPAY **13/13 + 48/48**;
   - CONVENS **10/10 + 48/48**;
   - CLASSIXQUESTY **10/10 + 48/48**;

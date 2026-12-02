@@ -91,17 +91,21 @@ execução, capacidades, auditoria e regras universais — para não duplicar c�
 O consumo particular de front e back, bem como regras e funções de um único app,
 fica isolado no repositório e no backend desse app.
 
-## APLICOM CLASSIXMAIL — campanhas de e-mail
+## APLICOM CLASSIXMAIL — arquivador multi-conta
 
-O CLASSIXMAIL é a segunda fatia vertical implementada. Caixas, domínios, templates
-versionados, campanhas e destinatários ficam no backend do próprio aplicativo, com
-banco `aplicom_classixmail`, role `classixmail_app` sem `BYPASSRLS` e RLS por tenant.
-Domínio exige verificação interna (`actor` + `evidence`); template exige aprovação;
-destinatário com `opt_out` fica fora do lote. Cada envio usa a capacidade
-`email.send` do Core e registra `execution_id`, `trace_id` e versão do conector, com
-chave de idempotência por campanha e destinatário. `email.inbox_sync` e
-`email.event_ingest` permanecem **a homologar**: nenhum endpoint simula abertura,
-clique ou provedor externo (D17). Ver [`classixmail/README.md`](./classixmail/README.md).
+O CLASSIXMAIL **não envia e não recebe e-mail**. Ele conecta contas, guarda uma
+cópia fiel da mensagem original (`.eml`) e classifica o acervo por fábrica,
+pessoa ou `Diversos`, com etiqueta curta, social e editável. Contas, mensagens,
+anexos, etiquetas e classificações ficam no backend do próprio aplicativo, com
+banco `aplicom_classixmail`, role `classixmail_app` sem `BYPASSRLS` e RLS por
+tenant. A credencial real permanece no Core; o aplicativo guarda apenas
+`secret_ref`.
+
+`email.inbox_sync` permanece **a homologar**: a rota de sincronização responde
+`403 CAPABILITY_NOT_PUBLISHED` em `onRequest`, antes de autenticação, corpo,
+Core ou banco. A fatia antiga de caixas, domínios, templates, campanhas e
+`email.send` é legado em remoção e não deve receber novos usos. Ver
+[`classixmail/README.md`](./classixmail/README.md).
 
 O frontend faz login e MFA pelo Core e usa somente componentes do APLICOM Vision;
 `npm run validar` conferiu 0 violações e 0 regras não verificáveis. Detalhes em

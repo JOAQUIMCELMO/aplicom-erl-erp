@@ -7,6 +7,8 @@ export async function resetClassixmailDb(): Promise<void> {
   try {
     await pool.query(`
       TRUNCATE TABLE
+        attachments, message_annotations, archived_messages,
+        classifications, email_accounts,
         sends, recipients, campaigns, templates, domains, mailboxes,
         visual_preferences, email_outbox
       RESTART IDENTITY CASCADE

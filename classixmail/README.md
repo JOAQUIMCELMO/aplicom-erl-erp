@@ -2,37 +2,47 @@
 
 - **Nome oficial:** APLICOM CLASSIXMAIL
 - **Família:** Serviços CLASSIX
-- **Finalidade:** Gestão de e-mails
+- **Finalidade:** Arquivar, organizar e classificar e-mails de várias contas
 - **Código de aplicativo:** `APLICOM_CLASSIXMAIL`
 - **Repositório:** `classixmail/`
 
 Especificação completa: [`SPEC.md`](./SPEC.md).
+Pedido de homologação da leitura de contas: [`DOSSIE_HOMOLOGACAO_INBOX_SYNC.md`](./DOSSIE_HOMOLOGACAO_INBOX_SYNC.md).
 
-Este é um **aplicativo**. Não confundir com `aplicom-vision/`, que contém somente
-design e layout. As regras de caixa, domínio, template e campanha ficam em
-`backend/`; o envio efetivo é a capacidade universal `email.send` do APLICOM Core.
-Nenhum fornecedor é acessado diretamente e nenhuma credencial existe no frontend.
+O CLASSIXMAIL **não envia e não recebe e-mail**. Ele conecta contas, guarda uma
+cópia fiel da mensagem original (`.eml`) e classifica o acervo por fábrica,
+pessoa ou `Diversos`, com uma etiqueta curta, social e editável.
+
+A credencial da conta fica somente no `secret-provider.ts` do APLICOM Core. O
+aplicativo guarda apenas `secret_ref`; nenhum fornecedor é acessado diretamente
+e nenhum segredo existe no frontend.
 
 ## Estrutura
 
 | Diretório | Conteúdo |
 |---|---|
-| `backend/` | Segundo backend: domínio, banco próprio, RLS, rotas e integração com o Core |
+| `backend/` | Arquivo de mensagens, contas, etiquetas, classificações, anexos e RLS por tenant |
 | `frontend/` | Interface com login/MFA pelo Core e somente componentes do APLICOM Vision |
 
-## Regras de domínio implementadas
+## Fase 1 implementada
 
-- Domínio precisa de verificação interna (`actor` + `evidence`) antes de liberar envio.
-- Template precisa estar aprovado antes de entrar em campanha.
-- Destinatário com `opt_out` ativo é excluído do lote.
-- Chave de idempotência por campanha e destinatário: `classixmail-<campaign_id>-<recipient_id>-send`.
-- Cada envio registra `execution_id`, `trace_id` e versão do conector devolvidos pelo Core.
-- `email.inbox_sync` e `email.event_ingest` continuam **a homologar**; não há endpoint que simule abertura ou clique.
+- Contas conectadas com provedor, nome social da origem e `secret_ref`.
+- Cópia fiel em `archived_messages`, imutável, com SHA-256, cabeçalhos e anexos.
+- Classificações `fabrica`, `pessoa` e fallback reservado `Diversos`.
+- Etiqueta única de 2 a 24 caracteres, com ajuste manual sem alterar o `.eml`.
+- Filtros por conta, origem, etiqueta, período e texto.
+- `POST /email-accounts/:id/sync` responde `403 CAPABILITY_NOT_PUBLISHED` antes
+  de autenticação, corpo, Core ou banco.
+- RLS `ENABLE` + `FORCE`, policy `p_tenant` e `GRANT` à role `classixmail_app`.
+
+A interface do arquivador e a remoção física do legado de campanhas são as
+etapas seguintes. O legado existente não deve receber novos usos.
 
 ## Backend
 
 Variáveis em `backend/.env.example`. Banco isolado `aplicom_classixmail`, role
-`classixmail_app` sem `BYPASSRLS` e tabela de controle `classixmail_schema_migrations`.
+`classixmail_app` sem `BYPASSRLS` e tabela de controle
+`classixmail_schema_migrations`.
 
 ```bash
 cd backend

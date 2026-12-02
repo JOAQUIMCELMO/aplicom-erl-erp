@@ -65,18 +65,18 @@ Nesta máquina o `npm` global está corrompido. Use o npm portátil indicado aci
 
 ## Telas
 
-1. Visão geral: caixas, domínios verificados, templates aprovados e campanhas enviadas;
-2. Caixas: listar e criar;
-3. Domínios: listar, cadastrar e verificar com responsável e evidência internos;
-4. Templates: listar, criar e aprovar;
-5. Campanhas: listar, criar com caixa, domínio, template aprovado e destinatários,
-   agendar, enviar e consultar envios;
-6. Destinatários: listar por campanha e marcar opt-out;
-7. COLOR STUDIO: escolher ambiente e modo no cabeçalho e restaurar o padrão.
+O produto alvo é o arquivador multi-conta: contas, mensagens, etiquetas e
+classificações. O CLASSIXMAIL **não envia e não recebe e-mail**.
 
-O envio é feito pelo backend do CLASSIXMAIL por meio da capacidade `email.send`
-do Core e devolve `execution_id` e `trace_id`. É uma demo determinística (echo),
-não é envio real de e-mail (D17).
+A interface atual ainda é a fatia legada de caixas, domínios, templates e
+campanhas. Ela permanece no repositório apenas durante a migração, não deve
+receber novos usos e será substituída pelas telas do arquivador. O backend novo
+já expõe `/email-accounts`, `/classifications`, `/messages`, `/messages/:id/raw`,
+`/messages/:id/attachments` e o ajuste de etiqueta.
+
+A rota de sincronização `POST /email-accounts/:id/sync` responde
+`403 CAPABILITY_NOT_PUBLISHED` enquanto `email.inbox_sync` não for homologada.
+Não há tela que simule conta lida, mensagem recebida ou envio.
 
 ## Testes
 
