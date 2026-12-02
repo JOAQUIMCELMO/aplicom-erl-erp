@@ -45,12 +45,14 @@ Este arquivo vale para o OpenAI Codex/OpenCode executando dentro do workspace AP
 ## 7. Protocolos de controle AIDIA (OBDC → OODA)
 
 - `OBDC` (Obedecer · Bloquear desvios · Determinar · Cumprir) é a **regra primária**: antes de observar, aprender, proteger, executar, controlar ou isolar, a IA obedece às diretivas do AIDIA (EI DI EI), sem atalhos ou improvisos.
-- Ordem de aplicação: `OBDC` → `OOOO` → `AAAA` → `PPPP` → `EEEE` → `CCCC` → `IIII` → `OODA`.
+- Ordem de aplicação: `OBDC` → `MMMM` → `OOOO` → `AAAA` → `PPPP` → `EEEE` → `CCCC` → `RRRR` → `IIII` → `OODA`.
+- `MMMM` (Mapear · Minimizar · Mascarar · Moldar) — protocolo de **cirurgia de dados e contexto** na entrada. Antes de acionar qualquer IA, mapeia apenas os campos estritamente necessários do sistema existente (*surgical payload*), minimiza o volume para cortar tokens na raiz, mascara dados sensíveis (LGPD/PII/credenciais) e molda o envelope no formato exato que o modelo entende.
 - `OOOO` (Olhar · Observar · Orientar · Otimizar) — telemetria por chamada, detecção de anomalias e direção da política aplicável.
 - `AAAA` (Analisar · Absorver · Adquirir · Agilizar) — análise do histórico e roteamento eficiente; no AIDIA são evals e aliases determinísticos, **sem ML local e sem cache de resposta**.
 - `PPPP` (Proteger · Prevenir · Preservar · Provar) — segredos no Core (`secret-provider.ts`), circuit breaker, disponibilidade e trilha no ledger. **Nunca Vault**.
 - `EEEE` (Executar · Equilibrar · Escalar · Estabilizar) — despacho somente via Core, com limites e estabilização de falhas; sem escolha de provedor no AIDIA.
 - `CCCC` (Controlar · Contabilizar · Corrigir · Consolidar) — cotas, custo exato informado pelo Core, degradação controlada e painel FinOps; custo ausente permanece `null`.
+- `RRRR` (Registrar · Rastrear · Responder · Revisar) — protocolo de **fechamento, entrega e pós-auditoria** na saída. Registra custo real e tokens no ledger (`CCCC`), rastreia o retorno até o `workflow_id` e solicitante (`GESTOR`/`DESIGNADO`), responde no contrato exato do sistema existente e revisa o resultado para alimentar o ciclo de aprendizado (`AAAA`) e detectar falhas silenciosas.
 - `IIII` (Isolar · Integrar · Intervir · Impulsionar) — tenant do token validado, contrato único, intervenção crítica e eficiência; nunca `x-aidia-tenant-id`.
-- `OODA` (Observar · Orientar · Decidir · Agir) — ciclo de decisão aplicado a cada ação, subordinado ao `OBDC`.
-- Nenhum protocolo autoriza burlar o gate ERL, promover capacidade, gravar segredo local, estimar custo ou enviar `stream` ao Core.
+- `OODA` (Observar · Orientar · Decidir · Agir) — ciclo de decisão aplicado a cada ação, subordinado ao `OBDC`. Criado por John Boyd, foca em operar com mais velocidade e precisão do que o cenário ao redor.
+- Nenhum protocolo autoriza burlar o gate ERL, promover capacidade, gravar segredo local, estimar custo, enviar `stream` ao Core, vazar PII/sensível no payload ou omitir registro/rastreio de saída.
