@@ -1,0 +1,118 @@
+# Manifesto de retenção — APLICOM CLASSIXMAIL
+
+**Status:** congelamento pré-corte. Nenhum arquivo de produção foi apagado.
+**Baseline de código:** `544d621` (`CLASSIXMAIL: arquivador multi-conta com copia fiel e etiqueta editavel`).
+**Tag local de rollback:** `classixmail-pre-corte-544d621`.
+**Escopo:** backend, frontend, migrações, testes e vínculos do CLASSIXMAIL no ecossistema.
+
+## 1. Regra do corte
+
+Só pode sair o que pertence ao contrato de **campanha e envio**. Fica tudo o que é
+base do arquivador: contas, cópia fiel, anexos, etiquetas, classificações,
+anotação, RLS, autenticação, gate de sincronização, preferências visuais e
+primitivas de UI compartilhadas.
+
+A remoção será feita em etapa separada, depois da UI nova. Este manifesto e o
+teste `classixmail/backend/tests/unit/retencao.test.ts` são a prova executável de
+que a lista branca não desapareceu.
+
+## 2. Lista branca congelada
+
+### 2.1 Backend — produto e runtime
+
+| Item | Por que fica |
+|---|---|
+| `src/domain/arquivador.ts` | Contas, classificações, ingestão idempotente, busca, `.eml`, anexos e anotação. |
+| `src/domain/preferenciasVisuais.ts` | Padrão COLOR STUDIO compartilhado; não é campanha. |
+| `src/db/schema.ts` — `emailAccounts`, `classifications`, `archivedMessages`, `attachments`, `messageAnnotations`, `visualPreferences` | Modelo de dados do arquivador e da preferência visual. |
+| `src/db/client.ts` | Pool e transação de tenant com `app.current_tenant`. |
+| `src/auth/token.ts` | Validação de token de usuário no Core. |
+| `src/server/app.ts` | Composição do servidor. |
+| `src/server/middleware.ts` | Gate fail-closed de `email.inbox_sync`. |
+| `src/server/types.ts` | Contratos de request/tenant autenticado. |
+| `src/server/routes.ts` | Rotas de health, contas, classificações, mensagens, `.eml`, anexos, anotação e preferência visual. |
+| `src/core/capacidades.ts` | Gate de capacidade não publicada. |
+| `src/config.ts` | Configuração de banco, Core e credencial de máquina. |
+| `src/errors.ts` | Erros de fronteira e indisponibilidade de conector. |
+| `src/main.ts` | Inicialização do processo. |
+| `scripts/bootstrap.ts`, `scripts/migrate.ts` | Criação de role e aplicação de migrações. |
+| `tests/e2e/arquivador.test.ts` | Prova dos 6 comportamentos do arquivador. |
+
+### 2.2 Backend — migrações e funções
+
+| Item | Por que fica |
+|---|---|
+| `drizzle/0000_init.sql` | Histórico aplicado e criação de `fn_classixmail_immutable()`. |
+| `drizzle/0001_preferencias_visuais.sql` | Histórico aplicado da preferência visual. |
+| `drizzle/0002_email_outbox.sql` | Histórico aplicado; a tabela legada só sai na `0004`. |
+| `drizzle/0003_arquivador.sql` | Cria as cinco tabelas do arquivador e usa `fn_classixmail_immutable()`. |
+| `fn_classixmail_immutable()` | Trigger de imutabilidade de `archived_messages` e `attachments`. |
+
+### 2.3 Frontend — fronteira, autenticação e primitivas
+
+| Item | Por que fica |
+|---|---|
+| `src/api/http.ts` | Cliente HTTP, token, trace e erros. |
+| `src/auth/core-auth.ts`, `src/auth/session.ts` | Login, MFA, logout e sessão. |
+| `src/config.ts`, `src/main.ts`, `index.html`, `vite.config.ts` | Bootstrap público e configuração visual. |
+| `src/ui/render.ts` | Primitivas de campo, botão, badge, aviso, cartão, login, MFA, seletor visual e shell. |
+| `src/ui/app.ts` | Login, MFA, logout, visual, navegação, foco e tratamento de erro. |
+| `src/ui/format.ts` | `formatarData`, mantido como utilitário de apresentação. |
+| `src/types.ts` | `Saude`, `PreferenciaVisual` e tipos do arquivador. |
+| `tests/unit/auth.test.ts`, `http.test.ts`, `fronteira.test.ts`, `padrao.test.ts`, `tests/setup.ts` | Cobertura de autenticação, fronteira e padrão visual. |
+| `tests/unit/app.test.ts`, `client.test.ts`, `format.test.ts`, `render.test.ts`, `tests/e2e/fluxo-real.test.ts` | Serão reescritos, não simplesmente apagados; a UI nova precisa de cobertura equivalente. |
+
+### 2.4 Ecossistema
+
+| Item | Por que fica |
+|---|---|
+| `email.send` no catálogo universal | Usado por outros aplicativos; o CLASSIXMAIL deixa de consumir, não remove do ecossistema. |
+| `email.inbox_sync` | Capacidade central do arquivador, ainda `a_homologar`. |
+| Registro, vínculo e credencial de máquina do CLASSIXMAIL no seed do Core | A credencial será usada pelo futuro sync. |
+| Helpers de outbox de `@aplicom/base` | Compartilhados por outros aplicativos; só a cópia local do CLASSIXMAIL sai. |
+
+## 3. Lista de remoção autorizada na Etapa C
+
+A remoção só ocorre depois da UI nova e dos testes novos verdes.
+
+| Item | Prova de que não é base futura |
+|---|---|
+| `src/domain/campaigns.ts` | Só existe para envio, `sends`, `email_outbox` e `email.send`. |
+| `src/domain/domains.ts` | Verificação de domínio para envio; a classificação usa JSON em `classifications.regras`. |
+| `src/domain/mailboxes.ts` | Caixa de envio substituída por `email_accounts`. |
+| `src/domain/templates.ts` | O arquivador guarda o `.eml` original e não redige template. |
+| `src/outbox/email.ts` | Outbox local exclusivo de `email.send`. |
+| Partes de envio de `src/core/client.ts` | Remover apenas `enviarEmail` e o contrato de envio; preservar token/cache de máquina. |
+| 16 rotas legadas de `src/server/routes.ts` | Caixas, domínios, templates, campanhas, destinatários e envio. |
+| Tabelas `mailboxes`, `domains`, `templates`, `campaigns`, `recipients`, `sends`, `email_outbox` em `src/db/schema.ts` | Todas pertencem ao contrato de campanha/envio. |
+| `tests/e2e/classixmail.test.ts` | 9 testes de campanha; migrar antes os casos de health e isolamento entre tenants. |
+| Telas, handlers e testes de campanha do frontend | Substituídos pela UI do arquivador. |
+| Permissão, `appCapability` e quota de `email.send` do CLASSIXMAIL no seed do Core | O app não envia mais; manter app, vínculo e credencial. |
+
+## 4. Lista cinza — decisão separada
+
+| Item | Motivo |
+|---|---|
+| `email.event_ingest` | Sem consumidor no repositório, mas previsto na SPEC como opcional. Não remover sem decisão de escopo. |
+| `classixmailClientId` no retorno do seed | Pode ser usado pelo teste futuro de sync. |
+| `email_outbox` de outros aplicativos | Cada aplicativo tem sua própria cópia; só a do CLASSIXMAIL será dropada. |
+
+## 5. Guardas de engenharia
+
+1. **Tag local:** `classixmail-pre-corte-544d621`.
+2. **Teste de retenção:** falha se um arquivo, export, rota, gate, migração ou vínculo da lista branca desaparecer.
+3. **Migração `0004` com aborto por dados:** antes de qualquer `DROP TABLE`, verifica se há registros legados e aborta com mensagem clara. Sem `CASCADE`.
+4. **Prova negativa:** após o corte, buscar `email.send`, `campaigns`, `email_outbox`, `mailboxes` e `recipients` dentro do código do CLASSIXMAIL e confirmar que só restam referências históricas/documentais.
+5. **Prova positiva:** confirmar que `fn_classixmail_immutable`, as cinco tabelas do arquivador e `visual_preferences` continuam no banco.
+6. **Rollback:** tag local e `git reset --hard`; banco só depois de dump/backup.
+
+## 6. Baseline registrado
+
+| Suíte | Antes da guarda | Com a guarda |
+|---|---:|---:|
+| `classixmail/backend` | 15/15 | 56/56 |
+| `classixmail/frontend` | 40/40 | 40/40 |
+| `aplicom` | 26/26 | 26/26 |
+| `aplicom-core` | 84/84 | 84/84 |
+
+Build do backend e `typecheck`/`build` do frontend aprovados. O Core exige o cluster de teste na porta `55432`; sem `DATABASE_URL`/`DATABASE_ADMIN_URL` ele tenta `5432` e falha por ambiente, não por código.
