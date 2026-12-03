@@ -8,32 +8,25 @@ import {
 } from '../auth/session.js';
 import { lerConfig, type Configuracao } from '../config.js';
 import type {
-  Campanha, Caixa, Contadores, Destinatario, DetalheCampanha,
-  Dominio, PreferenciaVisual, Template,
+  AnexoResumo, Classificacao, ContaEmail, FiltrosMensagens,
+  MensagemComAnotacao, PreferenciaVisual, RegrasClassificacao,
+  TipoClassificacao,
 } from '../types.js';
 import {
-  campanhaEnviada, dominioVerificado, templateAprovado,
-} from './format.js';
-import {
-  renderCampanhas, renderCaixas, renderDetalheCampanha, renderDestinatarios,
-  renderDominios, renderErro, renderLogin, renderMfa, renderShell,
-  renderTemplates, renderVisaoGeral,
+  renderAcervo, renderContas, renderDetalheMensagem, renderErro,
+  renderEtiquetas, renderLogin, renderMfa, renderShell,
 } from './render.js';
 
-type Secao =
-  | 'visao-geral' | 'caixas' | 'dominios' | 'templates'
-  | 'campanhas' | 'destinatarios' | 'detalhe-campanha';
+type Secao = 'acervo' | 'contas' | 'etiquetas' | 'detalhe-mensagem';
 type Vista = 'login' | 'mfa' | 'app';
 type Mensagem = { tipo: 'erro' | 'aviso'; texto: string };
 
 interface Dados {
-  contadores?: Contadores;
-  caixas?: Caixa[];
-  dominios?: Dominio[];
-  templates?: Template[];
-  campanhas?: Campanha[];
-  detalhe?: DetalheCampanha;
-  destinatarios?: Destinatario[];
+  mensagens?: MensagemComAnotacao[];
+  contas?: ContaEmail[];
+  classificacoes?: Classificacao[];
+  detalhe?: MensagemComAnotacao;
+  anexos?: AnexoResumo[];
 }
 
 interface Estado {
@@ -42,8 +35,9 @@ interface Estado {
   mensagem?: Mensagem;
   tokenPendente: string | null;
   cliente: ClienteClassixmail | null;
-  campanhaId: string | null;
-  destinatarioCampanhaId: string | null;
+  mensagemId: string | null;
+  classificacaoEditandoId: string | null;
+  filtros: FiltrosMensagens;
   dados: Dados;
   preferenciaVisual: PreferenciaVisual | null;
 }
@@ -79,11 +73,42 @@ function vazio<T>(valor: readonly T[] | undefined): T[] {
   return valor ? [...valor] : [];
 }
 
-function destinatariosDe(texto: string): string[] {
+function listaDe(texto: string): string[] {
   return texto
     .split(/[\n,;]+/)
     .map((item) => item.trim())
     .filter(Boolean);
+}
+
+function regrasDe(dados: Record<string, string>): RegrasClassificacao {
+  const regras: RegrasClassificacao = {
+    remetentes: listaDe(dados.remetentes ?? ''),
+    dominios: listaDe(dados.dominios ?? ''),
+    assuntos: listaDe(dados.assuntos ?? ''),
+    palavras: listaDe(dados.palavras ?? ''),
+  };
+  return Object.fromEntries(
+    Object.entries(regras).filter(([, valor]) => valor.length > 0),
+  ) as RegrasClassificacao;
+}
+
+function tipoDe(valor: string | undefined): TipoClassificacao {
+  if (valor === 'pessoa') return 'pessoa';
+  if (valor === 'diversos') return 'diversos';
+  return 'fabrica';
+}
+
+function baixarBlob(blob: Blob, nome: string): void {
+  if (typeof URL.createObjectURL !== 'function') return;
+  const url = URL.createObjectURL(blob);
+  const ancora = document.createElement('a');
+  ancora.href = url;
+  ancora.download = nome;
+  ancora.rel = 'noopener';
+  document.body.append(ancora);
+  ancora.click();
+  ancora.remove();
+  URL.revokeObjectURL(url);
 }
 
 export function criarApp(
@@ -101,47 +126,42 @@ export function criarApp(
 
   const estado: Estado = {
     vista: 'login',
-    secao: 'visao-geral',
+    secao: 'acervo',
     tokenPendente: null,
     cliente: null,
-    campanhaId: null,
-    destinatarioCampanhaId: null,
+    mensagemId: null,
+    classificacaoEditandoId: null,
+    filtros: {},
     dados: {},
     preferenciaVisual: null,
   };
 
   function conteudo(): string {
     switch (estado.secao) {
-      case 'visao-geral':
-        return renderVisaoGeral(estado.dados.contadores ?? {
-          caixas: 0,
-          dominiosVerificados: 0,
-          templatesAprovados: 0,
-          campanhasEnviadas: 0,
-        });
-      case 'caixas':
-        return renderCaixas(vazio(estado.dados.caixas));
-      case 'dominios':
-        return renderDominios(vazio(estado.dados.dominios));
-      case 'templates':
-        return renderTemplates(vazio(estado.dados.templates));
-      case 'campanhas':
-        return renderCampanhas(
-          vazio(estado.dados.campanhas),
-          vazio(estado.dados.caixas),
-          vazio(estado.dados.dominios).filter(dominioVerificado),
-          vazio(estado.dados.templates).filter(templateAprovado),
+      case 'acervo':
+        return renderAcervo(
+          vazio(estado.dados.mensagens),
+          estado.filtros,
+          vazio(estado.dados.contas),
+          vazio(estado.dados.classificacoes),
         );
-      case 'destinatarios':
-        return renderDestinatarios(
-          vazio(estado.dados.destinatarios),
-          vazio(estado.dados.campanhas),
-          estado.destinatarioCampanhaId ?? '',
-        );
-      case 'detalhe-campanha':
+      case 'contas':
+        return renderContas(vazio(estado.dados.contas));
+      case 'etiquetas': {
+        const editando = estado.classificacaoEditandoId
+          ? vazio(estado.dados.classificacoes)
+            .find((item) => item.id === estado.classificacaoEditandoId)
+          : null;
+        return renderEtiquetas(vazio(estado.dados.classificacoes), editando);
+      }
+      case 'detalhe-mensagem':
         return estado.dados.detalhe
-          ? renderDetalheCampanha(estado.dados.detalhe)
-          : renderErro('Campanha não encontrada.');
+          ? renderDetalheMensagem(
+            estado.dados.detalhe,
+            vazio(estado.dados.anexos),
+            vazio(estado.dados.classificacoes),
+          )
+          : renderErro('Mensagem arquivada não encontrada.');
     }
   }
 
@@ -188,7 +208,8 @@ export function criarApp(
       : estado.vista === 'mfa'
         ? renderMfa(estado.mensagem)
         : renderShell(
-          estado.secao, conteudo(), estado.mensagem,
+          estado.secao === 'detalhe-mensagem' ? 'acervo' : estado.secao,
+          conteudo(), estado.mensagem,
           estado.preferenciaVisual ?? undefined,
         );
     aplicarAtributosVisuais();
@@ -199,56 +220,34 @@ export function criarApp(
     const cliente = estado.cliente;
     if (!cliente) return;
     switch (secao) {
-      case 'visao-geral': {
-        const [caixas, dominios, templates, campanhas] = await Promise.all([
-          cliente.listarCaixas(), cliente.listarDominios(),
-          cliente.listarTemplates(), cliente.listarCampanhas(),
+      case 'acervo': {
+        const [mensagens, contas, classificacoes] = await Promise.all([
+          cliente.listarMensagens(estado.filtros),
+          cliente.listarContas(),
+          cliente.listarClassificacoes(),
         ]);
-        estado.dados.contadores = {
-          caixas: caixas.length,
-          dominiosVerificados: dominios.filter(dominioVerificado).length,
-          templatesAprovados: templates.filter(templateAprovado).length,
-          campanhasEnviadas: campanhas.filter(campanhaEnviada).length,
-        };
+        estado.dados.mensagens = mensagens;
+        estado.dados.contas = contas;
+        estado.dados.classificacoes = classificacoes;
         break;
       }
-      case 'caixas':
-        estado.dados.caixas = await cliente.listarCaixas();
+      case 'contas':
+        estado.dados.contas = await cliente.listarContas();
         break;
-      case 'dominios':
-        estado.dados.dominios = await cliente.listarDominios();
+      case 'etiquetas':
+        estado.dados.classificacoes = await cliente.listarClassificacoes();
         break;
-      case 'templates':
-        estado.dados.templates = await cliente.listarTemplates();
-        break;
-      case 'campanhas': {
-        const [campanhas, caixas, dominios, templates] = await Promise.all([
-          cliente.listarCampanhas(), cliente.listarCaixas(),
-          cliente.listarDominios(), cliente.listarTemplates(),
+      case 'detalhe-mensagem': {
+        const mensagemId = estado.mensagemId;
+        if (!mensagemId) throw new Error('Mensagem não selecionada.');
+        const [detalhe, anexos, classificacoes] = await Promise.all([
+          cliente.buscarMensagem(mensagemId),
+          cliente.listarAnexos(mensagemId),
+          cliente.listarClassificacoes(),
         ]);
-        estado.dados.campanhas = campanhas;
-        estado.dados.caixas = caixas;
-        estado.dados.dominios = dominios;
-        estado.dados.templates = templates;
-        break;
-      }
-      case 'destinatarios': {
-        const campanhas = estado.dados.campanhas ?? await cliente.listarCampanhas();
-        estado.dados.campanhas = campanhas;
-        const selecionada = estado.destinatarioCampanhaId ?? campanhas[0]?.id ?? '';
-        estado.destinatarioCampanhaId = selecionada || null;
-        estado.dados.destinatarios = selecionada
-          ? await cliente.listarDestinatarios(selecionada)
-          : [];
-        break;
-      }
-      case 'detalhe-campanha': {
-        const campanhaId = estado.campanhaId;
-        if (!campanhaId) throw new Error('Campanha não selecionada.');
-        const [campanha, envios] = await Promise.all([
-          cliente.buscarCampanha(campanhaId), cliente.listarEnvios(campanhaId),
-        ]);
-        estado.dados.detalhe = { campanha, envios };
+        estado.dados.detalhe = detalhe;
+        estado.dados.anexos = anexos;
+        estado.dados.classificacoes = classificacoes;
         break;
       }
     }
@@ -275,7 +274,10 @@ export function criarApp(
     estado.cliente = clienteFactory(configuracao.classixmailUrl, token);
     estado.tokenPendente = null;
     estado.vista = 'app';
-    estado.secao = 'visao-geral';
+    estado.secao = 'acervo';
+    estado.mensagemId = null;
+    estado.classificacaoEditandoId = null;
+    estado.filtros = {};
     estado.dados = {};
     await carregarVisual();
     await recarregar();
@@ -286,7 +288,7 @@ export function criarApp(
       ? elemento
       : elemento.closest('form');
     const dados = formulario ? campos(formulario) : {};
-    const id = elemento.dataset.id ?? estado.campanhaId ?? '';
+    const id = elemento.dataset.id ?? estado.mensagemId ?? '';
     const cliente = estado.cliente;
 
     switch (acao) {
@@ -354,8 +356,9 @@ export function criarApp(
         armazenamento.limpar();
         estado.cliente = null;
         estado.dados = {};
-        estado.campanhaId = null;
-        estado.destinatarioCampanhaId = null;
+        estado.mensagemId = null;
+        estado.classificacaoEditandoId = null;
+        estado.filtros = {};
         estado.preferenciaVisual = null;
         estado.vista = 'login';
         estado.mensagem = undefined;
@@ -366,21 +369,41 @@ export function criarApp(
         const secao = elemento.dataset.secao as Secao | undefined;
         if (!secao) return;
         estado.secao = secao;
+        estado.classificacaoEditandoId = null;
         await recarregar();
         return;
       }
-      case 'voltar':
-        estado.secao = 'campanhas';
+      case 'abrir-mensagem':
+        estado.mensagemId = id;
+        estado.secao = 'detalhe-mensagem';
         await recarregar();
         return;
-      case 'detalhar-campanha':
-        estado.campanhaId = id;
-        estado.secao = 'detalhe-campanha';
+      case 'voltar-acervo':
+        estado.mensagemId = null;
+        estado.secao = 'acervo';
         await recarregar();
         return;
-      case 'ver-destinatarios':
-        estado.destinatarioCampanhaId = id;
-        estado.secao = 'destinatarios';
+      case 'filtrar-mensagens':
+        estado.filtros = {
+          etiqueta: dados.etiqueta || undefined,
+          accountId: dados.accountId || undefined,
+          texto: dados.texto?.trim() || undefined,
+        };
+        estado.secao = 'acervo';
+        await recarregar();
+        return;
+      case 'limpar-filtros':
+        estado.filtros = {};
+        estado.secao = 'acervo';
+        await recarregar();
+        return;
+      case 'editar-etiqueta':
+        estado.classificacaoEditandoId = id;
+        estado.secao = 'etiquetas';
+        await recarregar();
+        return;
+      case 'cancelar-edicao-etiqueta':
+        estado.classificacaoEditandoId = null;
         await recarregar();
         return;
       default:
@@ -390,62 +413,72 @@ export function criarApp(
     if (!cliente) return;
     try {
       switch (acao) {
-        case 'criar-caixa':
-          await cliente.criarCaixa({
-            name: dados.name ?? '',
-            address: dados.address ?? '',
+        case 'criar-conta':
+          await cliente.criarConta({
+            provider: dados.provider ?? '',
+            providerDisplayName: dados.providerDisplayName ?? '',
+            externalAccountRef: dados.externalAccountRef ?? '',
+            secretRef: dados.secretRef ?? '',
           });
           break;
-        case 'criar-dominio':
-          await cliente.criarDominio({ domain: dados.domain ?? '' });
-          break;
-        case 'verificar-dominio':
-          await cliente.verificarDominio(id, {
-            actor: dados.actor ?? '',
-            evidence: dados.evidence ?? '',
+        case 'criar-etiqueta': {
+          const regras = regrasDe(dados);
+          await cliente.criarClassificacao({
+            tipo: tipoDe(dados.tipo),
+            nomeCurto: dados.nomeCurto ?? '',
+            ...(dados.nomeExibicao?.trim()
+              ? { nomeExibicao: dados.nomeExibicao.trim() }
+              : {}),
+            ...(Object.keys(regras).length ? { regras } : {}),
           });
-          break;
-        case 'criar-template':
-          await cliente.criarTemplate({
-            name: dados.name ?? '',
-            subject: dados.subject ?? '',
-            body: dados.body ?? '',
-          });
-          break;
-        case 'aprovar-template':
-          await cliente.aprovarTemplate(id, {
-            actor: dados.actor ?? 'aprovador',
-          });
-          break;
-        case 'criar-campanha': {
-          const criada = await cliente.criarCampanha({
-            name: dados.name ?? '',
-            mailboxId: dados.mailboxId ?? '',
-            domainId: dados.domainId ?? '',
-            templateId: dados.templateId ?? '',
-            recipients: destinatariosDe(dados.recipients ?? ''),
-          });
-          estado.campanhaId = criada.id;
           break;
         }
-        case 'agendar-campanha':
-          await cliente.agendarCampanha(id);
-          break;
-        case 'enviar-campanha': {
-          const resultado = await cliente.enviarCampanha(id);
-          const execucoes = resultado.executions.map((item) => item.execution_id);
-          await recarregar({
-            tipo: 'aviso',
-            texto: `Envio concluído: ${resultado.enviados} enviado(s), ${resultado.ignorados} ignorado(s). Execuções: ${execucoes.join(', ') || 'nenhuma'}.`,
+        case 'atualizar-etiqueta': {
+          const classificacaoId = elemento.dataset.id
+            ?? estado.classificacaoEditandoId
+            ?? '';
+          if (!classificacaoId) throw new Error('Etiqueta não selecionada.');
+          await cliente.atualizarClassificacao(classificacaoId, {
+            tipo: tipoDe(dados.tipo),
+            nomeCurto: dados.nomeCurto ?? '',
+            nomeExibicao: dados.nomeExibicao?.trim() || undefined,
+            regras: regrasDe(dados),
+            ativo: dados.ativo !== 'false',
           });
+          estado.classificacaoEditandoId = null;
+          break;
+        }
+        case 'anotar-mensagem': {
+          const mensagemId = elemento.dataset.id ?? estado.mensagemId ?? '';
+          if (!mensagemId) throw new Error('Mensagem não selecionada.');
+          const classificationId = dados.classificationId?.trim();
+          const etiqueta = dados.etiqueta?.trim();
+          if (!classificationId && !etiqueta) {
+            throw new Error('Informe uma classificação ou uma etiqueta manual.');
+          }
+          await cliente.anotarMensagem(mensagemId, {
+            ...(classificationId ? { classificationId } : {}),
+            ...(etiqueta ? { etiqueta } : {}),
+          });
+          break;
+        }
+        case 'baixar-eml': {
+          if (!id) throw new Error('Mensagem não selecionada.');
+          const blob = await cliente.obterMensagemCrua(id);
+          const nome = estado.dados.detalhe?.mensagem.externalMessageId ?? id;
+          baixarBlob(blob, `${nome}.eml`);
           return;
         }
-        case 'listar-destinatarios':
-          estado.destinatarioCampanhaId = dados.campaignId || null;
-          break;
-        case 'opt-out':
-          await cliente.marcarOptOut(id);
-          break;
+        case 'baixar-anexo': {
+          const mensagemId = elemento.dataset.id ?? estado.mensagemId ?? '';
+          const anexoId = elemento.dataset.attachmentId ?? '';
+          if (!mensagemId || !anexoId) throw new Error('Anexo não selecionado.');
+          const blob = await cliente.obterAnexo(mensagemId, anexoId);
+          const anexo = vazio(estado.dados.anexos)
+            .find((item) => item.id === anexoId);
+          baixarBlob(blob, anexo?.filename ?? 'anexo');
+          return;
+        }
         default:
           return;
       }
@@ -467,7 +500,11 @@ export function criarApp(
   root.addEventListener('click', (evento) => {
     const alvo = (evento.target as HTMLElement | null)?.closest?.('[data-action]') as HTMLElement | null | undefined;
     if (!alvo || alvo instanceof HTMLFormElement) return;
-    if (alvo.closest('form')) return;
+    // Botão de submit dentro de formulário é tratado pelo evento "submit";
+    // botões de ação comuns (type="button") continuam funcionando no formulário.
+    if (alvo instanceof HTMLButtonElement && alvo.type === 'submit' && alvo.closest('form')) {
+      return;
+    }
     const acao = alvo.dataset.action;
     if (!acao) return;
     void processar(acao, alvo);

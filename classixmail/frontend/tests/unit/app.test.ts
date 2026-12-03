@@ -2,65 +2,82 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ClienteClassixmail } from '../../src/api/classixmail.js';
 import type { CoreAuth } from '../../src/auth/core-auth.js';
-import type { PreferenciaVisual } from '../../src/types.js';
+import type { MensagemComAnotacao, PreferenciaVisual } from '../../src/types.js';
 import { armazenamentoMemoria } from '../../src/auth/session.js';
 import { criarApp } from '../../src/ui/app.js';
 
-const caixa = {
-  id: 'c-1', name: 'Principal', address: 'caixa@exemplo.com',
+const conta = {
+  id: 'acc-1',
+  provider: 'imap',
+  providerDisplayName: 'Conta principal',
+  externalAccountRef: 'caixa@exemplo.com',
+  secretRef: 'core://secret/1',
+  status: 'active',
+  lastSyncedAt: null,
   createdAt: '2026-01-01T00:00:00.000Z',
 };
-const dominio = {
-  id: 'd-1', domain: 'exemplo.com', status: 'verified',
-  verifiedAt: '2026-01-02T00:00:00.000Z',
+
+const classificacao = {
+  id: 'cls-1',
+  tipo: 'fabrica' as const,
+  nomeCurto: 'SP',
+  nomeExibicao: 'Fábrica São Paulo',
+  regras: { dominios: ['sp.com.br'] },
+  ativo: true,
+  createdAt: '2026-01-01T00:00:00.000Z',
 };
-const template = {
-  id: 't-1', name: 'Boas-vindas', subject: 'Olá', body: 'Corpo',
-  status: 'approved',
+
+const mensagem: MensagemComAnotacao = {
+  mensagem: {
+    id: 'msg-1',
+    accountId: 'acc-1',
+    provider: 'imap',
+    providerDisplayName: 'Conta principal',
+    externalMessageId: 'pedido-1@sp.com.br',
+    rawSha256: 'abc123',
+    subject: 'Pedido 123',
+    fromAddress: 'compras@sp.com.br',
+    fromName: 'Compras SP',
+    toAddresses: ['arquivo@empresa-a.com'],
+    ccAddresses: [],
+    sentAt: '2026-12-01T10:00:00.000Z',
+    receivedAt: '2026-12-01T10:00:01.000Z',
+    bodyText: 'Segue o pedido.',
+    hasAttachments: true,
+    attachmentCount: 1,
+  },
+  anotacao: {
+    id: 'ano-1',
+    messageId: 'msg-1',
+    classificationId: 'cls-1',
+    etiqueta: 'SP',
+    etiquetaManual: false,
+  },
+  classificacao,
 };
-const campanha = {
-  id: 'cmp-1', name: 'Campanha', mailboxId: 'c-1', domainId: 'd-1',
-  templateId: 't-1', status: 'sent',
-  sentAt: '2026-01-03T00:00:00.000Z',
+
+const anexo = {
+  id: 'att-1',
+  filename: 'pedido.pdf',
+  contentType: 'application/pdf',
+  sizeBytes: 2048,
+  sha256: 'hash-do-anexo',
 };
 
 function clienteFalso() {
   return {
     saude: vi.fn(async () => ({ status: 'ok', app: 'APLICOM_CLASSIXMAIL' })),
-    listarCaixas: vi.fn(async () => [caixa]),
-    criarCaixa: vi.fn(async () => caixa),
-    listarDominios: vi.fn(async () => [dominio]),
-    criarDominio: vi.fn(async () => dominio),
-    verificarDominio: vi.fn(async () => dominio),
-    listarTemplates: vi.fn(async () => [template]),
-    criarTemplate: vi.fn(async () => template),
-    aprovarTemplate: vi.fn(async () => template),
-    listarCampanhas: vi.fn(async () => [campanha]),
-    criarCampanha: vi.fn(async () => campanha),
-    buscarCampanha: vi.fn(async () => campanha),
-    listarEnvios: vi.fn(async () => [{
-      campaignId: 'cmp-1', recipientId: 'r-1', recipient: 'a@exemplo.com',
-      executionId: 'exec-1', traceId: 'rastro-1', status: 'sent',
-    }]),
-    agendarCampanha: vi.fn(async () => campanha),
-    enviarCampanha: vi.fn(async () => ({
-      enviados: 2,
-      ignorados: 0,
-      executions: [
-        {
-          recipient_id: 'r-1', execution_id: 'exec-1', trace_id: 'rastro-1',
-        },
-        {
-          recipient_id: 'r-2', execution_id: 'exec-2', trace_id: 'rastro-2',
-        },
-      ],
-    })),
-    listarDestinatarios: vi.fn(async () => [{
-      id: 'r-1', campaignId: 'cmp-1', email: 'a@exemplo.com', optOut: false,
-    }]),
-    marcarOptOut: vi.fn(async () => ({
-      id: 'r-1', campaignId: 'cmp-1', email: 'a@exemplo.com', optOut: true,
-    })),
+    listarContas: vi.fn(async () => [conta]),
+    criarConta: vi.fn(async () => conta),
+    listarClassificacoes: vi.fn(async () => [classificacao]),
+    criarClassificacao: vi.fn(async () => classificacao),
+    atualizarClassificacao: vi.fn(async () => classificacao),
+    listarMensagens: vi.fn(async () => [mensagem]),
+    buscarMensagem: vi.fn(async () => mensagem),
+    obterMensagemCrua: vi.fn(async () => new Blob(['From: compras@sp.com.br'])),
+    listarAnexos: vi.fn(async () => [anexo]),
+    obterAnexo: vi.fn(async () => new Blob(['conteúdo do anexo'])),
+    anotarMensagem: vi.fn(async () => mensagem.anotacao),
     visualPreferences: vi.fn(async (): Promise<PreferenciaVisual> => ({
       ambiente: null, modo: 'claro', origem: 'padrao', escopoEscrita: 'usuario',
     })),
@@ -124,26 +141,34 @@ describe('aplicação no navegador', () => {
     document.body.innerHTML = '<div id="app"></div>';
   });
 
-  it('entra, mostra contadores e cadastra caixa', async () => {
+  it('entra, mostra o acervo e cadastra conta', async () => {
     const root = document.getElementById('app')!;
     const cliente = clienteFalso();
     entrar(root, cliente);
 
-    await vi.waitFor(() => expect(root.textContent).toContain('Domínios verificados'));
-    expect(root.textContent).toContain('Campanhas enviadas');
+    await vi.waitFor(() => expect(root.textContent).toContain('Pedido 123'));
+    expect(root.textContent).toContain('Conta principal');
 
-    navegar(root, 'caixas');
-    await vi.waitFor(() => expect(root.textContent).toContain('Caixas cadastradas'));
+    navegar(root, 'contas');
+    await vi.waitFor(() => expect(root.textContent).toContain('Contas conectadas'));
 
-    const formulario = root.querySelector<HTMLFormElement>('form[data-action="criar-caixa"]')!;
-    preencher(formulario, { name: 'Nova', address: 'nova@exemplo.com' });
+    const formulario = root.querySelector<HTMLFormElement>('form[data-action="criar-conta"]')!;
+    preencher(formulario, {
+      provider: 'imap',
+      providerDisplayName: 'Conta nova',
+      externalAccountRef: 'nova@exemplo.com',
+      secretRef: 'core://secret/2',
+    });
     enviar(formulario);
-    await vi.waitFor(() => expect(cliente.criarCaixa).toHaveBeenCalledWith({
-      name: 'Nova', address: 'nova@exemplo.com',
+    await vi.waitFor(() => expect(cliente.criarConta).toHaveBeenCalledWith({
+      provider: 'imap',
+      providerDisplayName: 'Conta nova',
+      externalAccountRef: 'nova@exemplo.com',
+      secretRef: 'core://secret/2',
     }));
   });
 
-  it('conclui o segundo fator antes de mostrar o painel', async () => {
+  it('conclui o segundo fator antes de mostrar o acervo', async () => {
     const root = document.getElementById('app')!;
     const verificarMfa = vi.fn(async () => 'token-cheio');
     const cliente = clienteFalso();
@@ -169,81 +194,94 @@ describe('aplicação no navegador', () => {
     const mfa = root.querySelector<HTMLFormElement>('form[data-action="mfa"]')!;
     preencher(mfa, { code: '123456' });
     enviar(mfa);
-    await vi.waitFor(() => expect(root.textContent).toContain('Domínios verificados'));
+    await vi.waitFor(() => expect(root.textContent).toContain('Pedido 123'));
     expect(verificarMfa).toHaveBeenCalledWith('token-pendente', '123456');
   });
 
-  it('verifica domínio, aprova template, agenda, envia e marca opt-out', async () => {
+  it('filtra, abre o detalhe, baixa a cópia fiel e ajusta a etiqueta', async () => {
     const root = document.getElementById('app')!;
     const cliente = clienteFalso();
     entrar(root, cliente);
-    await vi.waitFor(() => expect(root.textContent).toContain('Domínios verificados'));
+    await vi.waitFor(() => expect(root.textContent).toContain('Pedido 123'));
 
-    navegar(root, 'dominios');
-    await vi.waitFor(() => expect(root.textContent).toContain('Domínios cadastrados'));
-    const verificar = root.querySelector<HTMLFormElement>('form[data-action="verificar-dominio"]')!;
-    preencher(verificar, { actor: 'responsavel', evidence: 'aprovação interna' });
-    enviar(verificar);
-    await vi.waitFor(() => expect(cliente.verificarDominio).toHaveBeenCalledWith('d-1', {
-      actor: 'responsavel', evidence: 'aprovação interna',
+    const filtros = root.querySelector<HTMLFormElement>('form[data-action="filtrar-mensagens"]')!;
+    preencher(filtros, { etiqueta: 'SP', accountId: 'acc-1', texto: 'pedido' });
+    enviar(filtros);
+    await vi.waitFor(() => expect(cliente.listarMensagens).toHaveBeenLastCalledWith({
+      etiqueta: 'SP', accountId: 'acc-1', texto: 'pedido',
     }));
 
-    navegar(root, 'templates');
-    await vi.waitFor(() => expect(root.textContent).toContain('Templates cadastrados'));
-    const aprovar = root.querySelector<HTMLFormElement>('form[data-action="aprovar-template"]')!;
-    preencher(aprovar, { actor: 'aprovador' });
-    enviar(aprovar);
-    await vi.waitFor(() => expect(cliente.aprovarTemplate).toHaveBeenCalledWith('t-1', {
-      actor: 'aprovador',
-    }));
+    clicar(root, 'limpar-filtros');
+    await vi.waitFor(() => expect(cliente.listarMensagens).toHaveBeenLastCalledWith({}));
 
-    navegar(root, 'campanhas');
-    await vi.waitFor(() => expect(root.textContent).toContain('Nova campanha'));
-    const formulario = root.querySelector<HTMLFormElement>('form[data-action="criar-campanha"]')!;
-    preencher(formulario, {
-      name: 'Campanha nova',
-      mailboxId: 'c-1',
-      domainId: 'd-1',
-      templateId: 't-1',
-      recipients: 'a@exemplo.com\nb@exemplo.com',
+    clicar(root, 'abrir-mensagem', 'msg-1');
+    await vi.waitFor(() => expect(cliente.buscarMensagem).toHaveBeenCalledWith('msg-1'));
+    await vi.waitFor(() => expect(root.textContent).toContain('Baixar cópia .eml'));
+    expect(root.textContent).toContain('pedido.pdf');
+
+    clicar(root, 'baixar-eml', 'msg-1');
+    await vi.waitFor(() => expect(cliente.obterMensagemCrua).toHaveBeenCalledWith('msg-1'));
+
+    clicar(root, 'baixar-anexo', 'msg-1');
+    await vi.waitFor(() => expect(cliente.obterAnexo).toHaveBeenCalledWith('msg-1', 'att-1'));
+
+    const anotacao = root.querySelector<HTMLFormElement>('form[data-action="anotar-mensagem"]')!;
+    preencher(anotacao, { classificationId: 'cls-1', etiqueta: '' });
+    enviar(anotacao);
+    await vi.waitFor(() => expect(cliente.anotarMensagem).toHaveBeenCalledWith('msg-1', {
+      classificationId: 'cls-1',
+    }));
+  });
+
+  it('cria e edita etiqueta com regras determinísticas', async () => {
+    const root = document.getElementById('app')!;
+    const cliente = clienteFalso();
+    entrar(root, cliente);
+    await vi.waitFor(() => expect(root.textContent).toContain('Pedido 123'));
+
+    navegar(root, 'etiquetas');
+    await vi.waitFor(() => expect(root.textContent).toContain('Etiquetas cadastradas'));
+
+    const criar = root.querySelector<HTMLFormElement>('form[data-action="criar-etiqueta"]')!;
+    preencher(criar, {
+      tipo: 'fabrica',
+      nomeCurto: 'Nova',
+      nomeExibicao: 'Nova etiqueta',
+      remetentes: '',
+      dominios: 'novo.com.br',
+      assuntos: 'cotação',
+      palavras: '',
     });
-    enviar(formulario);
-    await vi.waitFor(() => expect(cliente.criarCampanha).toHaveBeenCalledWith({
-      name: 'Campanha nova',
-      mailboxId: 'c-1',
-      domainId: 'd-1',
-      templateId: 't-1',
-      recipients: ['a@exemplo.com', 'b@exemplo.com'],
+    enviar(criar);
+    await vi.waitFor(() => expect(cliente.criarClassificacao).toHaveBeenCalledWith({
+      tipo: 'fabrica',
+      nomeCurto: 'Nova',
+      nomeExibicao: 'Nova etiqueta',
+      regras: { dominios: ['novo.com.br'], assuntos: ['cotação'] },
     }));
 
-    clicar(root, 'agendar-campanha', 'cmp-1');
-    await vi.waitFor(() => expect(cliente.agendarCampanha).toHaveBeenCalledWith('cmp-1'));
-
-    clicar(root, 'detalhar-campanha', 'cmp-1');
-    await vi.waitFor(() => expect(root.textContent).toContain('Envios da campanha'));
-    expect(root.textContent).toContain('exec-1');
-
-    clicar(root, 'enviar-campanha', 'cmp-1');
-    await vi.waitFor(() => expect(root.textContent).toContain('Envio concluído'));
-    expect(root.textContent).toContain('2 enviado(s), 0 ignorado(s)');
-    expect(root.textContent).toContain('exec-2');
-
-    navegar(root, 'destinatarios');
+    clicar(root, 'editar-etiqueta', 'cls-1');
     await vi.waitFor(() => expect(
-      root.querySelector('[data-action="opt-out"]'),
+      root.querySelector('form[data-action="atualizar-etiqueta"]'),
     ).not.toBeNull());
-    clicar(root, 'opt-out', 'r-1');
-    await vi.waitFor(() => expect(cliente.marcarOptOut).toHaveBeenCalledWith('r-1'));
+
+    const editar = root.querySelector<HTMLFormElement>('form[data-action="atualizar-etiqueta"]')!;
+    preencher(editar, { nomeCurto: 'Renomeada', ativo: 'false' });
+    enviar(editar);
+    await vi.waitFor(() => expect(cliente.atualizarClassificacao).toHaveBeenCalledWith(
+      'cls-1',
+      expect.objectContaining({ nomeCurto: 'Renomeada', ativo: false }),
+    ));
   });
 
   it('mostra erro da API sem interromper a aplicação', async () => {
     const root = document.getElementById('app')!;
     const cliente = clienteFalso();
-    cliente.listarDominios.mockRejectedValueOnce(new Error('falha de rede'));
+    cliente.listarMensagens.mockRejectedValueOnce(new Error('falha de rede'));
     entrar(root, cliente);
 
     await vi.waitFor(() => expect(root.textContent).toContain('Não foi possível concluir'));
-    expect(root.textContent).toContain('Domínios verificados');
+    expect(root.textContent).toContain('Filtrar acervo');
   });
 
   it('aplica e restaura o ambiente do COLOR STUDIO sem CSS local', async () => {
@@ -255,7 +293,7 @@ describe('aplicação no navegador', () => {
     });
     entrar(root, cliente);
 
-    await vi.waitFor(() => expect(root.textContent).toContain('Domínios verificados'));
+    await vi.waitFor(() => expect(root.textContent).toContain('Pedido 123'));
     const casca = root.firstElementChild!;
     expect(casca.getAttribute('data-apc-ambiente')).toBe('APC-COLOR-023');
     expect(casca.getAttribute('data-apc-modo')).toBe('escuro');

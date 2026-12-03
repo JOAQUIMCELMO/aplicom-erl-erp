@@ -3,13 +3,11 @@ import {
 } from '@aplicom/vision';
 import { APP_ID } from '../config.js';
 import type {
-  Campanha, Caixa, Contadores, Destinatario, DetalheCampanha,
-  Dominio, Envio, PreferenciaVisual, Template,
+  AnexoResumo, Classificacao, ContaEmail, FiltrosMensagens,
+  MensagemComAnotacao, PreferenciaVisual, RegrasClassificacao,
 } from '../types.js';
 import {
-  campanhaEnviada, destinatarioOptOut, dominioVerificado, formatarData,
-  rotuloStatusCampanha, rotuloStatusDominio, rotuloStatusEnvio,
-  rotuloStatusTemplate, templateAprovado,
+  formatarData, formatarTamanho, rotuloTipoClassificacao,
 } from './format.js';
 
 /** Toda saída dinâmica passa por aqui: o navegador nunca interpreta dado como HTML. */
@@ -23,19 +21,25 @@ export function escapar(valor: unknown): string {
 }
 
 const SECOES = [
-  { id: 'visao-geral', rotulo: 'Visão geral' },
-  { id: 'caixas', rotulo: 'Caixas' },
-  { id: 'dominios', rotulo: 'Domínios' },
-  { id: 'templates', rotulo: 'Templates' },
-  { id: 'campanhas', rotulo: 'Campanhas' },
-  { id: 'destinatarios', rotulo: 'Destinatários' },
+  { id: 'acervo', rotulo: 'Acervo' },
+  { id: 'contas', rotulo: 'Contas' },
+  { id: 'etiquetas', rotulo: 'Etiquetas' },
 ] as const;
+
+type Opcao = { valor: string; rotulo: string };
 
 function campo(
   nome: string,
   rotulo: string,
   tipo = 'text',
-  opcoes: { obrigatorio?: boolean; placeholder?: string; autocomplete?: string; inputmode?: string; maxlength?: number } = {},
+  opcoes: {
+    obrigatorio?: boolean;
+    placeholder?: string;
+    autocomplete?: string;
+    inputmode?: string;
+    maxlength?: number;
+    valor?: string;
+  } = {},
 ): string {
   const obrigatorio = opcoes.obrigatorio === false ? '' : ' required';
   const placeholder = opcoes.placeholder
@@ -50,25 +54,50 @@ function campo(
   const maxlength = opcoes.maxlength
     ? ` maxlength="${opcoes.maxlength}"`
     : '';
+  const valor = opcoes.valor !== undefined
+    ? ` value="${escapar(opcoes.valor)}"`
+    : '';
   return `
     <label class="${visual.field}">
       <span class="${visual.label}">${escapar(rotulo)}</span>
-      <input class="${visual.input}" type="${escapar(tipo)}" name="${escapar(nome)}"${obrigatorio}${placeholder}${autocomplete}${inputmode}${maxlength} />
+      <input class="${visual.input}" type="${escapar(tipo)}" name="${escapar(nome)}"${obrigatorio}${placeholder}${autocomplete}${inputmode}${maxlength}${valor} />
     </label>`;
 }
 
 function areaTexto(
   nome: string,
   rotulo: string,
-  placeholder?: string,
+  opcoes: {
+    placeholder?: string;
+    valor?: string;
+    obrigatorio?: boolean;
+  } = {},
 ): string {
-  const textoPlaceholder = placeholder
-    ? ` placeholder="${escapar(placeholder)}"`
+  const placeholder = opcoes.placeholder
+    ? ` placeholder="${escapar(opcoes.placeholder)}"`
     : '';
+  const obrigatorio = opcoes.obrigatorio === false ? '' : ' required';
   return `
     <label class="${visual.field}">
       <span class="${visual.label}">${escapar(rotulo)}</span>
-      <textarea class="${visual.textarea}" name="${escapar(nome)}"${textoPlaceholder} required></textarea>
+      <textarea class="${visual.textarea}" name="${escapar(nome)}"${placeholder}${obrigatorio}>${escapar(opcoes.valor ?? '')}</textarea>
+    </label>`;
+}
+
+function selecao(
+  nome: string,
+  rotulo: string,
+  opcoes: readonly Opcao[],
+  valorAtual = '',
+): string {
+  const itens = opcoes.map((opcao) => {
+    const selecionado = opcao.valor === valorAtual ? ' selected' : '';
+    return `<option value="${escapar(opcao.valor)}"${selecionado}>${escapar(opcao.rotulo)}</option>`;
+  }).join('');
+  return `
+    <label class="${visual.field}">
+      <span class="${visual.label}">${escapar(rotulo)}</span>
+      <select class="${visual.select}" name="${escapar(nome)}">${itens}</select>
     </label>`;
 }
 
@@ -91,12 +120,16 @@ function acaoBotao(
   rotulo: string,
   id: string,
   variante: 'primary' | 'quiet' | 'danger' | 'normal' = 'quiet',
+  extras: Record<string, string> = {},
 ): string {
   const classe = variante === 'normal'
     ? visual.button
     : `${visual.button} ${variante === 'primary' ? visual.buttonPrimary
       : variante === 'quiet' ? visual.buttonQuiet : visual.buttonDanger}`;
-  return `<button type="button" class="${classe}" data-action="${escapar(acao)}" data-id="${escapar(id)}">${escapar(rotulo)}</button>`;
+  const atributos = Object.entries(extras)
+    .map(([chave, valor]) => ` data-${escapar(chave)}="${escapar(valor)}"`)
+    .join('');
+  return `<button type="button" class="${classe}" data-action="${escapar(acao)}" data-id="${escapar(id)}"${atributos}>${escapar(rotulo)}</button>`;
 }
 
 function badge(
@@ -108,31 +141,6 @@ function badge(
     : `${visual.badge} ${variante === 'success' ? visual.badgeSuccess
       : variante === 'warning' ? visual.badgeWarning : visual.badgeDanger}`;
   return `<span class="${classe}">${escapar(texto)}</span>`;
-}
-
-function badgeDominio(dominio: Dominio): string {
-  return dominioVerificado(dominio)
-    ? badge(rotuloStatusDominio(dominio.status), 'success')
-    : badge(rotuloStatusDominio(dominio.status), 'warning');
-}
-
-function badgeTemplate(template: Template): string {
-  return templateAprovado(template)
-    ? badge(rotuloStatusTemplate(template.status), 'success')
-    : badge(rotuloStatusTemplate(template.status), 'warning');
-}
-
-function badgeCampanha(campanha: Campanha): string {
-  if (campanhaEnviada(campanha)) {
-    return badge(rotuloStatusCampanha(campanha.status), 'success');
-  }
-  if (campanha.status === 'scheduled' || campanha.status === 'sending') {
-    return badge(rotuloStatusCampanha(campanha.status), 'warning');
-  }
-  if (campanha.status === 'cancelled') {
-    return badge(rotuloStatusCampanha(campanha.status), 'danger');
-  }
-  return badge(rotuloStatusCampanha(campanha.status));
 }
 
 export function renderErro(mensagem: string): string {
@@ -180,7 +188,7 @@ export function renderLogin(mensagem?: AvisoTela): string {
               })}
               <button type="submit" class="${visual.button} ${visual.buttonPrimary}">Entrar</button>
             </form>`)}
-          <p class="${visual.muted}">Aplicativo público: ${escapar(APP_ID)}. Nenhuma chave de API nem endereço de provedor é usado nesta tela.</p>
+          <p class="${visual.muted}">Aplicativo público: ${escapar(APP_ID)}. Nenhuma credencial de fornecedor é usada nesta tela.</p>
         </div>
       </main>
       <footer class="${shellRegions.footer}">E R L TECNOLOGIAS — APLICOM CLASSIXMAIL</footer>
@@ -241,22 +249,14 @@ function seletorVisual(preferencia?: PreferenciaVisual): string {
 export function renderShell(
   secaoAtual: string,
   conteudo: string,
-  mensagem?: { tipo: 'erro' | 'aviso'; texto: string },
+  mensagem?: AvisoTela,
   preferencia?: PreferenciaVisual,
 ): string {
   const navegacao = SECOES.map((secao) => {
-    const atual = secao.id === secaoAtual
-      ? ' aria-current="page"'
-      : '';
+    const atual = secao.id === secaoAtual ? ' aria-current="page"' : '';
     return `
     <button type="button" class="${visual.button} ${visual.buttonQuiet}" data-action="nav" data-secao="${secao.id}"${atual}>${escapar(secao.rotulo)}</button>`;
   }).join('');
-
-  const aviso = mensagem
-    ? mensagem.tipo === 'erro'
-      ? renderErro(mensagem.texto)
-      : renderAviso(mensagem.texto)
-    : '';
 
   return `
     <div class="${shellRegions.root} ${densities.confortavel}">
@@ -271,7 +271,7 @@ export function renderShell(
       <nav class="${shellRegions.nav}" aria-label="Seções">${navegacao}</nav>
       <main class="${shellRegions.main}" id="conteudo">
         <div class="${layout.container} ${layout.sections}">
-          ${aviso}
+          ${avisoTela(mensagem)}
           ${conteudo}
         </div>
       </main>
@@ -279,248 +279,263 @@ export function renderShell(
     </div>`;
 }
 
-export function renderVisaoGeral(contadores: Contadores): string {
-  const linhas = [
-    ['Caixas', contadores.caixas],
-    ['Domínios verificados', contadores.dominiosVerificados],
-    ['Templates aprovados', contadores.templatesAprovados],
-    ['Campanhas enviadas', contadores.campanhasEnviadas],
-  ].map(([rotulo, valor]) => `
-    <tr>
-      <td>${escapar(rotulo)}</td>
-      <td>${escapar(valor)}</td>
-    </tr>`).join('');
-
-  return `
-    ${cartao('Indicadores do CLASSIXMAIL', `
-      <p class="${visual.muted}">Contadores calculados a partir dos dados devolvidos pela API do aplicativo.</p>
-      <table class="${visual.table}">
-        <caption class="${visual.muted}">${escapar("Indicadores do CLASSIXMAIL — Indicador, Quantidade")}</caption>
-        <thead><tr><th scope="col">Indicador</th><th scope="col">Quantidade</th></tr></thead>
-        <tbody>${linhas}</tbody>
-      </table>`)}`;
+function opcoesEtiquetas(
+  classificacoes: Classificacao[], selecionada = '',
+): Opcao[] {
+  return [
+    { valor: '', rotulo: 'Todas as etiquetas' },
+    ...classificacoes.map((item) => ({
+      valor: item.nomeCurto,
+      rotulo: `${item.nomeCurto} — ${rotuloTipoClassificacao(item.tipo)}`,
+    })),
+  ].map((opcao) => ({ ...opcao }));
 }
 
-export function renderCaixas(caixas: Caixa[]): string {
-  const linhas = caixas.map((caixa) => `
-    <tr>
-      <td>${escapar(caixa.name)}</td>
-      <td>${escapar(caixa.address)}</td>
-      <td>${escapar(formatarData(caixa.createdAt))}</td>
-    </tr>`).join('');
-
-  return `
-    ${cartao('Nova caixa', `
-      <form class="${visual.inline}" data-action="criar-caixa">
-        ${campo('name', 'Nome')}
-        ${campo('address', 'Endereço de e-mail', 'email')}
-        ${botao('criar-caixa', 'Cadastrar', 'primary')}
-      </form>`)}
-    ${cartao('Caixas cadastradas', `
-      <table class="${visual.table}">
-        <caption class="${visual.muted}">${escapar("Caixas cadastradas — Nome, Endereço, Criada em")}</caption>
-        <thead><tr><th scope="col">Nome</th><th scope="col">Endereço</th><th scope="col">Criada em</th></tr></thead>
-        <tbody>${linhas || '<tr><td colspan="3">Nenhuma caixa cadastrada.</td></tr>'}</tbody>
-      </table>`)}`;
+function opcoesContas(contas: ContaEmail[], selecionada = ''): Opcao[] {
+  return [
+    { valor: '', rotulo: 'Todas as contas' },
+    ...contas.map((item) => ({
+      valor: item.id,
+      rotulo: `${item.providerDisplayName} — ${item.externalAccountRef}`,
+    })),
+  ];
 }
 
-export function renderDominios(dominios: Dominio[]): string {
-  const linhas = dominios.map((dominio) => `
-    <tr>
-      <td>${escapar(dominio.domain)}</td>
-      <td>${badgeDominio(dominio)}</td>
-      <td>${escapar(formatarData(dominio.verifiedAt))}</td>
-      <td>
-        <form class="${visual.inline}" data-action="verificar-dominio" data-id="${escapar(dominio.id)}">
-          <input class="${visual.input} ${visual.inputCompacto}" name="actor" placeholder="Responsável" aria-label="Responsável" required />
-          <input class="${visual.input} ${visual.inputCompacto}" name="evidence" placeholder="Evidência interna" aria-label="Evidência interna" required />
-          <button type="submit" class="${visual.button} ${visual.buttonQuiet}">Verificar</button>
-        </form>
-      </td>
-    </tr>`).join('');
-
-  return `
-    ${cartao('Novo domínio', `
-      <form class="${visual.inline}" data-action="criar-dominio">
-        ${campo('domain', 'Domínio de remetente')}
-        ${botao('criar-dominio', 'Cadastrar', 'primary')}
-      </form>
-      <p class="${visual.muted}">A verificação é uma aprovação interna: informe quem aprovou e a evidência. Nenhum fornecedor é contatado.</p>`)}
-    ${cartao('Domínios cadastrados', `
-      <table class="${visual.table}">
-        <caption class="${visual.muted}">${escapar("Domínios cadastrados — Domínio, Situação, Verificado em, Ações")}</caption>
-        <thead><tr><th scope="col">Domínio</th><th scope="col">Situação</th><th scope="col">Verificado em</th><th scope="col">Ações</th></tr></thead>
-        <tbody>${linhas || '<tr><td colspan="4">Nenhum domínio cadastrado.</td></tr>'}</tbody>
-      </table>`)}`;
-}
-
-export function renderTemplates(templates: Template[]): string {
-  const linhas = templates.map((template) => `
-    <tr>
-      <td>${escapar(template.name)}</td>
-      <td>${escapar(template.subject)}</td>
-      <td>${badgeTemplate(template)}</td>
-      <td>
-        <form class="${visual.inline}" data-action="aprovar-template" data-id="${escapar(template.id)}">
-          <input class="${visual.input} ${visual.inputCompacto}" name="actor" placeholder="Aprovador" aria-label="Aprovador" required />
-          <button type="submit" class="${visual.button} ${visual.buttonQuiet}">Aprovar</button>
-        </form>
-      </td>
-    </tr>`).join('');
-
-  return `
-    ${cartao('Novo template', `
-      <form class="${visual.stack}" data-action="criar-template">
-        ${campo('name', 'Nome')}
-        ${campo('subject', 'Assunto')}
-        ${areaTexto('body', 'Corpo', 'Use apenas variáveis permitidas.')}
-        ${botao('criar-template', 'Cadastrar', 'primary')}
-      </form>`)}
-    ${cartao('Templates cadastrados', `
-      <table class="${visual.table}">
-        <caption class="${visual.muted}">${escapar("Templates cadastrados — Nome, Assunto, Situação, Ações")}</caption>
-        <thead><tr><th scope="col">Nome</th><th scope="col">Assunto</th><th scope="col">Situação</th><th scope="col">Ações</th></tr></thead>
-        <tbody>${linhas || '<tr><td colspan="4">Nenhum template cadastrado.</td></tr>'}</tbody>
-      </table>`)}`;
-}
-
-function opcoesCaixas(caixas: Caixa[]): string {
-  return caixas.map((caixa) =>
-    `<option value="${escapar(caixa.id)}">${escapar(caixa.name)} — ${escapar(caixa.address)}</option>`
-  ).join('');
-}
-
-function opcoesDominios(dominios: Dominio[]): string {
-  return dominios.map((dominio) =>
-    `<option value="${escapar(dominio.id)}">${escapar(dominio.domain)}</option>`
-  ).join('');
-}
-
-function opcoesTemplates(templates: Template[]): string {
-  return templates.map((template) =>
-    `<option value="${escapar(template.id)}">${escapar(template.name)} — ${escapar(template.subject)}</option>`
-  ).join('');
-}
-
-export function renderCampanhas(
-  campanhas: Campanha[],
-  caixas: Caixa[],
-  dominios: Dominio[],
-  templatesAprovados: Template[],
+export function renderAcervo(
+  mensagens: MensagemComAnotacao[],
+  filtros: FiltrosMensagens,
+  contas: ContaEmail[],
+  classificacoes: Classificacao[],
 ): string {
-  const linhas = campanhas.map((campanha) => `
-    <tr>
-      <td>${escapar(campanha.name)}</td>
-      <td>${badgeCampanha(campanha)}</td>
-      <td>${escapar(campanha.mailboxId)}</td>
-      <td>${escapar(formatarData(campanha.updatedAt))}</td>
-      <td>${escapar(formatarData(campanha.sentAt))}</td>
-      <td>
-        ${acaoBotao('detalhar-campanha', 'Ver envios', campanha.id)}
-        ${acaoBotao('agendar-campanha', 'Agendar', campanha.id)}
-        ${acaoBotao('enviar-campanha', 'Enviar', campanha.id, 'primary')}
-        ${acaoBotao('ver-destinatarios', 'Destinatários', campanha.id)}
-      </td>
-    </tr>`).join('');
-
-  return `
-    ${cartao('Nova campanha', `
-      <form class="${visual.stack}" data-action="criar-campanha">
-        ${campo('name', 'Nome')}
-        <label class="${visual.field}">
-          <span class="${visual.label}">Caixa</span>
-          <select class="${visual.select}" name="mailboxId" required>${opcoesCaixas(caixas)}</select>
-        </label>
-        <label class="${visual.field}">
-          <span class="${visual.label}">Domínio verificado</span>
-          <select class="${visual.select}" name="domainId" required>${opcoesDominios(dominios)}</select>
-        </label>
-        <label class="${visual.field}">
-          <span class="${visual.label}">Template aprovado</span>
-          <select class="${visual.select}" name="templateId" required>${opcoesTemplates(templatesAprovados)}</select>
-        </label>
-        ${areaTexto('recipients', 'Destinatários (um e-mail por linha)', 'destinatario@exemplo.com')}
-        ${botao('criar-campanha', 'Cadastrar', 'primary')}
-      </form>`)}
-    ${cartao('Campanhas', `
-      <table class="${visual.table}">
-        <caption class="${visual.muted}">${escapar("Campanhas — Nome, Situação, Caixa, Atualizada em, Enviada em, Ações")}</caption>
-        <thead><tr><th scope="col">Nome</th><th scope="col">Situação</th><th scope="col">Caixa</th><th scope="col">Atualizada em</th><th scope="col">Enviada em</th><th scope="col">Ações</th></tr></thead>
-        <tbody>${linhas || '<tr><td colspan="6">Nenhuma campanha cadastrada.</td></tr>'}</tbody>
-      </table>`)}`;
-}
-
-function linhaEnvio(envio: Envio): string {
-  const situacao = envio.status ?? (envio.executionId ? 'sent' : 'pending');
-  return `
-    <tr>
-      <td>${escapar(envio.recipientId)}</td>
-      <td>${escapar(envio.recipient ?? envio.recipientId)}</td>
-      <td>${badge(rotuloStatusEnvio(situacao), situacao === 'sent' ? 'success' : 'warning')}</td>
-      <td>${escapar(envio.executionId ?? '—')}</td>
-      <td>${escapar(envio.traceId ?? '—')}</td>
-      <td>${escapar(formatarData(envio.createdAt))}</td>
-    </tr>`;
-}
-
-export function renderDetalheCampanha(detalhe: DetalheCampanha): string {
-  const { campanha, envios } = detalhe;
-  const linhas = envios.map(linhaEnvio).join('');
-
-  return `
-    ${acaoBotao('voltar', 'Voltar às campanhas', campanha.id)}
-    ${cartao(campanha.name, `
-      <p>${badgeCampanha(campanha)} · ${escapar(rotuloStatusCampanha(campanha.status))}</p>
-      <p class="${visual.muted}">Caixa ${escapar(campanha.mailboxId)} · Domínio ${escapar(campanha.domainId)} · Template ${escapar(campanha.templateId)}</p>
-      <p class="${visual.muted}">Atualização: ${escapar(formatarData(campanha.updatedAt))} · Envio: ${escapar(formatarData(campanha.sentAt))}</p>
-      ${acaoBotao('agendar-campanha', 'Agendar', campanha.id)}
-      ${acaoBotao('enviar-campanha', 'Enviar', campanha.id, 'primary')}
-      ${acaoBotao('ver-destinatarios', 'Ver destinatários', campanha.id)}`)}
-    ${cartao('Envios da campanha', `
-      <table class="${visual.table}">
-        <caption class="${visual.muted}">${escapar("Envios da campanha — Destinatário, E-mail, Situação, Execução, Rastro, Quando")}</caption>
-        <thead><tr><th scope="col">Destinatário</th><th scope="col">E-mail</th><th scope="col">Situação</th><th scope="col">Execução</th><th scope="col">Rastro</th><th scope="col">Quando</th></tr></thead>
-        <tbody>${linhas || '<tr><td colspan="6">Nenhum envio registrado.</td></tr>'}</tbody>
-      </table>`)}`;
-}
-
-function opcoesCampanhas(campanhas: Campanha[], selecionadaId: string): string {
-  return campanhas.map((campanha) => {
-    const selecionado = campanha.id === selecionadaId ? ' selected' : '';
-    return `<option value="${escapar(campanha.id)}"${selecionado}>${escapar(campanha.name)}</option>`;
+  const linhas = mensagens.map(({ mensagem, anotacao }) => {
+    const remetente = mensagem.fromName
+      ? `${mensagem.fromName} <${mensagem.fromAddress}>`
+      : mensagem.fromAddress;
+    const etiqueta = anotacao?.etiqueta ?? '—';
+    return `
+      <tr>
+        <td>${escapar(mensagem.subject || '(sem assunto)')}</td>
+        <td>${escapar(remetente || '—')}</td>
+        <td>${badge(etiqueta)}</td>
+        <td>${escapar(formatarData(mensagem.receivedAt ?? mensagem.sentAt ?? mensagem.createdAt))}</td>
+        <td>${escapar(mensagem.attachmentCount)}</td>
+        <td>${acaoBotao('abrir-mensagem', 'Abrir', mensagem.id, 'primary')}</td>
+      </tr>`;
   }).join('');
+
+  return `
+    ${renderAviso('O CLASSIXMAIL não envia nem recebe e-mail. A sincronização de caixa está a homologar; o acervo mostra apenas cópias fiéis já registradas.')}
+    ${cartao('Filtrar acervo', `
+      <form class="${visual.inline}" data-action="filtrar-mensagens">
+        ${selecao('etiqueta', 'Etiqueta', opcoesEtiquetas(classificacoes, filtros.etiqueta ?? ''), filtros.etiqueta ?? '')}
+        ${selecao('accountId', 'Conta', opcoesContas(contas, filtros.accountId ?? ''), filtros.accountId ?? '')}
+        ${campo('texto', 'Busca', 'search', { obrigatorio: false, valor: filtros.texto ?? '', placeholder: 'assunto, remetente ou corpo' })}
+        ${botao('filtrar-mensagens', 'Aplicar filtros', 'primary')}
+        ${acaoBotao('limpar-filtros', 'Limpar', '')}
+      </form>`)}
+    ${cartao('Mensagens arquivadas', `
+      <table class="${visual.table}">
+        <caption class="${visual.muted}">${escapar('Acervo — Assunto, Remetente, Etiqueta, Recebida em, Anexos, Ações')}</caption>
+        <thead><tr><th scope="col">Assunto</th><th scope="col">Remetente</th><th scope="col">Etiqueta</th><th scope="col">Recebida em</th><th scope="col">Anexos</th><th scope="col">Ações</th></tr></thead>
+        <tbody>${linhas || '<tr><td colspan="6">Nenhuma mensagem arquivada. O acervo não é simulado: aguarde a homologação da sincronização ou registre uma cópia pelo fluxo autorizado.</td></tr>'}</tbody>
+      </table>`)}`;
 }
 
-export function renderDestinatarios(
-  destinatarios: Destinatario[],
-  campanhas: Campanha[],
-  selecionadaId: string,
-): string {
-  const linhas = destinatarios.map((destinatario) => `
+export function renderContas(contas: ContaEmail[]): string {
+  const linhas = contas.map((conta) => `
     <tr>
-      <td>${escapar(destinatario.email)}</td>
-      <td>${destinatarioOptOut(destinatario)
-    ? badge('Opt-out ativo', 'danger')
-    : badge('Disponível', 'success')}</td>
-      <td>${destinatarioOptOut(destinatario) ? 'Registrado internamente' : '—'}</td>
-      <td>${destinatarioOptOut(destinatario)
-    ? ''
-    : acaoBotao('opt-out', 'Marcar opt-out', destinatario.id, 'danger')}</td>
+      <td>${escapar(conta.providerDisplayName)}</td>
+      <td>${escapar(conta.provider)}</td>
+      <td>${escapar(conta.externalAccountRef)}</td>
+      <td>${badge(conta.status, conta.status === 'active' ? 'success' : 'warning')}</td>
+      <td>${escapar(formatarData(conta.lastSyncedAt))}</td>
+      <td>${escapar(formatarData(conta.createdAt))}</td>
     </tr>`).join('');
 
   return `
-    ${cartao('Filtrar por campanha', `
-      <form class="${visual.inline}" data-action="listar-destinatarios">
-        <label class="${visual.field}">
-          <span class="${visual.label}">Campanha</span>
-          <select class="${visual.select}" name="campaignId" required>${opcoesCampanhas(campanhas, selecionadaId)}</select>
-        </label>
-        ${botao('listar-destinatarios', 'Listar', 'primary')}
+    ${renderAviso('A credencial real fica no APLICOM Core. O aplicativo guarda apenas a referência do segredo; nunca cole senha, token ou chave nesta tela.')}
+    ${cartao('Conectar conta', `
+      <form class="${visual.stack}" data-action="criar-conta">
+        ${campo('provider', 'Provedor', 'text', { placeholder: 'exemplo: gmail, outlook, imap' })}
+        ${campo('providerDisplayName', 'Nome exibido do provedor', 'text', { placeholder: 'Conta principal' })}
+        ${campo('externalAccountRef', 'Referência externa da conta', 'text', { placeholder: 'identificador da conta no provedor' })}
+        ${campo('secretRef', 'Referência do segredo no Core', 'text', { placeholder: 'secret_ref mantido pelo Core' })}
+        <button type="submit" class="${visual.button} ${visual.buttonPrimary}">Conectar</button>
       </form>`)}
-    ${cartao('Destinatários', `
+    ${cartao('Contas conectadas', `
       <table class="${visual.table}">
-        <caption class="${visual.muted}">${escapar("Destinatários — E-mail, Preferência, Opt-out em, Ações")}</caption>
-        <thead><tr><th scope="col">E-mail</th><th scope="col">Preferência</th><th scope="col">Opt-out em</th><th scope="col">Ações</th></tr></thead>
-        <tbody>${linhas || '<tr><td colspan="4">Nenhum destinatário para esta campanha.</td></tr>'}</tbody>
+        <caption class="${visual.muted}">${escapar('Contas — Nome, Provedor, Referência externa, Situação, Última sincronização, Criada em')}</caption>
+        <thead><tr><th scope="col">Nome</th><th scope="col">Provedor</th><th scope="col">Referência externa</th><th scope="col">Situação</th><th scope="col">Última sincronização</th><th scope="col">Criada em</th></tr></thead>
+        <tbody>${linhas || '<tr><td colspan="6">Nenhuma conta conectada.</td></tr>'}</tbody>
       </table>`)}`;
+}
+
+function textoRegras(
+  regras: RegrasClassificacao | undefined,
+  chave: keyof RegrasClassificacao,
+): string {
+  return (regras?.[chave] ?? []).join('\n');
+}
+
+function resumoRegras(regras: RegrasClassificacao | undefined): string {
+  const partes = [
+    ['remetentes', 'Remetentes'],
+    ['dominios', 'Domínios'],
+    ['assuntos', 'Assuntos'],
+    ['palavras', 'Palavras'],
+  ].map(([chave, rotulo]) => {
+    const total = regras?.[chave as keyof RegrasClassificacao]?.length ?? 0;
+    return total > 0 ? `${rotulo}: ${total}` : '';
+  }).filter(Boolean);
+  return partes.join(' · ') || 'Sem regras';
+}
+
+function formularioEtiqueta(
+  acao: string,
+  classificacao: Classificacao | undefined,
+  id?: string,
+): string {
+  const tipo = classificacao?.tipo === 'diversos'
+    ? 'diversos'
+    : classificacao?.tipo === 'pessoa' ? 'pessoa' : 'fabrica';
+  const atributoId = id ? ` data-id="${escapar(id)}"` : '';
+  return `
+    <form class="${visual.stack}" data-action="${escapar(acao)}"${atributoId}>
+      ${selecao('tipo', 'Tipo', [
+        { valor: 'fabrica', rotulo: 'Fábrica' },
+        { valor: 'pessoa', rotulo: 'Pessoa' },
+        ...(classificacao?.tipo === 'diversos'
+          ? [{ valor: 'diversos', rotulo: 'Diversos (fallback)' }]
+          : []),
+      ], tipo)}
+      ${campo('nomeCurto', 'Etiqueta curta', 'text', {
+        valor: classificacao?.nomeCurto ?? '',
+        maxlength: 24,
+        placeholder: 'Ex.: Metalúrgica Silva',
+      })}
+      ${campo('nomeExibicao', 'Nome de exibição', 'text', {
+        valor: classificacao?.nomeExibicao ?? '',
+        obrigatorio: false,
+        placeholder: 'Opcional; usa a etiqueta curta se vazio',
+      })}
+      ${areaTexto('remetentes', 'Remetentes (um por linha)', {
+        valor: textoRegras(classificacao?.regras, 'remetentes'),
+        obrigatorio: false,
+        placeholder: 'financeiro@fabrica.com',
+      })}
+      ${areaTexto('dominios', 'Domínios (um por linha)', {
+        valor: textoRegras(classificacao?.regras, 'dominios'),
+        obrigatorio: false,
+        placeholder: 'fabrica.com',
+      })}
+      ${areaTexto('assuntos', 'Assuntos (um por linha)', {
+        valor: textoRegras(classificacao?.regras, 'assuntos'),
+        obrigatorio: false,
+        placeholder: 'pedido de cotação',
+      })}
+      ${areaTexto('palavras', 'Palavras (uma por linha)', {
+        valor: textoRegras(classificacao?.regras, 'palavras'),
+        obrigatorio: false,
+        placeholder: 'urgente',
+      })}
+      ${classificacao ? selecao('ativo', 'Ativa', [
+        { valor: 'true', rotulo: 'Sim' },
+        { valor: 'false', rotulo: 'Não' },
+      ], classificacao.ativo ? 'true' : 'false') : ''}
+      <button type="submit" class="${visual.button} ${visual.buttonPrimary}">${escapar(classificacao ? 'Salvar etiqueta' : 'Cadastrar etiqueta')}</button>
+      ${classificacao ? acaoBotao('cancelar-edicao-etiqueta', 'Cancelar', id ?? '') : ''}
+    </form>`;
+}
+
+export function renderEtiquetas(
+  classificacoes: Classificacao[],
+  classificacaoEditando?: Classificacao | null,
+): string {
+  const linhas = classificacoes.map((item) => `
+    <tr>
+      <td>${badge(item.nomeCurto, item.tipo === 'diversos' ? 'warning' : 'neutral')}</td>
+      <td>${escapar(rotuloTipoClassificacao(item.tipo))}</td>
+      <td>${escapar(item.nomeExibicao)}</td>
+      <td>${escapar(resumoRegras(item.regras))}</td>
+      <td>${badge(item.ativo ? 'Ativa' : 'Inativa', item.ativo ? 'success' : 'warning')}</td>
+      <td>${acaoBotao('editar-etiqueta', 'Editar', item.id)}</td>
+    </tr>`).join('');
+
+  return `
+    ${renderAviso('A etiqueta é curta, social e editável. A classificação por regras é determinística; o ajuste manual da mensagem sempre prevalece sobre a regra.')}
+    ${cartao('Nova etiqueta', formularioEtiqueta('criar-etiqueta', undefined))}
+    ${classificacaoEditando
+      ? cartao(`Editar etiqueta ${classificacaoEditando.nomeCurto}`,
+        formularioEtiqueta('atualizar-etiqueta', classificacaoEditando, classificacaoEditando.id))
+      : ''}
+    ${cartao('Etiquetas cadastradas', `
+      <table class="${visual.table}">
+        <caption class="${visual.muted}">${escapar('Etiquetas — Etiqueta, Tipo, Exibição, Regras, Situação, Ações')}</caption>
+        <thead><tr><th scope="col">Etiqueta</th><th scope="col">Tipo</th><th scope="col">Exibição</th><th scope="col">Regras</th><th scope="col">Situação</th><th scope="col">Ações</th></tr></thead>
+        <tbody>${linhas || '<tr><td colspan="6">Nenhuma etiqueta cadastrada.</td></tr>'}</tbody>
+      </table>`)}`;
+}
+
+export function renderDetalheMensagem(
+  registro: MensagemComAnotacao,
+  anexos: AnexoResumo[],
+  classificacoes: Classificacao[],
+): string {
+  const { mensagem, anotacao } = registro;
+  const destinatarios = mensagem.toAddresses.length
+    ? mensagem.toAddresses.join(', ')
+    : '—';
+  const copias = mensagem.ccAddresses.length
+    ? mensagem.ccAddresses.join(', ')
+    : '—';
+  const palavras = anotacao?.etiqueta ?? '';
+  const linhasAnexos = anexos.map((anexo) => `
+    <tr>
+      <td>${escapar(anexo.filename)}</td>
+      <td>${escapar(anexo.contentType)}</td>
+      <td>${escapar(formatarTamanho(anexo.sizeBytes))}</td>
+      <td>${escapar(anexo.sha256)}</td>
+      <td>${acaoBotao('baixar-anexo', 'Baixar', mensagem.id, 'quiet', {
+        'attachment-id': anexo.id,
+      })}</td>
+    </tr>`).join('');
+  const corpo = mensagem.bodyText
+    ? escapar(mensagem.bodyText).replaceAll('\n', '<br />')
+    : '<span class="' + visual.muted + '">Corpo textual não informado na cópia.</span>';
+
+  return `
+    ${acaoBotao('voltar-acervo', 'Voltar ao acervo', '', 'quiet')}
+    ${cartao(mensagem.subject || '(sem assunto)', `
+      <p>${badge(anotacao?.etiqueta ?? '—')} ${anotacao?.etiquetaManual ? badge('Ajuste manual', 'warning') : ''}</p>
+      <p class="${visual.muted}">De ${escapar(mensagem.fromName ?? '')} &lt;${escapar(mensagem.fromAddress || '—')}&gt; · Para ${escapar(destinatarios)} · Cc ${escapar(copias)}</p>
+      <p class="${visual.muted}">Recebida em ${escapar(formatarData(mensagem.receivedAt ?? mensagem.createdAt))} · Enviada em ${escapar(formatarData(mensagem.sentAt))} · Provedor ${escapar(mensagem.providerDisplayName)}</p>
+      <p class="${visual.muted}">ID externo ${escapar(mensagem.externalMessageId)} · SHA-256 ${escapar(mensagem.rawSha256)}</p>
+      ${acaoBotao('baixar-eml', 'Baixar cópia .eml', mensagem.id, 'primary')}`)}
+    ${cartao('Corpo textual', `
+      <p class="${visual.muted}">O HTML original não é renderizado nesta tela. A cópia fiel permanece no .eml.</p>
+      <div class="${visual.cardBody}">${corpo}</div>`)}
+    ${cartao('Anexos', `
+      <table class="${visual.table}">
+        <caption class="${visual.muted}">${escapar('Anexos — Arquivo, Tipo, Tamanho, SHA-256, Ações')}</caption>
+        <thead><tr><th scope="col">Arquivo</th><th scope="col">Tipo</th><th scope="col">Tamanho</th><th scope="col">SHA-256</th><th scope="col">Ações</th></tr></thead>
+        <tbody>${linhasAnexos || '<tr><td colspan="5">Nenhum anexo.</td></tr>'}</tbody>
+      </table>`)}
+    ${cartao('Ajustar classificação', `
+      <form class="${visual.stack}" data-action="anotar-mensagem" data-id="${escapar(mensagem.id)}">
+        ${selecao('classificationId', 'Classificação', [
+          { valor: '', rotulo: 'Manter a classificação atual' },
+          ...classificacoes.filter((item) => item.ativo).map((item) => ({
+            valor: item.id,
+            rotulo: `${item.nomeCurto} — ${rotuloTipoClassificacao(item.tipo)}`,
+          })),
+        ], anotacao?.classificationId ?? '')}
+        ${campo('etiqueta', 'Etiqueta manual (opcional)', 'text', {
+          valor: anotacao?.etiquetaManual ? palavras : '',
+          obrigatorio: false,
+          maxlength: 24,
+          placeholder: 'Sobrescreve a etiqueta da regra',
+        })}
+        <button type="submit" class="${visual.button} ${visual.buttonPrimary}">Salvar ajuste</button>
+      </form>
+      <p class="${visual.muted}">Uma etiqueta manual não é sobrescrita quando a classificação é renomeada. Para voltar à regra, escolha uma classificação e deixe a etiqueta manual vazia.</p>`)}`;
 }

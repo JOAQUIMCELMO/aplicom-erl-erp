@@ -9,8 +9,9 @@ e não guarda segredo de cliente.
 | Item | Onde fica |
 |---|---|
 | Autenticação de pessoas, MFA e revogação | APLICOM Core |
-| Caixas, domínios, templates, campanhas e preferências | `classixmail/backend/` |
-| Envio efetivo e segredo do provedor | APLICOM Core |
+| Contas, acervo, etiquetas e classificações | `classixmail/backend/` |
+| Cópia fiel do original e anexos | PostgreSQL do CLASSIXMAIL |
+| Envio/recebimento e segredo do provedor | Não existe no CLASSIXMAIL |
 | Tokens e padrão visual pré-definido | APLICOM Vision (tokens/classes) e Core (token) |
 | Aparência, grid, shell e regras de conformidade | APLICOM Vision |
 | Este pacote | Somente telas, eventos e apresentação do que a API devolve |
@@ -65,14 +66,15 @@ Nesta máquina o `npm` global está corrompido. Use o npm portátil indicado aci
 
 ## Telas
 
-O produto alvo é o arquivador multi-conta: contas, mensagens, etiquetas e
+O produto é o arquivador multi-conta: contas, mensagens, etiquetas e
 classificações. O CLASSIXMAIL **não envia e não recebe e-mail**.
 
-A interface atual ainda é a fatia legada de caixas, domínios, templates e
-campanhas. Ela permanece no repositório apenas durante a migração, não deve
-receber novos usos e será substituída pelas telas do arquivador. O backend novo
-já expõe `/email-accounts`, `/classifications`, `/messages`, `/messages/:id/raw`,
-`/messages/:id/attachments` e o ajuste de etiqueta.
+A interface consome somente as rotas do arquivador no backend:
+`/email-accounts`, `/classifications`, `/messages`, `/messages/:id/raw`,
+`/messages/:id/attachments` e o ajuste de etiqueta em
+`PATCH /messages/:id/annotation`. Cada tela trata a mensagem como cópia fiel e
+imutável do original: a etiqueta curta, a origem social e o responsável são a
+camada editável (`message_annotations`), nunca o conteúdo arquivado.
 
 A rota de sincronização `POST /email-accounts/:id/sync` responde
 `403 CAPABILITY_NOT_PUBLISHED` enquanto `email.inbox_sync` não for homologada.
@@ -84,8 +86,10 @@ Não há tela que simule conta lida, mensagem recebida ou envio.
   renderização, aplicação no navegador (happy-dom), COLOR STUDIO, fronteira
   arquitetural e validação do padrão sobre este diretório.
 - Integração: `tests/e2e/fluxo-real.test.ts` sobe o Core real na porta `55439` e o
-  backend do CLASSIXMAIL na `55440`, faz login com MFA e executa a fatia vertical
-  completa por HTTP.
+  backend do CLASSIXMAIL na `55440`, faz login com MFA, cadastra conta e etiqueta,
+  arquiva uma cópia fiel com anexo, ajusta a classificação manualmente, confirma o
+  gate `403 CAPABILITY_NOT_PUBLISHED` da sincronização e prova a revogação do
+  token no Core após o logout.
 
 A suíte padrão (`npm test`) executa os arquivos unitários e o E2E com Core e
 backend reais. Antes de rodá-la, aplique as migrações do

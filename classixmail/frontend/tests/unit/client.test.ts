@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { FetchImpl } from '../../src/api/http.js';
+import { ApiError } from '../../src/api/http.js';
 import { criarClienteClassixmail } from '../../src/api/classixmail.js';
 import { lerConfig } from '../../src/config.js';
 
@@ -19,61 +20,48 @@ function ambiente() {
 }
 
 describe('cliente da API do CLASSIXMAIL', () => {
-  it('usa as rotas do backend e repassa o token em todas as chamadas', async () => {
+  it('usa as rotas do arquivador e repassa o token em todas as chamadas', async () => {
     const { cliente, chamadas } = ambiente();
     await cliente.saude();
-    await cliente.listarCaixas();
-    await cliente.criarCaixa({ name: 'Principal', address: 'caixa@exemplo.com' });
-    await cliente.listarDominios();
-    await cliente.criarDominio({ domain: 'exemplo.com' });
-    await cliente.verificarDominio('d-1', {
-      actor: 'admin', evidence: 'aprovação interna',
+    await cliente.listarContas();
+    await cliente.criarConta({
+      provider: 'imap',
+      providerDisplayName: 'Conta principal',
+      externalAccountRef: 'caixa@exemplo.com',
+      secretRef: 'core://secret/1',
     });
-    await cliente.listarTemplates();
-    await cliente.criarTemplate({
-      name: 'Boas-vindas', subject: 'Olá', body: 'Corpo do modelo',
+    await cliente.listarClassificacoes();
+    await cliente.criarClassificacao({
+      tipo: 'fabrica', nomeCurto: 'SP', nomeExibicao: 'Fábrica São Paulo',
     });
-    await cliente.aprovarTemplate('t-1', { actor: 'aprovador' });
-    await cliente.listarCampanhas();
-    await cliente.criarCampanha({
-      name: 'Campanha',
-      mailboxId: 'c-1',
-      domainId: 'd-1',
-      templateId: 't-1',
-      recipients: ['a@exemplo.com', 'b@exemplo.com'],
-    });
-    await cliente.buscarCampanha('cmp-1');
-    await cliente.listarEnvios('cmp-1');
-    await cliente.agendarCampanha('cmp-1');
-    await cliente.enviarCampanha('cmp-1');
-    await cliente.listarDestinatarios('cmp-1');
-    await cliente.marcarOptOut('r-1');
+    await cliente.atualizarClassificacao('cls-1', { ativo: false });
+    await cliente.listarMensagens({ etiqueta: 'SP', accountId: 'acc-1' });
+    await cliente.buscarMensagem('msg-1');
+    await cliente.obterMensagemCrua('msg-1');
+    await cliente.listarAnexos('msg-1');
+    await cliente.obterAnexo('msg-1', 'att-1');
+    await cliente.anotarMensagem('msg-1', { etiqueta: 'Fornecedor X' });
     await cliente.visualPreferences();
     await cliente.salvarVisualPreferences({
       ambiente: 'APC-COLOR-023', modo: 'escuro',
     });
 
-    const base = 'http://classixmail';
+    const base = 'http://classixmail/api/v1/classixmail';
     expect(chamadas.map((c) => c.url)).toEqual([
-      `${base}/health`,
-      `${base}/api/v1/classixmail/mailboxes`,
-      `${base}/api/v1/classixmail/mailboxes`,
-      `${base}/api/v1/classixmail/domains`,
-      `${base}/api/v1/classixmail/domains`,
-      `${base}/api/v1/classixmail/domains/d-1/verify`,
-      `${base}/api/v1/classixmail/templates`,
-      `${base}/api/v1/classixmail/templates`,
-      `${base}/api/v1/classixmail/templates/t-1/approve`,
-      `${base}/api/v1/classixmail/campaigns`,
-      `${base}/api/v1/classixmail/campaigns`,
-      `${base}/api/v1/classixmail/campaigns/cmp-1`,
-      `${base}/api/v1/classixmail/campaigns/cmp-1/sends`,
-      `${base}/api/v1/classixmail/campaigns/cmp-1/schedule`,
-      `${base}/api/v1/classixmail/campaigns/cmp-1/send`,
-      `${base}/api/v1/classixmail/recipients?campaignId=cmp-1`,
-      `${base}/api/v1/classixmail/recipients/r-1/opt-out`,
-      `${base}/api/v1/classixmail/visual-preferences`,
-      `${base}/api/v1/classixmail/visual-preferences`,
+      'http://classixmail/health',
+      `${base}/email-accounts`,
+      `${base}/email-accounts`,
+      `${base}/classifications`,
+      `${base}/classifications`,
+      `${base}/classifications/cls-1`,
+      `${base}/messages?accountId=acc-1&etiqueta=SP`,
+      `${base}/messages/msg-1`,
+      `${base}/messages/msg-1/raw`,
+      `${base}/messages/msg-1/attachments`,
+      `${base}/messages/msg-1/attachments/att-1`,
+      `${base}/messages/msg-1/annotation`,
+      `${base}/visual-preferences`,
+      `${base}/visual-preferences`,
     ]);
     for (const chamada of chamadas) {
       expect((chamada.init.headers as Record<string, string>).Authorization)
@@ -81,55 +69,90 @@ describe('cliente da API do CLASSIXMAIL', () => {
     }
   });
 
-  it('envia os DTOs exatos de verificação, aprovação e criação', async () => {
+  it('envia os DTOs exatos com o método correto', async () => {
     const { cliente, chamadas } = ambiente();
-    await cliente.criarCaixa({ name: 'Caixa', address: 'caixa@exemplo.com' });
-    await cliente.criarDominio({ domain: 'exemplo.com' });
-    await cliente.verificarDominio('d-1', {
-      actor: 'responsavel', evidence: 'evidência registrada',
+    await cliente.criarConta({
+      provider: 'imap',
+      providerDisplayName: 'Conta',
+      externalAccountRef: 'caixa@exemplo.com',
+      secretRef: 'core://secret/1',
     });
-    await cliente.criarTemplate({
-      name: 'Modelo', subject: 'Assunto', body: 'Corpo',
+    await cliente.criarClassificacao({
+      tipo: 'pessoa',
+      nomeCurto: 'Joao',
+      regras: { remetentes: ['joao@exemplo.com'] },
     });
-    await cliente.aprovarTemplate('t-1', { actor: 'aprovador' });
-    await cliente.criarCampanha({
-      name: 'Campanha',
-      mailboxId: 'c-1',
-      domainId: 'd-1',
-      templateId: 't-1',
-      recipients: ['a@exemplo.com'],
+    await cliente.atualizarClassificacao('cls-1', {
+      nomeCurto: 'João Silva', ativo: true,
     });
-    await cliente.agendarCampanha('cmp-1');
-    await cliente.enviarCampanha('cmp-1');
-    await cliente.marcarOptOut('r-1');
+    await cliente.anotarMensagem('msg-1', { classificationId: 'cls-1' });
+    await cliente.salvarVisualPreferences({ ambiente: null, modo: 'claro' });
 
-    const corpos = chamadas.map((chamada) => JSON.parse(String(chamada.init.body)));
-    expect(corpos).toEqual([
-      { name: 'Caixa', address: 'caixa@exemplo.com' },
-      { domain: 'exemplo.com' },
-      { actor: 'responsavel', evidence: 'evidência registrada' },
-      { name: 'Modelo', subject: 'Assunto', body: 'Corpo' },
-      { actor: 'aprovador' },
+    expect(chamadas.map((c) => c.init.method)).toEqual([
+      'POST', 'POST', 'PATCH', 'PATCH', 'PUT',
+    ]);
+    expect(chamadas.map((c) => JSON.parse(String(c.init.body)))).toEqual([
       {
-        name: 'Campanha', mailboxId: 'c-1', domainId: 'd-1',
-        templateId: 't-1', recipients: ['a@exemplo.com'],
+        provider: 'imap',
+        providerDisplayName: 'Conta',
+        externalAccountRef: 'caixa@exemplo.com',
+        secretRef: 'core://secret/1',
       },
-      {},
-      {},
-      {},
+      {
+        tipo: 'pessoa',
+        nomeCurto: 'Joao',
+        regras: { remetentes: ['joao@exemplo.com'] },
+      },
+      { nomeCurto: 'João Silva', ativo: true },
+      { classificationId: 'cls-1' },
+      { ambiente: null, modo: 'claro' },
     ]);
   });
 
-  it('codifica identificadores e o filtro de campanha na consulta', async () => {
+  it('codifica identificadores e omite filtros vazios', async () => {
     const { cliente, chamadas } = ambiente();
-    await cliente.buscarCampanha('cmp/1');
-    await cliente.listarDestinatarios('cmp 1');
-    expect(chamadas[0].url).toBe(
-      'http://classixmail/api/v1/classixmail/campaigns/cmp%2F1',
+    await cliente.buscarMensagem('msg/1');
+    await cliente.obterAnexo('msg 1', 'att/2');
+    await cliente.listarMensagens({ texto: 'a&b', etiqueta: 'SP', accountId: 'acc-1' });
+    await cliente.listarMensagens({ texto: '   ' });
+    expect(chamadas.map((c) => c.url)).toEqual([
+      'http://classixmail/api/v1/classixmail/messages/msg%2F1',
+      'http://classixmail/api/v1/classixmail/messages/msg%201/attachments/att%2F2',
+      'http://classixmail/api/v1/classixmail/messages?accountId=acc-1&etiqueta=SP&texto=a%26b',
+      'http://classixmail/api/v1/classixmail/messages',
+    ]);
+  });
+
+  it('baixa binários como Blob e propaga o erro publicado pela API', async () => {
+    const baixado = new Response('conteúdo', {
+      status: 200,
+      headers: { 'content-type': 'message/rfc822' },
+    });
+    const fetchImpl = vi.fn(async () => baixado);
+    const cliente = criarClienteClassixmail(
+      'http://classixmail', 'token', fetchImpl as unknown as FetchImpl,
     );
-    expect(chamadas[1].url).toBe(
-      'http://classixmail/api/v1/classixmail/recipients?campaignId=cmp%201',
+    const blob = await cliente.obterMensagemCrua('msg-1');
+    expect(await blob.text()).toBe('conteúdo');
+    const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer token');
+
+    const bloqueado = vi.fn(async () => new Response(JSON.stringify({
+      success: false,
+      error: {
+        code: 'CAPABILITY_NOT_PUBLISHED',
+        message: 'Capacidade não publicada.',
+        retryable: false,
+      },
+      trace_id: 'rastro-1',
+    }), { status: 403, headers: { 'content-type': 'application/json' } }));
+    const outro = criarClienteClassixmail(
+      'http://classixmail', 'token', bloqueado as unknown as FetchImpl,
     );
+    await expect(outro.obterAnexo('msg-1', 'att-1')).rejects.toBeInstanceOf(ApiError);
+    await expect(outro.obterAnexo('msg-1', 'att-1')).rejects.toMatchObject({
+      code: 'CAPABILITY_NOT_PUBLISHED', status: 403,
+    });
   });
 
   it('usa apenas URLs públicas e os padrões locais', () => {

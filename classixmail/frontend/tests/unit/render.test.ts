@@ -2,11 +2,50 @@ import {
   densities, layout, shellRegions, visual,
 } from '@aplicom/vision';
 import { describe, expect, it } from 'vitest';
+import type { Classificacao, MensagemComAnotacao } from '../../src/types.js';
 import {
-  escapar, renderCampanhas, renderCaixas, renderDetalheCampanha,
-  renderDestinatarios, renderDominios, renderErro, renderLogin, renderMfa,
-  renderShell, renderTemplates, renderVisaoGeral,
+  escapar, renderAcervo, renderContas, renderDetalheMensagem, renderErro,
+  renderEtiquetas, renderLogin, renderMfa, renderShell,
 } from '../../src/ui/render.js';
+
+const classificacao: Classificacao = {
+  id: 'cls-1',
+  tipo: 'fabrica',
+  nomeCurto: 'SP',
+  nomeExibicao: 'Fábrica São Paulo',
+  regras: { dominios: ['sp.com.br'] },
+  ativo: true,
+  createdAt: '2026-01-01T00:00:00.000Z',
+};
+
+const mensagem: MensagemComAnotacao = {
+  mensagem: {
+    id: 'msg-1',
+    accountId: 'acc-1',
+    provider: 'imap',
+    providerDisplayName: 'Conta principal',
+    externalMessageId: 'pedido-1@sp.com.br',
+    rawSha256: 'abc123',
+    subject: 'Pedido 123',
+    fromAddress: 'compras@sp.com.br',
+    fromName: 'Compras SP',
+    toAddresses: ['arquivo@empresa-a.com'],
+    ccAddresses: [],
+    sentAt: '2026-12-01T10:00:00.000Z',
+    receivedAt: '2026-12-01T10:00:01.000Z',
+    bodyText: 'Segue o pedido.',
+    hasAttachments: true,
+    attachmentCount: 1,
+  },
+  anotacao: {
+    id: 'ano-1',
+    messageId: 'msg-1',
+    classificationId: 'cls-1',
+    etiqueta: 'SP',
+    etiquetaManual: false,
+  },
+  classificacao,
+};
 
 describe('renderização — apenas APLICOM Vision', () => {
   it('escapa HTML em texto e atributos', () => {
@@ -27,7 +66,7 @@ describe('renderização — apenas APLICOM Vision', () => {
 
   it('MFA e shell usam classes publicadas', () => {
     expect(renderMfa()).toContain(visual.input);
-    const html = renderShell('campanhas', '<p>conteúdo</p>');
+    const html = renderShell('acervo', '<p>conteúdo</p>');
     expect(html).toContain(shellRegions.header);
     expect(html).toContain(shellRegions.nav);
     expect(html).toContain(shellRegions.main);
@@ -42,112 +81,84 @@ describe('renderização — apenas APLICOM Vision', () => {
     expect(renderErro('<script>x</script>')).toContain('&lt;script&gt;');
   });
 
-  it('visão geral mostra os quatro contadores pedidos', () => {
-    const html = renderVisaoGeral({
-      caixas: 2,
-      dominiosVerificados: 1,
-      templatesAprovados: 3,
-      campanhasEnviadas: 4,
-    });
-    expect(html).toContain('Caixas');
-    expect(html).toContain('Domínios verificados');
-    expect(html).toContain('Templates aprovados');
-    expect(html).toContain('Campanhas enviadas');
-    expect(html).toContain(visual.table);
-  });
-
-  it('caixas, domínios e templates escapam dados dinâmicos', () => {
-    const caixas = renderCaixas([{
-      id: 'c1', name: '<b>Caixa</b>', address: 'caixa<script>@exemplo.com',
-      createdAt: '2026-01-01T00:00:00.000Z',
-    }]);
-    expect(caixas).not.toContain('<b>Caixa</b>');
-    expect(caixas).toContain('&lt;b&gt;Caixa&lt;/b&gt;');
-    expect(caixas).toContain('caixa&lt;script&gt;@exemplo.com');
-
-    const dominios = renderDominios([{
-      id: 'd1', domain: 'exemplo.com', status: 'verified',
-      verifiedAt: '2026-01-02T00:00:00.000Z',
-    }]);
-    expect(dominios).toContain('Verificado');
-    expect(dominios).toContain('data-action="verificar-dominio"');
-    expect(dominios).toContain('name="evidence"');
-
-    const templates = renderTemplates([{
-      id: 't1', name: 'Modelo', subject: 'Olá', body: 'Corpo',
-      status: 'approved',
-    }]);
-    expect(templates).toContain('Aprovado');
-    expect(templates).toContain('data-action="aprovar-template"');
-  });
-
-  it('campanhas oferecem agendamento, envio e detalhe de envios', () => {
-    const campanha = {
-      id: 'cmp1', name: 'Campanha', mailboxId: 'c1', domainId: 'd1',
-      templateId: 't1', status: 'sent',
-      sentAt: '2026-01-03T00:00:00.000Z',
-    };
-    const html = renderCampanhas(
-      [campanha],
-      [{ id: 'c1', name: 'Caixa', address: 'caixa@exemplo.com' }],
-      [{ id: 'd1', domain: 'exemplo.com', status: 'verified' }],
-      [{ id: 't1', name: 'Modelo', subject: 'Olá', body: 'Corpo', status: 'approved' }],
+  it('acervo mostra mensagem, etiqueta e filtros sem oferecer envio', () => {
+    const html = renderAcervo(
+      [mensagem],
+      { etiqueta: 'SP' },
+      [],
+      [classificacao],
     );
-    expect(html).toContain('data-action="agendar-campanha"');
-    expect(html).toContain('data-action="enviar-campanha"');
-    expect(html).toContain('data-action="detalhar-campanha"');
-    expect(html).toContain('name="recipients"');
-    expect(html).toContain('Enviada');
-
-    const detalhe = renderDetalheCampanha({
-      campanha,
-      envios: [{
-        campaignId: 'cmp1', recipientId: 'r1', recipient: 'a@exemplo.com',
-        executionId: 'exec-123', traceId: 'rastro-456', status: 'sent',
-      }],
-    });
-    expect(detalhe).toContain('exec-123');
-    expect(detalhe).toContain('rastro-456');
-    expect(detalhe).toContain(visual.table);
-  });
-
-  it('destinatários mostram opt-out e escapam e-mail', () => {
-    const html = renderDestinatarios(
-      [{
-        id: 'r1', campaignId: 'cmp1', email: 'ana<script>@exemplo.com',
-        optOut: false,
-      }],
-      [{ id: 'cmp1', name: 'Campanha', mailboxId: 'c1', domainId: 'd1', templateId: 't1', status: 'draft' }],
-      'cmp1',
-    );
-    expect(html).not.toContain('ana<script>');
-    expect(html).toContain('ana&lt;script&gt;@exemplo.com');
-    expect(html).toContain('data-action="opt-out"');
-    expect(html).toContain('data-action="listar-destinatarios"');
-  });
-
-  it('P2: mensagens de login e MFA são exibidas e anunciadas', () => {
-    const mensagem = { tipo: 'erro' as const, texto: 'Falha de acesso.' };
-    expect(renderLogin(mensagem)).toContain('role="alert"');
-    expect(renderLogin(mensagem)).toContain('Falha de acesso.');
-    expect(renderMfa(mensagem)).toContain('role="alert"');
-    expect(renderMfa(mensagem)).toContain('Falha de acesso.');
-  });
-
-  it('P2: acessibilidade estrutural em cartões e tabelas', () => {
-    const html = renderVisaoGeral({
-      caixas: 2,
-      dominiosVerificados: 1,
-      templatesAprovados: 3,
-      campanhasEnviadas: 4,
-    });
-    expect(html).toMatch(/<h2\b/);
+    expect(html).toContain('Pedido 123');
+    expect(html).toContain('Compras SP');
+    expect(html).toContain('cm-badge');
+    expect(html).toContain('data-action="filtrar-mensagens"');
+    expect(html).toContain('data-action="abrir-mensagem"');
+    expect(html).not.toContain('data-action="enviar-campanha"');
     expect(html).toContain('<caption');
     expect(html).toContain('scope="col"');
   });
 
+  it('acervo vazio explica que nada é simulado', () => {
+    const html = renderAcervo([], {}, [], []);
+    expect(html).toContain('Nenhuma mensagem arquivada');
+  });
+
+  it('contas avisam que o segredo fica no Core e escapam dados', () => {
+    const html = renderContas([{
+      id: 'acc-1',
+      provider: 'imap',
+      providerDisplayName: '<b>Conta</b>',
+      externalAccountRef: 'caixa<script>@exemplo.com',
+      secretRef: 'core://secret/1',
+      status: 'active',
+      lastSyncedAt: null,
+    }]);
+    expect(html).toContain('&lt;b&gt;Conta&lt;/b&gt;');
+    expect(html).toContain('caixa&lt;script&gt;@exemplo.com');
+    expect(html).toContain('data-action="criar-conta"');
+    expect(html).toContain('APLICOM Core');
+  });
+
+  it('etiquetas permitem criar e editar regras determinísticas', () => {
+    const html = renderEtiquetas([classificacao], classificacao);
+    expect(html).toContain('data-action="criar-etiqueta"');
+    expect(html).toContain('data-action="atualizar-etiqueta"');
+    expect(html).toContain('name="dominios"');
+    expect(html).toContain('Fábrica São Paulo');
+    expect(html).toContain('Domínios: 1');
+  });
+
+  it('detalhe da mensagem mostra cópia fiel, anexos e ajuste manual', () => {
+    const html = renderDetalheMensagem(
+      mensagem,
+      [{
+        id: 'att-1',
+        filename: 'pedido.pdf',
+        contentType: 'application/pdf',
+        sizeBytes: 2048,
+        sha256: 'hash-do-anexo',
+      }],
+      [classificacao],
+    );
+    expect(html).toContain('data-action="baixar-eml"');
+    expect(html).toContain('data-action="baixar-anexo"');
+    expect(html).toContain('data-attachment-id="att-1"');
+    expect(html).toContain('data-action="anotar-mensagem"');
+    expect(html).toContain('hash-do-anexo');
+    expect(html).toContain('2.0 KB');
+    expect(html).not.toContain('srcdoc');
+  });
+
+  it('P2: mensagens de login e MFA são exibidas e anunciadas', () => {
+    const aviso = { tipo: 'erro' as const, texto: 'Falha de acesso.' };
+    expect(renderLogin(aviso)).toContain('role="alert"');
+    expect(renderLogin(aviso)).toContain('Falha de acesso.');
+    expect(renderMfa(aviso)).toContain('role="alert"');
+    expect(renderMfa(aviso)).toContain('Falha de acesso.');
+  });
+
   it('P3: link de pulo e main identificados no shell', () => {
-    const html = renderShell('visao-geral', '<p>conteúdo</p>');
+    const html = renderShell('acervo', '<p>conteúdo</p>');
     expect(html).toContain('class="cm-skip-link"');
     expect(html).toContain('href="#conteudo"');
     expect(html).toContain('Pular para o conteúdo');

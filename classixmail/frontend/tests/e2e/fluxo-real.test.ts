@@ -3,17 +3,32 @@ import { app as coreApp } from '../../../../aplicom-core/src/server/app.js';
 import { adminDb, resetDb } from '../../../../aplicom-core/tests/helpers/db.js';
 import { seedFase1 } from '../../../../aplicom-core/tests/helpers/seed.js';
 import { gerarCodigoTotp } from '../../../../aplicom-core/src/modules/auth/mfa.service.js';
-import { fecharBanco } from '../../../../classixmail/backend/src/db/client.js';
+import {
+  fecharBanco, withTenant,
+} from '../../../../classixmail/backend/src/db/client.js';
+import { registrarMensagem } from '../../../../classixmail/backend/src/domain/arquivador.js';
 import { app as classixmailApp } from '../../../../classixmail/backend/src/server/app.js';
 import { resetClassixmailDb } from '../../../../classixmail/backend/tests/helpers/db.js';
 import { criarClienteClassixmail } from '../../src/api/classixmail.js';
 import { criarCoreAuth } from '../../src/auth/core-auth.js';
-import { campanhaEnviada, dominioVerificado, templateAprovado } from '../../src/ui/format.js';
 
 const CORE_URL = 'http://127.0.0.1:55439';
 const CLASSIXMAIL_URL = 'http://127.0.0.1:55440';
 
 let s: Awaited<ReturnType<typeof seedFase1>>;
+
+const RAW = Buffer.from([
+  'From: "Fornecedor E2E" <vendas@e2e-fornecedor.com>',
+  'To: arquivo@empresa-a.com',
+  'Subject: Pedido E2E',
+  'Message-ID: <pedido-e2e@e2e-fornecedor.com>',
+  'Content-Type: text/plain; charset=utf-8',
+  '',
+  'Segue o pedido em anexo.',
+  '',
+].join('\r\n'), 'utf8');
+
+const ANEXO = Buffer.from('conteúdo do anexo E2E', 'utf8');
 
 beforeAll(async () => {
   await resetDb();
@@ -22,17 +37,17 @@ beforeAll(async () => {
   await coreApp.listen({ host: '127.0.0.1', port: 55_439 });
   await resetClassixmailDb();
   await classixmailApp.listen({ host: '127.0.0.1', port: 55_440 });
-});
+}, 180_000);
 
 afterAll(async () => {
   await classixmailApp.close();
   await fecharBanco();
   await coreApp.close();
   await adminDb.$client.end();
-});
+}, 120_000);
 
 describe('frontend sobre Core e CLASSIXMAIL reais', () => {
-  it('faz login com MFA e executa a fatia vertical somente com o token da pessoa', async () => {
+  it('arquiva cópia fiel e classifica somente com o token da pessoa', async () => {
     const saude = await fetch(`${CLASSIXMAIL_URL}/health`);
     expect(saude.status).toBe(200);
 
@@ -51,88 +66,105 @@ describe('frontend sobre Core e CLASSIXMAIL reais', () => {
     const cliente = criarClienteClassixmail(CLASSIXMAIL_URL, token);
     const sufixo = Date.now();
 
-    const caixa = await cliente.criarCaixa({
-      name: 'Caixa E2E',
-      address: `caixa-${sufixo}@exemplo.com`,
+    const conta = await cliente.criarConta({
+      provider: 'imap',
+      providerDisplayName: 'Conta E2E',
+      externalAccountRef: `caixa-${sufixo}@exemplo.com`,
+      secretRef: `core://secret/e2e-${sufixo}`,
     });
-    expect(caixa.id).toBeTruthy();
-    expect((await cliente.listarCaixas()).some((c) => c.id === caixa.id)).toBe(true);
+    expect(conta.id).toBeTruthy();
+    expect((await cliente.listarContas()).some((c) => c.id === conta.id)).toBe(true);
+    expect(conta.secretRef).toBe(`core://secret/e2e-${sufixo}`);
 
-    const dominioCriado = await cliente.criarDominio({
-      domain: `e2e-${sufixo}.exemplo.com`,
+    const classificacao = await cliente.criarClassificacao({
+      tipo: 'fabrica',
+      nomeCurto: 'E2E',
+      nomeExibicao: 'Fornecedor E2E',
+      regras: { dominios: ['e2e-fornecedor.com'] },
     });
-    const dominio = await cliente.verificarDominio(dominioCriado.id, {
-      actor: ' responsavel-e2e ',
-      evidence: ' verificação interna homologada ',
+    expect(classificacao.id).toBeTruthy();
+    expect((await cliente.listarClassificacoes()).some(
+      (item) => item.nomeCurto === 'Diversos',
+    )).toBe(true);
+
+    const arquivada = await withTenant(s.empresaA.id, (tx) => registrarMensagem(
+      tx,
+      s.empresaA.id,
+      conta.id,
+      {
+        externalMessageId: `pedido-e2e-${sufixo}@e2e-fornecedor.com`,
+        raw: RAW,
+        subject: 'Pedido E2E',
+        fromAddress: 'vendas@e2e-fornecedor.com',
+        fromName: 'Fornecedor E2E',
+        toAddresses: ['arquivo@empresa-a.com'],
+        sentAt: new Date('2026-12-01T10:00:00.000Z'),
+        receivedAt: new Date('2026-12-01T10:00:01.000Z'),
+        bodyText: 'Segue o pedido em anexo.',
+        headers: { 'message-id': `<pedido-e2e-${sufixo}@e2e-fornecedor.com>` },
+        anexos: [{
+          filename: 'pedido.txt',
+          contentType: 'text/plain',
+          content: ANEXO,
+        }],
+      },
+    ));
+    expect(arquivada.criada).toBe(true);
+
+    const lista = await cliente.listarMensagens({ etiqueta: 'E2E' });
+    expect(lista).toHaveLength(1);
+    expect(lista[0].mensagem.subject).toBe('Pedido E2E');
+    expect(lista[0].mensagem.providerDisplayName).toBe('Conta E2E');
+    expect(lista[0].anotacao?.etiqueta).toBe('E2E');
+    expect(lista[0].anotacao?.etiquetaManual).toBe(false);
+
+    const detalhe = await cliente.buscarMensagem(arquivada.mensagem.id);
+    expect(detalhe.mensagem.id).toBe(arquivada.mensagem.id);
+    expect(detalhe.mensagem.bodyText).toContain('pedido em anexo');
+
+    const cru = await cliente.obterMensagemCrua(arquivada.mensagem.id);
+    expect(await cru.text()).toBe(RAW.toString('utf8'));
+
+    const anexos = await cliente.listarAnexos(arquivada.mensagem.id);
+    expect(anexos).toHaveLength(1);
+    expect(anexos[0].filename).toBe('pedido.txt');
+    expect(await cliente.obterAnexo(
+      arquivada.mensagem.id, anexos[0].id,
+    ).then((blob) => blob.text())).toBe(ANEXO.toString('utf8'));
+
+    const ajuste = await cliente.anotarMensagem(arquivada.mensagem.id, {
+      etiqueta: 'Fornecedor E2E',
     });
-    expect(dominioVerificado(dominio)).toBe(true);
-    expect((await cliente.listarDominios()).some((d) => d.id === dominio.id)).toBe(true);
+    expect(ajuste).toEqual(expect.objectContaining({
+      etiqueta: 'Fornecedor E2E', etiquetaManual: true,
+    }));
+    const manuais = await cliente.listarMensagens({ etiqueta: 'Fornecedor E2E' });
+    expect(manuais).toHaveLength(1);
 
-    const templateCriado = await cliente.criarTemplate({
-      name: 'Template E2E',
-      subject: 'Mensagem de teste',
-      body: 'Olá {{nome}}, esta é uma mensagem de teste.',
-    });
-    const template = await cliente.aprovarTemplate(templateCriado.id, {
-      actor: 'aprovador-e2e',
-    });
-    expect(templateAprovado(template)).toBe(true);
-    expect((await cliente.listarTemplates()).some((t) => t.id === template.id)).toBe(true);
-
-    const destinatarios = [
-      `destinatario-a-${sufixo}@exemplo.com`,
-      `destinatario-b-${sufixo}@exemplo.com`,
-    ];
-    const campanha = await cliente.criarCampanha({
-      name: 'Campanha E2E',
-      mailboxId: caixa.id,
-      domainId: dominio.id,
-      templateId: template.id,
-      recipients: destinatarios,
-    });
-    expect(campanha.id).toBeTruthy();
-    expect((await cliente.buscarCampanha(campanha.id)).id).toBe(campanha.id);
-
-    const agendada = await cliente.agendarCampanha(campanha.id);
-    expect(['scheduled', 'sent']).toContain(String(agendada.status));
-
-    const resultado = await cliente.enviarCampanha(campanha.id);
-    expect(resultado.enviados).toBe(2);
-    expect(resultado.ignorados).toBe(0);
-    expect(resultado.executions).toHaveLength(2);
-    for (const execucao of resultado.executions) {
-      expect(execucao.recipient_id).toBeTruthy();
-      expect(execucao.execution_id).toBeTruthy();
-      expect(execucao.trace_id).toBeTruthy();
-    }
-    expect(new Set(resultado.executions.map((e) => e.execution_id)).size).toBe(2);
-
-    const envios = await cliente.listarEnvios(campanha.id);
-    expect(envios.length).toBe(2);
-
-    const antesDoOptOut = await cliente.listarDestinatarios(campanha.id);
-    expect(antesDoOptOut.length).toBe(2);
-    await cliente.marcarOptOut(antesDoOptOut[0].id);
-    const depoisDoOptOut = await cliente.listarDestinatarios(campanha.id);
-    expect(depoisDoOptOut.some((d) => d.id === antesDoOptOut[0].id)).toBe(true);
-
-    const resultadoAposOptOut = await cliente.enviarCampanha(campanha.id);
-    expect(resultadoAposOptOut.ignorados).toBeGreaterThanOrEqual(1);
-
-    const enviada = await cliente.buscarCampanha(campanha.id);
-    expect(campanhaEnviada(enviada)).toBe(true);
+    const sync = await fetch(
+      `${CLASSIXMAIL_URL}/api/v1/classixmail/email-accounts/${conta.id}/sync`,
+      {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${token}`,
+          'content-type': 'application/json',
+        },
+        body: '{}',
+      },
+    );
+    expect(sync.status).toBe(403);
+    expect((await sync.json() as {
+      error: { code: string; details: { capability: string } };
+    }).error.code).toBe('CAPABILITY_NOT_PUBLISHED');
 
     await coreAuth.sair(token);
-    // D5 é aplicado pelo Core: o token revogado deixa de autorizar execuções.
-    const depoisDoLogout = await coreApp.inject({
+    // D5 é aplicado pelo Core: o token revogado não autoriza nova sessão.
+    // O CLASSIXMAIL valida o JWT pelo JWKS público e não consulta revogação
+    // a cada leitura; por isso a prova negativa é feita no próprio Core.
+    const depoisDoLogout = await fetch(`${CORE_URL}/api/v1/auth/logout`, {
       method: 'POST',
-      url: '/api/v1/services/execute',
       headers: { authorization: `Bearer ${token}` },
-      payload: {
-        capability: 'email.send',
-        parameters: { message: 'após logout' },
-      },
     });
-    expect(depoisDoLogout.statusCode).toBe(401);
-  });
+    expect(depoisDoLogout.status).toBe(401);
+  }, 120_000);
 });

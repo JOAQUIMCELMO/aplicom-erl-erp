@@ -1,44 +1,79 @@
 import {
-  requisitar, type FetchImpl,
+  requisitar, requisitarBinario, type FetchImpl,
 } from './http.js';
 import { BASE_API } from '../config.js';
 import type {
-  Campanha, Caixa, Destinatario, Dominio, Envio, PreferenciaVisual,
-  ResultadoEnvio, Saude, Template,
+  AnexoResumo, Classificacao, ContaEmail, FiltrosMensagens,
+  MensagemComAnotacao, PreferenciaVisual, RegrasClassificacao, Saude,
+  TipoClassificacao,
 } from '../types.js';
+
+export interface ContaEmailInput {
+  provider: string;
+  providerDisplayName: string;
+  externalAccountRef: string;
+  secretRef: string;
+}
+
+export interface ClassificacaoInput {
+  tipo: TipoClassificacao;
+  nomeCurto: string;
+  nomeExibicao?: string;
+  regras?: RegrasClassificacao;
+  ativo?: boolean;
+}
+
+export interface ClassificacaoAtualizacao {
+  tipo?: TipoClassificacao;
+  nomeCurto?: string;
+  nomeExibicao?: string;
+  regras?: RegrasClassificacao;
+  ativo?: boolean;
+}
+
+export interface AnotacaoInput {
+  classificationId?: string;
+  etiqueta?: string;
+}
 
 export interface ClienteClassixmail {
   saude(): Promise<Saude>;
-  listarCaixas(): Promise<Caixa[]>;
-  criarCaixa(dados: { name: string; address: string }): Promise<Caixa>;
-  listarDominios(): Promise<Dominio[]>;
-  criarDominio(dados: { domain: string }): Promise<Dominio>;
-  verificarDominio(
-    id: string, dados: { actor: string; evidence: string },
-  ): Promise<Dominio>;
-  listarTemplates(): Promise<Template[]>;
-  criarTemplate(dados: {
-    name: string; subject: string; body: string;
-  }): Promise<Template>;
-  aprovarTemplate(id: string, dados: { actor: string }): Promise<Template>;
-  listarCampanhas(): Promise<Campanha[]>;
-  criarCampanha(dados: {
-    name: string;
-    mailboxId: string;
-    domainId: string;
-    templateId: string;
-    recipients: string[];
-  }): Promise<Campanha>;
-  buscarCampanha(id: string): Promise<Campanha>;
-  listarEnvios(id: string): Promise<Envio[]>;
-  agendarCampanha(id: string): Promise<Campanha>;
-  enviarCampanha(id: string): Promise<ResultadoEnvio>;
-  listarDestinatarios(campaignId: string): Promise<Destinatario[]>;
-  marcarOptOut(id: string): Promise<Destinatario>;
+  listarContas(): Promise<ContaEmail[]>;
+  criarConta(dados: ContaEmailInput): Promise<ContaEmail>;
+  listarClassificacoes(): Promise<Classificacao[]>;
+  criarClassificacao(dados: ClassificacaoInput): Promise<Classificacao>;
+  atualizarClassificacao(
+    id: string, dados: ClassificacaoAtualizacao,
+  ): Promise<Classificacao>;
+  listarMensagens(filtros?: FiltrosMensagens): Promise<MensagemComAnotacao[]>;
+  buscarMensagem(id: string): Promise<MensagemComAnotacao>;
+  obterMensagemCrua(id: string): Promise<Blob>;
+  listarAnexos(id: string): Promise<AnexoResumo[]>;
+  obterAnexo(id: string, attachmentId: string): Promise<Blob>;
+  anotarMensagem(id: string, dados: AnotacaoInput): Promise<unknown>;
   visualPreferences(): Promise<PreferenciaVisual>;
   salvarVisualPreferences(dados: {
     ambiente: string | null; modo: 'claro' | 'escuro';
   }): Promise<PreferenciaVisual>;
+}
+
+function consulta(filtros: FiltrosMensagens): string {
+  const parametros = new URLSearchParams();
+  const adicionar = (chave: string, valor: unknown): void => {
+    if (valor === undefined || valor === null) return;
+    const texto = String(valor).trim();
+    if (texto !== '') parametros.set(chave, texto);
+  };
+  adicionar('accountId', filtros.accountId);
+  adicionar('provider', filtros.provider);
+  adicionar('etiqueta', filtros.etiqueta);
+  adicionar('de', filtros.de);
+  adicionar('ate', filtros.ate);
+  adicionar('texto', filtros.texto);
+  adicionar('limite', filtros.limite);
+  adicionar('deslocamento', filtros.deslocamento);
+  const texto = parametros.toString();
+  return texto ? `?${texto}` : '';
 }
 
 /** Todas as chamadas usam o token da pessoa; o tenant vem do token no Core. */
@@ -50,7 +85,7 @@ export function criarClienteClassixmail(
   const chamar = <T>(
     path: string,
     body?: unknown,
-    metodo?: 'GET' | 'POST' | 'PUT' | 'DELETE',
+    metodo?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   ): Promise<T> => requisitar<T>({
     baseUrl,
     path,
@@ -60,34 +95,37 @@ export function criarClienteClassixmail(
     fetchImpl,
   });
 
+  const binario = (path: string): Promise<Blob> => requisitarBinario({
+    baseUrl,
+    path,
+    token,
+    fetchImpl,
+  });
+
   const id = (valor: string): string => encodeURIComponent(valor);
   const base = BASE_API;
 
   return {
     saude: () => chamar('/health'),
-    listarCaixas: () => chamar(`${base}/mailboxes`),
-    criarCaixa: (dados) => chamar(`${base}/mailboxes`, dados),
-    listarDominios: () => chamar(`${base}/domains`),
-    criarDominio: (dados) => chamar(`${base}/domains`, dados),
-    verificarDominio: (dominioId, dados) =>
-      chamar(`${base}/domains/${id(dominioId)}/verify`, dados),
-    listarTemplates: () => chamar(`${base}/templates`),
-    criarTemplate: (dados) => chamar(`${base}/templates`, dados),
-    aprovarTemplate: (templateId, dados) =>
-      chamar(`${base}/templates/${id(templateId)}/approve`, dados),
-    listarCampanhas: () => chamar(`${base}/campaigns`),
-    criarCampanha: (dados) => chamar(`${base}/campaigns`, dados),
-    buscarCampanha: (campanhaId) => chamar(`${base}/campaigns/${id(campanhaId)}`),
-    listarEnvios: (campanhaId) =>
-      chamar(`${base}/campaigns/${id(campanhaId)}/sends`),
-    agendarCampanha: (campanhaId) =>
-      chamar(`${base}/campaigns/${id(campanhaId)}/schedule`, {}),
-    enviarCampanha: (campanhaId) =>
-      chamar(`${base}/campaigns/${id(campanhaId)}/send`, {}),
-    listarDestinatarios: (campaignId) =>
-      chamar(`${base}/recipients?campaignId=${encodeURIComponent(campaignId)}`),
-    marcarOptOut: (destinatarioId) =>
-      chamar(`${base}/recipients/${id(destinatarioId)}/opt-out`, {}),
+    listarContas: () => chamar(`${base}/email-accounts`),
+    criarConta: (dados) => chamar(`${base}/email-accounts`, dados),
+    listarClassificacoes: () => chamar(`${base}/classifications`),
+    criarClassificacao: (dados) =>
+      chamar(`${base}/classifications`, dados),
+    atualizarClassificacao: (classificacaoId, dados) =>
+      chamar(`${base}/classifications/${id(classificacaoId)}`, dados, 'PATCH'),
+    listarMensagens: (filtros = {}) =>
+      chamar(`${base}/messages${consulta(filtros)}`),
+    buscarMensagem: (mensagemId) =>
+      chamar(`${base}/messages/${id(mensagemId)}`),
+    obterMensagemCrua: (mensagemId) =>
+      binario(`${base}/messages/${id(mensagemId)}/raw`),
+    listarAnexos: (mensagemId) =>
+      chamar(`${base}/messages/${id(mensagemId)}/attachments`),
+    obterAnexo: (mensagemId, anexoId) =>
+      binario(`${base}/messages/${id(mensagemId)}/attachments/${id(anexoId)}`),
+    anotarMensagem: (mensagemId, dados) =>
+      chamar(`${base}/messages/${id(mensagemId)}/annotation`, dados, 'PATCH'),
     visualPreferences: () => chamar(`${base}/visual-preferences`),
     salvarVisualPreferences: (dados) => chamar(
       `${base}/visual-preferences`, dados, 'PUT',

@@ -31,7 +31,7 @@ export class ApiError extends Error {
 export interface Requisicao {
   baseUrl: string;
   path: string;
-  method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   token?: string;
   traceId?: string;
@@ -95,4 +95,34 @@ export async function requisitar<T>(req: Requisicao): Promise<T> {
 
   if (!resposta.ok) throw erroDaResposta(resposta.status, corpo, traceId);
   return corpo as T;
+}
+
+/** Baixa `.eml` e anexos sem transformar o conteúdo binário em JSON. */
+export async function requisitarBinario(req: Requisicao): Promise<Blob> {
+  const traceId = req.traceId ?? novoTraceId();
+  const headers: Record<string, string> = {
+    Accept: '*/*',
+    'x-trace-id': traceId,
+  };
+  if (req.token) headers.Authorization = `Bearer ${req.token}`;
+
+  const buscar = req.fetchImpl ?? globalThis.fetch;
+  const resposta = await buscar(`${req.baseUrl}${req.path}`, {
+    method: req.method ?? 'GET',
+    headers,
+  });
+
+  if (!resposta.ok) {
+    const texto = await resposta.text();
+    let corpo: unknown;
+    if (texto) {
+      try {
+        corpo = JSON.parse(texto) as unknown;
+      } catch {
+        corpo = null;
+      }
+    }
+    throw erroDaResposta(resposta.status, corpo, traceId);
+  }
+  return resposta.blob();
 }

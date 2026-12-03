@@ -1,104 +1,100 @@
 /** Formatos devolvidos pela API do CLASSIXMAIL. Apresentação, sem regra de negócio. */
 
-export type StatusDominio = 'pending' | 'verified' | 'failed';
+export type TipoClassificacao = 'fabrica' | 'pessoa' | 'diversos';
 
-export type StatusTemplate = 'draft' | 'approved';
-
-export type StatusCampanha =
-  | 'draft' | 'scheduled' | 'sending' | 'sent' | 'cancelled';
-
-export interface Caixa {
-  id: string;
-  name: string;
-  address: string;
-  createdAt?: string;
+export interface RegrasClassificacao {
+  remetentes?: string[];
+  dominios?: string[];
+  assuntos?: string[];
+  palavras?: string[];
 }
 
-export interface Dominio {
+export interface ContaEmail {
   id: string;
-  domain: string;
-  status: StatusDominio | string;
-  verified?: boolean;
-  verifiedAt?: string | null;
-  verifiedBy?: string | null;
-  createdAt?: string;
-}
-
-export interface Template {
-  id: string;
-  name: string;
-  subject: string;
-  body: string;
-  status: StatusTemplate | string;
-  approved?: boolean;
-  approvedBy?: string | null;
-  approvedAt?: string | null;
-  version?: number;
-  createdAt?: string;
-}
-
-export interface Campanha {
-  id: string;
-  name: string;
-  mailboxId: string;
-  domainId: string;
-  templateId: string;
-  status: StatusCampanha | string;
-  sent?: boolean;
-  scheduledAt?: string | null;
-  sentAt?: string | null;
+  provider: string;
+  providerDisplayName: string;
+  externalAccountRef: string;
+  secretRef: string;
+  status: string;
+  lastSyncCursor?: string | null;
+  lastSyncedAt?: string | null;
   createdAt?: string;
   updatedAt?: string;
 }
 
-export interface Envio {
-  id?: string;
-  campaignId: string;
-  recipientId: string;
-  recipient?: string | null;
-  executionId?: string | null;
-  traceId?: string | null;
-  status?: string | null;
-  createdAt?: string | null;
+export interface Classificacao {
+  id: string;
+  tipo: TipoClassificacao | string;
+  nomeCurto: string;
+  nomeExibicao: string;
+  regras: RegrasClassificacao;
+  ativo: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
-export interface Destinatario {
+export interface AnexoResumo {
   id: string;
-  campaignId: string;
-  email: string;
-  optOut?: boolean;
-  optedOut?: boolean;
-  optedOutAt?: string | null;
+  filename: string;
+  contentType: string;
+  sizeBytes: number;
+  sha256: string;
   createdAt?: string;
 }
 
-export interface ExecucaoEnvio {
-  recipient_id: string;
-  execution_id: string;
-  trace_id: string;
+export interface MensagemArquivada {
+  id: string;
+  tenantId?: string;
+  accountId: string;
+  provider: string;
+  providerDisplayName: string;
+  externalMessageId: string;
+  rawSha256: string;
+  subject: string;
+  fromAddress: string;
+  fromName?: string | null;
+  toAddresses: string[];
+  ccAddresses: string[];
+  sentAt?: string | null;
+  receivedAt?: string | null;
+  bodyText?: string | null;
+  bodyHtml?: string | null;
+  headers?: Record<string, string>;
+  hasAttachments: boolean;
+  attachmentCount: number;
+  createdAt?: string;
 }
 
-export interface ResultadoEnvio {
-  enviados: number;
-  ignorados: number;
-  executions: ExecucaoEnvio[];
+export interface AnotacaoMensagem {
+  id: string;
+  messageId: string;
+  classificationId?: string | null;
+  etiqueta: string;
+  etiquetaManual: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface MensagemComAnotacao {
+  mensagem: MensagemArquivada;
+  anotacao: AnotacaoMensagem | null;
+  classificacao: Classificacao | null;
+}
+
+export interface FiltrosMensagens {
+  accountId?: string;
+  provider?: string;
+  etiqueta?: string;
+  de?: string;
+  ate?: string;
+  texto?: string;
+  limite?: number;
+  deslocamento?: number;
 }
 
 export interface Saude {
   status: string;
   app: string;
-}
-
-export interface Contadores {
-  caixas: number;
-  dominiosVerificados: number;
-  templatesAprovados: number;
-  campanhasEnviadas: number;
-}
-
-export interface DetalheCampanha {
-  campanha: Campanha;
-  envios: Envio[];
 }
 
 export interface PreferenciaVisual {
