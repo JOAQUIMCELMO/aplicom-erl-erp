@@ -539,6 +539,6 @@ describe('APLICOM ENTREGAS — fatia vertical com Core real', () => {
 
     const dependencias = dependenciasDe('APLICOM_ENTREGAS');
     expect(dependencias.every((item) => item.via === 'core' || item.via === 'metadado')).toBe(true);
-    expect(dependencias.some((item) => item.destino === 'APLICOM_CLASSIXMAIL')).toBe(true);
+    expect(dependencias.some((item) => item.destino === 'APLICOM_CLASSIXMAIL')).toBe(false);
   });
 });

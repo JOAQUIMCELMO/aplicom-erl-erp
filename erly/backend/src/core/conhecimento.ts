@@ -145,10 +145,10 @@ export const TOPICOS_MANUAL: readonly TopicoManual[] = [
   },
   {
     id: 'classixmail',
-    titulo: 'APLICOM CLASSIXMAIL — e-mail',
+    titulo: 'APLICOM CLASSIXMAIL — arquivo de e-mails',
     app: 'APLICOM CLASSIXMAIL',
-    palavras: ['classixmail', 'email', 'e-mail', 'mensagem', 'caixa', 'envio'],
-    resumo: 'O CLASSIXMAIL trata e-mails e mensagens com identidade, tenant e auditoria universais. O envio usa a capacidade email.send do Core, que hoje é apenas uma demo determinística, não um envio real.',
+    palavras: ['classixmail', 'email', 'e-mail', 'mensagem', 'arquivo', 'etiqueta'],
+    resumo: 'O CLASSIXMAIL arquiva e classifica e-mails de várias contas com identidade, tenant e auditoria universais. Ele não envia nem recebe e-mail: guarda a cópia fiel do original e a leitura da caixa depende da capacidade email.inbox_sync, ainda a homologar.',
     fonte: 'README.md',
   },
   {

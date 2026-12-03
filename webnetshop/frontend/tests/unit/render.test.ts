@@ -167,7 +167,7 @@ describe('renderização da WEBNETSHOP com APLICOM Vision', () => {
     expect(tela).toContain('Executável — demo determinística');
     expect(tela).toContain('CLASSIXPAY');
     expect(tela).toContain('APLICOM ENTREGAS');
-    expect(tela).toContain('CLASSIXMAIL');
+    expect(tela).not.toContain('CLASSIXMAIL');
     expect(tela).toContain('CONVENS');
     expect(tela).toContain('Nenhum segredo de fornecedor');
     expect(renderErro('falha')).toContain('role="alert"');

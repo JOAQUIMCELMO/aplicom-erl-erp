@@ -13,7 +13,7 @@ pedidos, cancelamento, devoluções, opções de entrega locais e relatórios de
 venda. Identidade, autorização, capacidades, segredos, idempotência de
 integração, auditoria, medição e quota ficam no APLICOM Core.
 
-CLASSIXPAY, APLICOM ENTREGAS, CLASSIXMAIL e CONVENS são apenas metadado ou
+CLASSIXPAY, APLICOM ENTREGAS e CONVENS são apenas metadado ou
 capacidade via Core: nenhum código de outro aplicativo é importado. Nenhuma URL
 de gateway/transportadora, token de cartão, chave de API ou webhook é
 registrado.

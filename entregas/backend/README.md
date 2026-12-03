@@ -13,7 +13,7 @@ append-only, comprovante textual, cancelamento e relatórios derivados.
 Identidade, autorização, capacidades, segredos, idempotência de integração,
 auditoria, medição e quota ficam no APLICOM Core.
 
-WEBNETSHOP e CLASSIXMAIL são apenas metadado ou capacidade via Core: nenhum
+WEBNETSHOP é apenas metadado ou capacidade via Core: nenhum
 código de outro aplicativo é importado. Nenhuma URL de transportadora, chave de
 rastreio, token de API ou webhook é registrado. O campo `reference` da entrega é
 opaco: não interpreta pedido de outro aplicativo.

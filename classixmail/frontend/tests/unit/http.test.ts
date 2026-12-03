@@ -13,21 +13,21 @@ describe('cliente HTTP', () => {
     const fetchImpl = vi.fn(async () => json({ ok: true }));
     const resultado = await requisitar<{ ok: boolean }>({
       baseUrl: 'http://api',
-      path: '/api/v1/classixmail/mailboxes',
+      path: '/api/v1/classixmail/email-accounts',
       method: 'POST',
-      body: { name: 'Principal' },
+      body: { provider: 'gmail' },
       token: 'token-da-sessao',
       traceId: 'rastro-1',
       fetchImpl,
     });
     expect(resultado.ok).toBe(true);
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe('http://api/api/v1/classixmail/mailboxes');
+    expect(url).toBe('http://api/api/v1/classixmail/email-accounts');
     const headers = init.headers as Record<string, string>;
     expect(headers.Authorization).toBe('Bearer token-da-sessao');
     expect(headers['x-trace-id']).toBe('rastro-1');
     expect(headers['Content-Type']).toBe('application/json');
-    expect(init.body).toBe('{"name":"Principal"}');
+    expect(init.body).toBe('{"provider":"gmail"}');
   });
 
   it('não envia cabeçalho de autorização sem token', async () => {

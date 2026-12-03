@@ -407,11 +407,13 @@ npm test
 
 A suíte do backend sobe o Core real na porta 55437 e aponta `APLICOM_CORE_URL`
 para ela em `tests/setup.ts`. O seed do Core registra o app, o vínculo com os dois
-tenants, a credencial, a permissão e a quota de `email.send` para o CLASSIXMAIL.
-As rotas de domínio, template, campanha, destinatário e envio validam o JWT pelo
-JWKS do Core; `/health` é pública. Domínio exige `actor` e `evidence`, template
-exige aprovação, e `opt_out` exclui o destinatário do lote. Cada envio grava
-`execution_id`, `trace_id` e versão do conector devolvidos pelo Core.
+tenants e a credencial de máquina `classixmail.empresa-a`. O CLASSIXMAIL **não
+envia e não recebe e-mail**: não há permissão, `appCapability` nem quota de
+`email.send`; a credencial fica reservada ao futuro cliente de
+`email.inbox_sync`. As rotas do arquivador validam o JWT pelo JWKS do Core e
+`/health` é pública. `POST /email-accounts/:id/sync` responde
+`403 CAPABILITY_NOT_PUBLISHED` em `onRequest`, antes de auth, corpo, Core ou
+banco.
 
 ```powershell
 cd 'D:\Aplicom\APLICOM ERL\classixmail\frontend'
@@ -426,14 +428,16 @@ npm test
 ```
 
 O E2E do frontend sobe o Core na porta 55439 e o backend do CLASSIXMAIL na 55440,
-faz login com MFA e percorre caixa, domínio, template, campanha, agendamento,
-envio e opt-out. Antes de rodar, aplique as migrações do banco
-`aplicom_classixmail` e exporte as variáveis do cluster de teste (item 10).
-Execute as suítes em sequência: todas usam o mesmo cluster na porta 55432 e
-truncam tabelas. **Nunca** aponte para produção.
+faz login real com MFA e percorre contas, classificações, etiqueta manual, cópia
+fiel `.eml`, anexos, o gate `403` da sincronização e a revogação de sessão no
+Core. Antes de rodar, aplique as migrações do banco `aplicom_classixmail` e
+exporte as variáveis do cluster de teste (item 10). Execute as suítes em
+sequência: todas usam o mesmo cluster na porta 55432 e truncam tabelas.
+**Nunca** aponte para produção.
 
-Resultado obtido: backend **9/9 testes E2E** e frontend **35/35** (34 unitários e
-1 E2E com Core e CLASSIXMAIL reais), `typecheck`/`build` aprovados e validador
+Resultado obtido após o corte da Etapa C: backend **57/57** (E2E do arquivador +
+guardas de retenção e de corte) e frontend **43/43** (42 unitários e 1 E2E com
+Core e CLASSIXMAIL reais), `typecheck`/`build` aprovados e validador
 `APLICOM_V1` com 0 violações e 0 não verificáveis.
 
 ## 15. APLICOM CLASSIXPAY — fatia fail-closed
@@ -840,7 +844,7 @@ Nona fatia vertical, com banco `aplicom_webnetshop`, role `webnetshop_app` sem
 produtos com publicação controlada, variantes, preços com vigência, carrinho por
 sessão, checkout atômico/idempotente, pedido `pending_payment`, cancelamento e
 devolução com estoque compensatório, opções de entrega locais e relatórios de venda
-ficam no backend. CLASSIXPAY, APLICOM ENTREGAS, CLASSIXMAIL e CONVENS são apenas
+ficam no backend. CLASSIXPAY, APLICOM ENTREGAS e CONVENS são apenas
 metadado/capacidade via Core, sem import de código entre aplicativos.
 
 ```powershell
@@ -895,7 +899,7 @@ prefixo de CEP, opções locais, veículos com placa convertida para Mercosul,
 entregadores, rotas com reserva sem sobreposição sob `FOR UPDATE`, paradas
 ordenadas, entregas idempotentes com referência opaca, checkpoints append-only,
 comprovante textual, cancelamento que libera atribuição e relatórios ficam no
-backend. WEBNETSHOP e CLASSIXMAIL são apenas metadado/capacidade via Core, sem
+backend. WEBNETSHOP é apenas metadado/capacidade via Core, sem
 import de código entre aplicativos.
 
 ```powershell

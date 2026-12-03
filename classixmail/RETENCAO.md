@@ -1,6 +1,6 @@
 # Manifesto de retenção — APLICOM CLASSIXMAIL
 
-**Status:** congelamento pré-corte. Nenhum arquivo de produção foi apagado.
+**Status:** corte da Etapa C aplicado; base do arquivador preservada.
 **Baseline de código:** `544d621` (`CLASSIXMAIL: arquivador multi-conta com copia fiel e etiqueta editavel`).
 **Tag local de rollback:** `classixmail-pre-corte-544d621`.
 **Escopo:** backend, frontend, migrações, testes e vínculos do CLASSIXMAIL no ecossistema.
@@ -71,9 +71,9 @@ que a lista branca não desapareceu.
 | Registro, vínculo e credencial de máquina do CLASSIXMAIL no seed do Core | A credencial será usada pelo futuro sync. |
 | Helpers de outbox de `@aplicom/base` | Compartilhados por outros aplicativos; só a cópia local do CLASSIXMAIL sai. |
 
-## 3. Lista de remoção autorizada na Etapa C
+## 3. Remoção executada na Etapa C
 
-A remoção só ocorre depois da UI nova e dos testes novos verdes.
+A remoção ocorreu depois da UI nova e dos testes novos verdes.
 
 | Item | Prova de que não é base futura |
 |---|---|
@@ -82,10 +82,10 @@ A remoção só ocorre depois da UI nova e dos testes novos verdes.
 | `src/domain/mailboxes.ts` | Caixa de envio substituída por `email_accounts`. |
 | `src/domain/templates.ts` | O arquivador guarda o `.eml` original e não redige template. |
 | `src/outbox/email.ts` | Outbox local exclusivo de `email.send`. |
-| Partes de envio de `src/core/client.ts` | Remover apenas `enviarEmail` e o contrato de envio; preservar token/cache de máquina. |
+| Partes de envio de `src/core/client.ts` | Removidos `enviarEmail` e o contrato de envio; token/cache de máquina preservados. |
 | 16 rotas legadas de `src/server/routes.ts` | Caixas, domínios, templates, campanhas, destinatários e envio. |
 | Tabelas `mailboxes`, `domains`, `templates`, `campaigns`, `recipients`, `sends`, `email_outbox` em `src/db/schema.ts` | Todas pertencem ao contrato de campanha/envio. |
-| `tests/e2e/classixmail.test.ts` | 9 testes de campanha; migrar antes os casos de health e isolamento entre tenants. |
+| `tests/e2e/classixmail.test.ts` | 9 testes de campanha; health e isolamento entre tenants migrados para `arquivador.test.ts`. |
 | Telas, handlers e testes de campanha do frontend | Substituídos pela UI do arquivador. |
 | Permissão, `appCapability` e quota de `email.send` do CLASSIXMAIL no seed do Core | O app não envia mais; manter app, vínculo e credencial. |
 
@@ -95,24 +95,41 @@ A remoção só ocorre depois da UI nova e dos testes novos verdes.
 |---|---|
 | `email.event_ingest` | Sem consumidor no repositório, mas previsto na SPEC como opcional. Não remover sem decisão de escopo. |
 | `classixmailClientId` no retorno do seed | Pode ser usado pelo teste futuro de sync. |
-| `email_outbox` de outros aplicativos | Cada aplicativo tem sua própria cópia; só a do CLASSIXMAIL será dropada. |
+| `email_outbox` de outros aplicativos | Cada aplicativo tem sua própria cópia; só a do CLASSIXMAIL foi dropada. |
 
 ## 5. Guardas de engenharia
 
 1. **Tag local:** `classixmail-pre-corte-544d621`.
 2. **Teste de retenção:** falha se um arquivo, export, rota, gate, migração ou vínculo da lista branca desaparecer.
 3. **Migração `0004` com aborto por dados:** antes de qualquer `DROP TABLE`, verifica se há registros legados e aborta com mensagem clara. Sem `CASCADE`.
-4. **Prova negativa:** após o corte, buscar `email.send`, `campaigns`, `email_outbox`, `mailboxes` e `recipients` dentro do código do CLASSIXMAIL e confirmar que só restam referências históricas/documentais.
-5. **Prova positiva:** confirmar que `fn_classixmail_immutable`, as cinco tabelas do arquivador e `visual_preferences` continuam no banco.
+4. **Prova negativa:** busca executável em `tests/unit/corte.test.ts` por `email.send`, `campaigns`, `email_outbox`, `mailboxes` e `recipients` dentro do código do CLASSIXMAIL; só restam referências históricas/documentais.
+5. **Prova positiva:** `fn_classixmail_immutable`, as cinco tabelas do arquivador, `visual_preferences` e os dois triggers de imutabilidade seguem no banco de teste.
 6. **Rollback:** tag local e `git reset --hard`; banco só depois de dump/backup.
 
 ## 6. Baseline registrado
 
-| Suíte | Antes da guarda | Com a guarda |
-|---|---:|---:|
-| `classixmail/backend` | 15/15 | 56/56 |
-| `classixmail/frontend` | 40/40 | 40/40 |
-| `aplicom` | 26/26 | 26/26 |
-| `aplicom-core` | 84/84 | 84/84 |
+| Suíte | Antes da guarda | Com a guarda | Depois do corte |
+|---|---:|---:|---:|
+| `classixmail/backend` | 15/15 | 56/56 | 57/57 |
+| `classixmail/frontend` | 40/40 | 40/40 | 43/43 |
+| `aplicom` | 26/26 | 26/26 | 26/26 |
+| `aplicom-core` | 84/84 | 84/84 | 84/84 |
 
 Build do backend e `typecheck`/`build` do frontend aprovados. O Core exige o cluster de teste na porta `55432`; sem `DATABASE_URL`/`DATABASE_ADMIN_URL` ele tenta `5432` e falha por ambiente, não por código.
+
+## 7. Fechamento da Etapa C
+
+- `0004_corte_legado.sql` aplicada no banco de teste: 7 tabelas legadas removidas
+  sem `CASCADE`, com contagem zero antes do `DROP`.
+- Prova positiva no banco: `fn_classixmail_immutable()` presente; tabelas
+  `email_accounts`, `classifications`, `archived_messages`, `attachments`,
+  `message_annotations` e `visual_preferences` presentes; triggers
+  `trg_archived_messages_immutable` e `trg_attachments_immutable` ativos.
+- Prova negativa no código: `email.send`, `enviarEmail`, `/services/execute`,
+  tabelas e rotas de campanha não existem no CLASSIXMAIL; o teste
+  `tests/unit/corte.test.ts` falha se voltarem.
+- Ecossistema: o Core mantém `email.send` no catálogo universal, mas não concede
+  mais permissão, `appCapability` nem cota ao CLASSIXMAIL; app, vínculo e
+  credencial de máquina continuam para o futuro sync.
+- Motor: o perfil do CLASSIXMAIL descreve arquivamento e não há mais arestas de
+  outros aplicativos para ele via Core.

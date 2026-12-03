@@ -170,7 +170,7 @@ describe('renderização da APLICOM ENTREGAS com APLICOM Vision', () => {
     expect(tela).toContain('Executável — demo determinística');
     expect(tela).toContain('APLICOM ENTREGAS');
     expect(tela).toContain('WEBNETSHOP');
-    expect(tela).toContain('CLASSIXMAIL');
+    expect(tela).not.toContain('CLASSIXMAIL');
     expect(tela).toContain('Nenhum segredo de fornecedor');
     expect(renderErro('falha')).toContain('role="alert"');
     expect(renderAviso('concluído')).toContain('role="status"');

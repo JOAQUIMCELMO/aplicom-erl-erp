@@ -9,8 +9,7 @@ export async function resetClassixmailDb(): Promise<void> {
       TRUNCATE TABLE
         attachments, message_annotations, archived_messages,
         classifications, email_accounts,
-        sends, recipients, campaigns, templates, domains, mailboxes,
-        visual_preferences, email_outbox
+        visual_preferences
       RESTART IDENTITY CASCADE
     `);
   } finally {

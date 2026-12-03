@@ -649,6 +649,6 @@ export function renderHomologacao(): string {
           </tr>
         </tbody>
       </table>
-      <p class="${visual.muted}">CLASSIXPAY, APLICOM ENTREGAS, CLASSIXMAIL e CONVENS aparecem somente como metadado/capacidade via APLICOM Core. Nenhum segredo de fornecedor, endereço de webhook, token de cartão ou chave de API é exibido, coletado ou armazenado nesta interface.</p>`)}
+      <p class="${visual.muted}">CLASSIXPAY, APLICOM ENTREGAS e CONVENS aparecem somente como metadado/capacidade via APLICOM Core. Nenhum segredo de fornecedor, endereço de webhook, token de cartão ou chave de API é exibido, coletado ou armazenado nesta interface.</p>`)}
     ${blocoHomologacao()}`;
 }

@@ -111,6 +111,37 @@ afterAll(async () => {
 });
 
 describe('CLASSIXMAIL — arquivador multi-conta', () => {
+  it('expõe health sem token e não expõe mais as rotas de campanha', async () => {
+    const health = await classixmailApp.inject({
+      method: 'GET', url: '/health',
+    });
+    expect(health.statusCode).toBe(200);
+    expect(health.json()).toEqual({ status: 'ok', app: 'APLICOM_CLASSIXMAIL' });
+
+    const semToken = await classixmailApp.inject({
+      method: 'GET', url: `${PREFIXO}/email-accounts`,
+    });
+    expect(semToken.statusCode).toBe(401);
+    expect(semToken.json().error.code).toBe('UNAUTHORIZED');
+
+    for (const [method, rota] of [
+      ['POST', 'mailboxes'],
+      ['GET', 'mailboxes'],
+      ['GET', 'domains'],
+      ['GET', 'templates'],
+      ['GET', 'campaigns'],
+      ['GET', 'recipients'],
+      ['POST', 'campaigns'],
+    ] as const) {
+      const resposta = await classixmailApp.inject({
+        method,
+        url: `${PREFIXO}/${rota}`,
+        headers: auth(tokenA),
+      });
+      expect(resposta.statusCode).toBe(404);
+    }
+  });
+
   it('não envia nem recebe: sincronização responde 403 antes de auth e corpo', async () => {
     const conta = await criarConta('sync-bloqueado');
     const antes = await adminDb.select().from(executions);

@@ -46,7 +46,7 @@ encaminha**.
 
 ## 3. Validação atual
 
-- Backend CLASSIXMAIL: **15/15**, incluindo 6 testes novos do arquivador.
+- Backend CLASSIXMAIL: **57/57** (E2E do arquivador + guardas de retenção e de corte).
 - Bloqueio coberto com e sem token: a resposta é `403` antes de auth e corpo.
 - Cópia fiel coberta por comparação byte a byte e `Content-Type: message/rfc822`.
 - Deduplicação por `(tenant_id, account_id, external_message_id)`.

@@ -41,6 +41,8 @@ const arquivosCongelados = [
   'classixmail/backend/drizzle/0001_preferencias_visuais.sql',
   'classixmail/backend/drizzle/0002_email_outbox.sql',
   'classixmail/backend/drizzle/0003_arquivador.sql',
+  'classixmail/backend/drizzle/0004_corte_legado.sql',
+  'classixmail/backend/tests/unit/corte.test.ts',
   'classixmail/frontend/src/api/http.ts',
   'classixmail/frontend/src/api/classixmail.ts',
   'classixmail/frontend/src/auth/core-auth.ts',

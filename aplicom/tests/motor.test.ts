@@ -74,7 +74,7 @@ describe('base APLICOM — regras universais', () => {
     expect(capacidadeExecutavel('email.send')).toBe(true);
     const dependencias = dependenciasDe('APLICOM_OFICINA');
     expect(dependencias.some((item) =>
-      item.destino === 'APLICOM_CLASSIXMAIL' && item.via === 'core')).toBe(true);
+      item.destino === 'APLICOM_CLASSIXMAIL')).toBe(false);
     expect(dependencias.some((item) =>
       item.destino === 'APLICOM_IAVENDAI' && item.via === 'metadado')).toBe(true);
     expect(dependencias.every((item) => item.via === 'core' || item.via === 'metadado')).toBe(true);
@@ -145,7 +145,7 @@ describe('base APLICOM — regras universais', () => {
     expect(capacidadeExecutavel('email.send')).toBe(true);
     const dependencias = dependenciasDe('APLICOM_ENTREGAS');
     expect(dependencias.some((item) =>
-      item.destino === 'APLICOM_CLASSIXMAIL' && item.via === 'core')).toBe(true);
+      item.destino === 'APLICOM_CLASSIXMAIL')).toBe(false);
     expect(dependencias.every((item) => item.via === 'core' || item.via === 'metadado')).toBe(true);
   });
 
@@ -258,24 +258,25 @@ describe('base APLICOM — regras universais', () => {
     expect(capacidadeExecutavel('email.send')).toBe(true);
     const dependencias = dependenciasDe('APLICOM_CONVENS');
     expect(dependencias.some((item) => item.destino === 'APLICOM_RCAFACIL' && item.via === 'metadado')).toBe(true);
-    expect(dependencias.some((item) => item.destino === 'APLICOM_CLASSIXMAIL' && item.via === 'core')).toBe(true);
+    expect(dependencias.some((item) => item.destino === 'APLICOM_CLASSIXMAIL')).toBe(false);
     expect(dependencias.some((item) => item.destino === 'APLICOM_CLASSIXPAY' && item.via === 'core')).toBe(true);
     expect(dependencias.every((item) => item.via === 'core' || item.via === 'metadado')).toBe(true);
   });
 
   it('isola as particularidades do CLASSIXMAIL no backend próprio', () => {
     const perfil = obterPerfil('APLICOM_CLASSIXMAIL');
-    expect(perfil?.publico).toContain('campanhas de e-mail');
+    expect(perfil?.publico).toContain('arquivam e classificam e-mails');
     expect(perfil?.fatiasBase).toContain('capacidades');
     expect(perfil?.particularidades.map((item) => item.nome)).toEqual([
-      'Caixas e domínios',
-      'Templates versionados',
-      'Campanhas e destinatários',
-      'Registro de envios',
+      'Contas conectadas',
+      'Cópia fiel imutável',
+      'Etiqueta e classificação',
+      'Sincronização homologada',
     ]);
     expect(particularidadesIsoladas('APLICOM_CLASSIXMAIL')).toBe(true);
     expect(usaSegundoBackend('APLICOM_CLASSIXMAIL')).toBe(true);
     expect(capacidadeExecutavel('email.inbox_sync')).toBe(false);
+    expect(dependenciasDe('APLICOM_CLASSIXMAIL')).toEqual([]);
   });
 
   it('mantém CLASSIXPAY fail-closed até a homologação de pagamentos', () => {

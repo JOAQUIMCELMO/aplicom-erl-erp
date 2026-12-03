@@ -1,4 +1,3 @@
-import type { ExecuteResponse } from '@aplicom/base';
 import { config } from '../config.js';
 import { AppError } from '../errors.js';
 
@@ -6,10 +5,14 @@ import { AppError } from '../errors.js';
  * Único caminho do CLASSIXMAIL até uma capacidade universal. O token de máquina
  * é obtido no Core com client_credentials; nenhuma chave de fornecedor chega ao
  * CLASSIXMAIL e nenhuma URL de provedor é conhecida aqui.
+ *
+ * O CLASSIXMAIL não envia e-mail. Esta credencial fica preservada para o futuro
+ * cliente de `email.inbox_sync`; enquanto a capacidade não for homologada, a
+ * rota de sincronização responde 403 antes de chegar aqui.
  */
 let tokenCache: { valor: string; exp: number } | null = null;
 
-async function tokenDaMaquina(): Promise<string> {
+export async function tokenDaMaquina(): Promise<string> {
   if (tokenCache && tokenCache.exp > Math.floor(Date.now() / 1000) + 60) {
     return tokenCache.valor;
   }
@@ -38,65 +41,6 @@ async function tokenDaMaquina(): Promise<string> {
     exp: typeof carga.exp === 'number' ? carga.exp : 0,
   };
   return tokenCache.valor;
-}
-
-export interface EnvioEmailResultado {
-  execution_id: string;
-  trace_id: string;
-  connector_version: string | null;
-}
-
-export async function enviarEmail(params: {
-  recipient: string;
-  subject: string;
-  message: string;
-  idempotencyKey: string;
-  traceId: string;
-}): Promise<EnvioEmailResultado> {
-  const resposta = await fetch(`${config.coreUrl}/api/v1/services/execute`, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      authorization: `Bearer ${await tokenDaMaquina()}`,
-      'idempotency-key': params.idempotencyKey,
-      'x-trace-id': params.traceId,
-    },
-    body: JSON.stringify({
-      capability: 'email.send',
-      application_id: config.appCode,
-      parameters: {
-        recipient: params.recipient,
-        subject: params.subject.slice(0, 200),
-        message: params.message.slice(0, 4096),
-      },
-    }),
-  });
-
-  if (!resposta.ok) {
-    throw new AppError(
-      'CONNECTOR_UNAVAILABLE',
-      'O APLICOM Core não concluiu o envio solicitado.',
-    );
-  }
-
-  const corpo = (await resposta.json()) as ExecuteResponse;
-  if (
-    corpo.success !== true ||
-    corpo.status !== 'completed' ||
-    corpo.error !== null ||
-    typeof corpo.execution_id !== 'string'
-  ) {
-    throw new AppError(
-      'CONNECTOR_UNAVAILABLE',
-      'O APLICOM Core não concluiu o envio solicitado.',
-    );
-  }
-
-  return {
-    execution_id: corpo.execution_id,
-    trace_id: corpo.trace_id,
-    connector_version: corpo.connector_version,
-  };
 }
 
 /** Invalidado em testes para evitar token em cache entre suítes. */

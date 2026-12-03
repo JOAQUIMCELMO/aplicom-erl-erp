@@ -29,7 +29,6 @@ A base declara as relações do CONVENS, mas nenhum código de outro app é impo
 | Destino | Tipo | Via |
 |---|---|---|
 | APLICOM RCAFácil | `dominio` | `metadado` — vínculo declarativo de oportunidades |
-| APLICOM CLASSIXMAIL | `capacidade` | `core` — confirmações por e-mail |
 | APLICOM CLASSIXPAY | `capacidade` | `core` — cobrança de pedidos da conversa (a homologar) |
 | WEBNETSHOP | `capacidade` | `core` — atendimento e compra via conversa |
 

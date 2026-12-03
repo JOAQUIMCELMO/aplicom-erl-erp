@@ -21,9 +21,11 @@ do Core (`jose`) e `app_id` é conferido com `codigoCanonicoAplicativo`.
 `onRequest`, antes de autenticação, corpo, Core ou banco. Não existe rota que
 simule mensagem recebida, provedor ou evento externo.
 
-> A fatia anterior de caixas, domínios, templates, campanhas e `email.send`
-> continua no código apenas como legado de migração. Ela não faz parte do
-> produto, não deve receber novos usos e será removida em etapa própria.
+> O legado de caixas, domínios, templates, campanhas, destinatários, envios e
+> `email.send` foi removido na Etapa C. A migração
+> `drizzle/0004_corte_legado.sql` aborta se ainda houver dados nas tabelas
+> antigas e só então as remove, sem `CASCADE`. A credencial de máquina do
+> CLASSIXMAIL continua no Core para o futuro cliente de `email.inbox_sync`.
 
 ## Banco
 
@@ -41,9 +43,11 @@ transação.
 | `attachments` | Anexos imutáveis com hash e conteúdo |
 | `message_annotations` | Etiqueta curta e editável, separada do original |
 
-A migração nova é `drizzle/0003_arquivador.sql`. Ela usa o trigger
+A migração do arquivador é `drizzle/0003_arquivador.sql`. Ela usa o trigger
 `fn_classixmail_immutable()` já existente para bloquear `UPDATE` e `DELETE` em
-`archived_messages` e `attachments`.
+`archived_messages` e `attachments`. A migração `0004_corte_legado.sql` remove
+as tabelas de campanha/envio com guarda de dados e prova, ao final, que a função
+e as tabelas do arquivador continuam presentes.
 
 ## Preparação
 
@@ -100,4 +104,8 @@ Suíte E2E com Core real (JWKS via HTTP na porta 55437, inject para as demais
 chamadas), banco Core em 55432 e banco CLASSIXMAIL separado. Cobre contas,
 classificação por regra, fallback `Diversos`, cópia fiel byte a byte, anexos,
 deduplicação, edição de etiqueta, propagação de renomeação, isolamento entre
-tenants e o bloqueio `403` antes da autenticação.
+tenants, o bloqueio `403` antes da autenticação e a ausência das rotas legadas.
+
+Os testes unitários `retencao.test.ts` e `corte.test.ts` congelam,
+respectivamente, o que precisa ficar e o que precisa ter saído. Eles falham se
+alguém reintroduzir campanha/envio ou apagar uma base do arquivador.

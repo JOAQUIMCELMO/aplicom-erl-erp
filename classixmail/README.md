@@ -35,8 +35,18 @@ e nenhum segredo existe no frontend.
   de autenticação, corpo, Core ou banco.
 - RLS `ENABLE` + `FORCE`, policy `p_tenant` e `GRANT` à role `classixmail_app`.
 
-A interface do arquivador e a remoção física do legado de campanhas são as
-etapas seguintes. O legado existente não deve receber novos usos.
+## Etapas concluídas
+
+- **A — congelar e provar:** `RETENCAO.md` e `tests/unit/retencao.test.ts`
+  congelam a base do arquivador antes de qualquer corte.
+- **B — UI nova:** o frontend consome somente as rotas do arquivador.
+- **C — corte do legado:** caixas, domínios, templates, campanhas, destinatários,
+  envios e outbox de `email.send` foram removidos. A migração
+  `0004_corte_legado.sql` aborta se houver dados e preserva a função de
+  imutabilidade e as tabelas do acervo. `tests/unit/corte.test.ts` prova a
+  remoção e a coerência do ecossistema.
+- **D — decisão separada:** `email.event_ingest` continua no catálogo universal
+  como `a_homologar`, sem consumidor no CLASSIXMAIL.
 
 ## Backend
 

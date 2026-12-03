@@ -168,10 +168,10 @@ describe('renderização — apenas APLICOM Vision', () => {
     expect(pedidos).toContain('240,00');
   });
 
-  it('integrações declaram as três dependências sem mostrar credencial', () => {
+  it('integrações declaram as dependências sem mostrar credencial', () => {
     const html = renderIntegracoes();
     expect(html).toContain('RCAFácil');
-    expect(html).toContain('CLASSIXMAIL');
+    expect(html).not.toContain('CLASSIXMAIL');
     expect(html).toContain('CLASSIXPAY');
     expect(html).toContain('A HOMOLOGAR');
     expect(html).toContain('Nenhuma credencial é exibida');

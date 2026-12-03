@@ -617,6 +617,6 @@ export function renderHomologacao(): string {
           </tr>
         </tbody>
       </table>
-      <p class="${visual.muted}">WEBNETSHOP e CLASSIXMAIL aparecem somente como metadado/capacidade via APLICOM Core. Nenhuma chave de transportadora, endereço de webhook, token de rastreio ou chave de API é exibido, coletado ou armazenado nesta interface.</p>`)}
+      <p class="${visual.muted}">WEBNETSHOP aparece somente como metadado/capacidade via APLICOM Core. Nenhuma chave de transportadora, endereço de webhook, token de rastreio ou chave de API é exibido, coletado ou armazenado nesta interface.</p>`)}
     ${blocoHomologacao()}`;
 }

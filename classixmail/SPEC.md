@@ -37,11 +37,11 @@ O CLASSIXMAIL guarda apenas `secret_ref`. A credencial real da conta permanece
 exclusivamente no `secret-provider.ts` do Core. Nenhuma senha, token de provedor
 ou URL privada de fornecedor entra no banco, no navegador ou no repositório.
 
-> **Legado em remoção:** a fatia anterior de caixas, domínios, templates,
-> campanhas e `email.send` não faz parte do alvo deste produto. Ela permanece
-> apenas como código de migração e não deve receber novas telas, novos usos ou
-> novos testes de envio. A remoção completa é etapa seguinte, separada da
-> entrada em produção do arquivador.
+> **Legado removido:** a fatia anterior de caixas, domínios, templates,
+> campanhas e `email.send` saiu na Etapa C. A migração
+> `0004_corte_legado.sql` aborta se ainda houver dados nas tabelas antigas e as
+> remove sem `CASCADE`, preservando `fn_classixmail_immutable()` e as tabelas do
+> arquivador. O teste `corte.test.ts` impede a reintrodução.
 
 ## 3. Conceitos e dados
 
@@ -149,7 +149,7 @@ regras de classificação/etiqueta, rotas de contas, classificações, mensagens
 `email.inbox_sync`. A suíte E2E cobre o bloqueio, a cópia fiel, deduplicação,
 edição de etiqueta, propagação de renomeação e isolamento entre tenants.
 
-A interface do arquivador, a remoção física do legado de campanhas e a
-homologação ERL de `email.inbox_sync` são as etapas seguintes. Enquanto a
-capacidade não for homologada, nenhuma conta é lida e nenhuma mensagem real é
-arquivada.
+Etapas A, B e C concluídas: retenção provada antes do corte, frontend do
+arquivador e remoção física do legado de campanhas. A homologação ERL de
+`email.inbox_sync` é a etapa seguinte. Enquanto a capacidade não for homologada,
+nenhuma conta é lida e nenhuma mensagem real é arquivada.

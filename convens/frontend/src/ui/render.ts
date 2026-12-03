@@ -564,12 +564,6 @@ export function renderIntegracoes(): string {
             <td>Vínculo referencial; nenhuma chamada ao RCAFácil é feita.</td>
           </tr>
           <tr>
-            <td>CLASSIXMAIL</td>
-            <td>Capacidade via APLICOM Core: email.send</td>
-            <td>${badge('Publicada — demo determinística', 'success')}</td>
-            <td>Execução registrada com execution_id e trace_id.</td>
-          </tr>
-          <tr>
             <td>CLASSIXPAY</td>
             <td>Capacidade via APLICOM Core: payment.charge</td>
             <td>${badge('A HOMOLOGAR', 'warning')}</td>

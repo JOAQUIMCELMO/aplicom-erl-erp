@@ -17,7 +17,7 @@ credencial de cartão, chave de API, webhook ou token de fornecedor**.
 | `shipping.quote` — cotação com transportadora | APLICOM Core — **A HOMOLOGAR** |
 | Identidade pública e token da pessoa | Core (token) e Vision (padrão visual) |
 | Aparência, grid, shell e regras de conformidade | APLICOM Vision |
-| CLASSIXPAY, APLICOM ENTREGAS, CLASSIXMAIL e CONVENS | Apenas metadado/capacidade via Core — nenhum import de código |
+| CLASSIXPAY, APLICOM ENTREGAS e CONVENS | Apenas metadado/capacidade via Core — nenhum import de código |
 | Este pacote | Somente telas, eventos, formatação local de centavos e apresentação do que a API devolve |
 
 **Aviso obrigatório e permanente em login, MFA, shell e todas as telas:**

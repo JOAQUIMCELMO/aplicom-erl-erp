@@ -54,7 +54,7 @@ export const PERFIS_APLICATIVOS: readonly PerfilAplicativo[] = [
   },
   {
     codigo: 'APLICOM_CLASSIXMAIL',
-    publico: 'Empresas que gerenciam caixas, domínios, templates e campanhas de e-mail',
+    publico: 'Empresas que arquivam e classificam e-mails de várias contas',
     fatiasBase: [
       'identidade',
       'tenant',
@@ -66,10 +66,10 @@ export const PERFIS_APLICATIVOS: readonly PerfilAplicativo[] = [
       'regras_universais',
     ],
     particularidades: [
-      { nome: 'Caixas e domínios', isolamento: 'backend_do_aplicativo', descricao: 'Caixas por tenant e verificação interna de domínio antes do envio.' },
-      { nome: 'Templates versionados', isolamento: 'backend_do_aplicativo', descricao: 'Modelos versionados com aprovação interna e variáveis permitidas.' },
-      { nome: 'Campanhas e destinatários', isolamento: 'backend_do_aplicativo', descricao: 'Agendamento, lotes e preferências de opt-out por tenant.' },
-      { nome: 'Registro de envios', isolamento: 'backend_do_aplicativo', descricao: 'execution_id e trace_id devolvidos pelo Core; nenhuma credencial de provedor.' },
+      { nome: 'Contas conectadas', isolamento: 'backend_do_aplicativo', descricao: 'Referência de conta por tenant; o segredo real fica no Core e o aplicativo guarda só secret_ref.' },
+      { nome: 'Cópia fiel imutável', isolamento: 'backend_do_aplicativo', descricao: 'Mensagem original e anexos guardados byte a byte, sem edição ou reenvio.' },
+      { nome: 'Etiqueta e classificação', isolamento: 'backend_do_aplicativo', descricao: 'Etiqueta curta, origem social e responsável em camada editável; regras por fábrica/pessoa com fallback Diversos.' },
+      { nome: 'Sincronização homologada', isolamento: 'backend_do_aplicativo', descricao: 'Leitura de caixa depende de email.inbox_sync aprovada; enquanto isso a rota do aplicativo responde 403 fail-closed.' },
     ],
     backendProprio: true,
     bancoProprio: true,

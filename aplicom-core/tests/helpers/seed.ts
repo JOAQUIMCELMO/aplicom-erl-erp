@@ -268,12 +268,6 @@ export async function seedFase1() {
     },
     {
       tenantId: empresaA.id,
-      appId: classixmail.id,
-      capabilityId: capability.id,
-      grantedBy: classixmail.id,
-    },
-    {
-      tenantId: empresaA.id,
       appId: classixpay.id,
       capabilityId: capability.id,
       grantedBy: classixpay.id,
@@ -324,7 +318,6 @@ export async function seedFase1() {
 
   await adminDb.insert(appCapabilities).values([
     { appId: rcafacil.id, capabilityId: capability.id },
-    { appId: classixmail.id, capabilityId: capability.id },
     { appId: classixpay.id, capabilityId: capability.id },
     { appId: convens.id, capabilityId: capability.id },
     { appId: classixquesty.id, capabilityId: capability.id },
@@ -340,14 +333,6 @@ export async function seedFase1() {
     {
       tenantId: empresaA.id,
       appId: rcafacil.id,
-      capabilityId: capability.id,
-      windowStart: janela.inicio,
-      windowEnd: janela.fim,
-      used: 0,
-    },
-    {
-      tenantId: empresaA.id,
-      appId: classixmail.id,
       capabilityId: capability.id,
       windowStart: janela.inicio,
       windowEnd: janela.fim,

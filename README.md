@@ -104,7 +104,8 @@ tenant. A credencial real permanece no Core; o aplicativo guarda apenas
 `email.inbox_sync` permanece **a homologar**: a rota de sincronização responde
 `403 CAPABILITY_NOT_PUBLISHED` em `onRequest`, antes de autenticação, corpo,
 Core ou banco. A fatia antiga de caixas, domínios, templates, campanhas e
-`email.send` é legado em remoção e não deve receber novos usos. Ver
+`email.send` foi removida na Etapa C; a migração `0004` aborta se ainda houver
+dados e preserva a função de imutabilidade e as tabelas do acervo. Ver
 [`classixmail/README.md`](./classixmail/README.md).
 
 O frontend faz login e MFA pelo Core e usa somente componentes do APLICOM Vision;
@@ -238,7 +239,7 @@ como `pending_payment`. Cancelamento e devolução aprovada devolvem estoque por
 movimento compensatório. Opções de entrega são cadastradas pelo próprio tenant,
 sem transportadora; vendas são agregadas por período, produto e canal. Tudo fica
 em `aplicom_webnetshop`, com role `webnetshop_app` sem `BYPASSRLS` e RLS por
-tenant. CLASSIXPAY, ENTREGAS, CLASSIXMAIL e CONVENS são apenas metadado/capacidade
+tenant. CLASSIXPAY, ENTREGAS e CONVENS são apenas metadado/capacidade
 via Core, sem importação de código.
 
 `payment.charge`, `payment.refund` e `shipping.quote` permanecem **a homologar**
@@ -262,7 +263,7 @@ janela sem sobreposição sob `FOR UPDATE`, paradas ordenadas, pedidos idempoten
 com referência opaca, checkpoints append-only, comprovante com metadado no
 backend, cancelamento que libera a atribuição e relatórios por período, status e
 zona. Tudo fica em `aplicom_entregas`, com role `entregas_app` sem `BYPASSRLS` e
-RLS por tenant. WEBNETSHOP e CLASSIXMAIL são apenas metadado/capacidade via Core,
+RLS por tenant. WEBNETSHOP é apenas metadado/capacidade via Core,
 sem importação de código.
 
 `shipping.quote` e `tracking.query` permanecem **a homologar** (D17): as rotas
