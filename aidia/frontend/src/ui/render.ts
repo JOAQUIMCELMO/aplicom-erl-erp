@@ -341,11 +341,13 @@ export function renderProtocolos(painel: PainelProtocolos | null): string {
       <h2 class="cm-heading">Protocolos de controle das ações</h2>
       <div class="cm-alert cm-alert--info">
         ${texto(painel.primario)} é a regra primária: antes de qualquer ação, a IA obedece
-        às diretivas do AIDIA (EI DI EI). Nenhum código autoriza burlar a homologação ERL,
-        gravar segredo local ou estimar custo.
+        às diretivas do AIDIA (EI DI EI). No modo ${texto(painel.ativacao?.modo ?? 'STANDBY_FIRST')},
+        nenhuma ação começa sozinha: toda gravação exige gatilho e confirmação prévia, e
+        eventos encerrados são registrados sem modelo generativo. Nenhum código autoriza
+        burlar a homologação ERL, gravar segredo local ou estimar custo.
       </div>
       <table class="cm-table">
-        <caption class="cm-muted">Códigos executáveis, da regra primária ao ciclo de decisão</caption>
+        <caption class="cm-muted">Cinco códigos executáveis, da regra primária ao fechamento</caption>
         <thead><tr>
           <th scope="col">#</th><th scope="col">Código</th><th scope="col">Expansão</th>
           <th scope="col">Função</th><th scope="col">Controle executado</th><th scope="col">Adaptação ERL</th>

@@ -7,7 +7,7 @@ Padrão obrigatório: `APLICOM_V1`. Todo design e layout vêm de `@aplicom/visio
 - Login e MFA são feitos no APLICOM Core. O token fica em `sessionStorage`; nenhuma credencial de provedor ou de máquina vive no navegador.
 - O cliente HTTP consome somente `/api/v1/aidia`.
 - Telas: catálogo de planos, painel de consumo, FinOps, Evals, Limites, Homologação e Protocolos.
-- A aba Protocolos exibe os oito códigos de controle (`OBDC` → `OODA`) com `OBDC` destacado como regra primária; a listagem vem de `GET /api/v1/aidia/protocolos`.
+- A aba Protocolos exibe os cinco códigos de controle (`OBDC` → `EEEE`) com `OBDC` destacado como regra primária e o modo `STANDBY_FIRST`; a listagem vem de `GET /api/v1/aidia/protocolos`.
 - Capacidades a homologar aparecem como bloqueadas. Nenhum modelo é apresentado como disponível sem homologação ERL.
 - Custos são exibidos exatamente como devolvidos pelo Core; quando ausentes, a tela mostra “não informado pelo Core”.
 - Nenhuma chamada externa, nenhum catálogo de terceiros e nenhuma chave de IA.

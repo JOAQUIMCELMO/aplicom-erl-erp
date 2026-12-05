@@ -29,12 +29,16 @@ describe('AIDIA frontend — renderização APLICOM_V1', () => {
     expect(html).toContain('homologação ERL');
   });
 
-  it('lista os oito protocolos com OBDC em destaque, sem estilo inline', () => {
-    const codigos = ['OBDC', 'OOOO', 'AAAA', 'PPPP', 'EEEE', 'CCCC', 'IIII', 'OODA'];
+  it('lista os cinco protocolos com OBDC em destaque e STANDBY_FIRST, sem estilo inline', () => {
+    const codigos = ['OBDC', 'IIII', 'PPPP', 'OODA', 'EEEE'];
     const html = renderProtocolos({
       primario: 'OBDC',
+      ativacao: {
+        modo: 'STANDBY_FIRST', ativacaoEspontanea: false, gatilhoObrigatorio: true,
+        confirmacaoParaGravacao: true, eventosEncerradosSemModelo: true,
+      },
       protocolos: codigos.map((codigo, ordem) => ({
-        codigo, ordem: ordem + 1, expansao: 'Olhar · Observar · Orientar · Otimizar',
+        codigo, ordem: ordem + 1, expansao: 'Observar · Orientar · Decidir · Agir',
         funcao: 'Função de controle.', mecanismo: 'Mecanismo executado.',
         adaptacaoErl: null,
       })),
@@ -42,6 +46,8 @@ describe('AIDIA frontend — renderização APLICOM_V1', () => {
 
     expect(html).toContain('Protocolos de controle das ações');
     expect(html).toContain('cm-badge--success">OBDC<');
+    expect(html).toContain('STANDBY_FIRST');
+    expect(html).toContain('gatilho e confirmação');
     expect(html).toContain('<caption class="cm-muted">');
     expect(html).toContain('scope="col">Código');
     for (const codigo of codigos) expect(html).toContain(`>${codigo}</span>`);

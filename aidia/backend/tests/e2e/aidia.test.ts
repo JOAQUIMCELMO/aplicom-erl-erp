@@ -436,18 +436,24 @@ describe('APLICOM AIDIA — fatia vertical com Core real', () => {
     )));
   });
 
-  it('publica os oito protocolos e OBDC bloqueia desvio de identidade antes de qualquer efeito', async () => {
+  it('publica os cinco protocolos e OBDC bloqueia desvio de identidade antes de qualquer efeito', async () => {
     const resposta = await get(`${PREFIXO}/protocolos`);
     expect(resposta.statusCode).toBe(200);
     const corpo = resposta.json() as {
       primario: string;
+      ativacao: { modo: string; ativacaoEspontanea: boolean; confirmacaoParaGravacao: boolean };
       protocolos: { codigo: string; ordem: number; funcao: string; mecanismo: string }[];
     };
     expect(corpo.primario).toBe('OBDC');
+    expect(corpo.ativacao).toMatchObject({
+      modo: 'STANDBY_FIRST',
+      ativacaoEspontanea: false,
+      confirmacaoParaGravacao: true,
+    });
     expect(corpo.protocolos.map((p) => p.codigo)).toEqual([
-      'OBDC', 'OOOO', 'AAAA', 'PPPP', 'EEEE', 'CCCC', 'IIII', 'OODA',
+      'OBDC', 'IIII', 'PPPP', 'OODA', 'EEEE',
     ]);
-    expect(corpo.protocolos).toHaveLength(8);
+    expect(corpo.protocolos).toHaveLength(5);
     expect(corpo.protocolos[0].funcao).toContain('submissão');
 
     const semToken = await aidiaApp.inject({ method: 'GET', url: `${PREFIXO}/protocolos` });

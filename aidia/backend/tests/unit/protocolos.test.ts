@@ -1,28 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import {
   CABECALHOS_PROIBIDOS,
+  MODO_ATIVACAO,
   ORDEM_PROTOCOLOS,
+  POLITICA_ATIVACAO,
   PROTOCOLOS_CONTROLE,
   codigoProtocoloValido,
   exigirObedencia,
   listarProtocolos,
+  modoAtivacao,
   protocoloPrimario,
 } from '../../src/core/protocolos.js';
 
 describe('protocolos de controle AIDIA', () => {
-  it('coloca OBDC no topo e preserva a ordem dos oito códigos', () => {
-    expect(ORDEM_PROTOCOLOS).toEqual([
-      'OBDC',
-      'OOOO',
-      'AAAA',
-      'PPPP',
-      'EEEE',
-      'CCCC',
-      'IIII',
-      'OODA',
-    ]);
+  it('coloca OBDC no topo e preserva a ordem fixa dos cinco códigos', () => {
+    expect(ORDEM_PROTOCOLOS).toEqual(['OBDC', 'IIII', 'PPPP', 'OODA', 'EEEE']);
     expect(protocoloPrimario()).toBe('OBDC');
-    expect(PROTOCOLOS_CONTROLE).toHaveLength(8);
+    expect(PROTOCOLOS_CONTROLE).toHaveLength(5);
   });
 
   it('define expansão, função e mecanismo executável para cada código', () => {
@@ -35,12 +29,28 @@ describe('protocolos de controle AIDIA', () => {
     }
   });
 
-  it('reconhece somente os oito códigos normativos', () => {
+  it('reconhece somente os cinco códigos vigentes', () => {
     expect(codigoProtocoloValido('OBDC')).toBe(true);
     expect(codigoProtocoloValido('OODA')).toBe(true);
+    expect(codigoProtocoloValido('EEEE')).toBe(true);
+    for (const removido of ['OOOO', 'AAAA', 'MMMM', 'CCCC', 'RRRR', 'ODSO']) {
+      expect(codigoProtocoloValido(removido)).toBe(false);
+    }
     expect(codigoProtocoloValido('GHST')).toBe(false);
     expect(codigoProtocoloValido('L99')).toBe(false);
     expect(codigoProtocoloValido('')).toBe(false);
+  });
+
+  it('opera em STANDBY_FIRST: sem ativação espontânea e com confirmação para gravar', () => {
+    expect(MODO_ATIVACAO).toBe('STANDBY_FIRST');
+    expect(modoAtivacao()).toBe('STANDBY_FIRST');
+    expect(POLITICA_ATIVACAO).toEqual({
+      modo: 'STANDBY_FIRST',
+      ativacaoEspontanea: false,
+      gatilhoObrigatorio: true,
+      confirmacaoParaGravacao: true,
+      eventosEncerradosSemModelo: true,
+    });
   });
 
   it('registra as adaptações ERL que impedem Vault, ML local, cache e promoção', () => {

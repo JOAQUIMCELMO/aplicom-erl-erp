@@ -73,7 +73,11 @@ function clienteFalso(): ClienteAidia {
     })),
     protocolos: vi.fn(async () => ({
       primario: 'OBDC',
-      protocolos: ['OBDC', 'OOOO', 'AAAA', 'PPPP', 'EEEE', 'CCCC', 'IIII', 'OODA'].map(
+      ativacao: {
+        modo: 'STANDBY_FIRST', ativacaoEspontanea: false, gatilhoObrigatorio: true,
+        confirmacaoParaGravacao: true, eventosEncerradosSemModelo: true,
+      },
+      protocolos: ['OBDC', 'IIII', 'PPPP', 'OODA', 'EEEE'].map(
         (codigo, ordem) => ({
           codigo, ordem: ordem + 1, expansao: 'Expansão de teste',
           funcao: 'Função de controle de teste.', mecanismo: 'Mecanismo de teste.',
@@ -195,7 +199,7 @@ describe('AIDIA frontend — fluxo de tela', () => {
     expect(root.innerHTML).not.toContain('style=');
   });
 
-  it('abre Protocolos com os oito códigos e destaca a regra primária', async () => {
+  it('abre Protocolos com os cinco códigos e destaca a regra primária', async () => {
     const cliente = clienteFalso();
     const armazenamento = armazenamentoMemoria();
     armazenamento.salvar('token-teste');
@@ -211,7 +215,7 @@ describe('AIDIA frontend — fluxo de tela', () => {
     await ciclo();
 
     expect(cliente.protocolos).toHaveBeenCalled();
-    for (const codigo of ['OBDC', 'OOOO', 'AAAA', 'PPPP', 'EEEE', 'CCCC', 'IIII', 'OODA']) {
+    for (const codigo of ['OBDC', 'IIII', 'PPPP', 'OODA', 'EEEE']) {
       expect(root.innerHTML).toContain(`>${codigo}</span>`);
     }
     expect(root.innerHTML).toContain('Protocolos de controle das ações');

@@ -89,8 +89,17 @@ export interface ProtocoloControle {
   adaptacaoErl: string | null;
 }
 
+export interface PoliticaAtivacao {
+  modo: string;
+  ativacaoEspontanea: boolean;
+  gatilhoObrigatorio: boolean;
+  confirmacaoParaGravacao: boolean;
+  eventosEncerradosSemModelo: boolean;
+}
+
 export interface PainelProtocolos {
   primario: string;
+  ativacao?: PoliticaAtivacao;
   protocolos: readonly ProtocoloControle[];
 }
 

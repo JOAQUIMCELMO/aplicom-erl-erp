@@ -2,7 +2,9 @@ import type { FastifyInstance } from 'fastify';
 import { z, ZodError } from 'zod';
 import { exigirHomologacao, listarModelosPublicados } from '../core/capacidades.js';
 import { capacidadePublicada, enviarAviso, executarCapacidade } from '../core/client.js';
-import { exigirObedencia, listarProtocolos, protocoloPrimario } from '../core/protocolos.js';
+import {
+  exigirObedencia, listarProtocolos, POLITICA_ATIVACAO, protocoloPrimario,
+} from '../core/protocolos.js';
 import { config } from '../config.js';
 import { withTenant } from '../db/client.js';
 import {
@@ -497,6 +499,7 @@ export async function rotasAidia(app: FastifyInstance): Promise<void> {
     const auth = exigirAuth(request);
     return withTenant(auth.tenantId, async () => ({
       primario: protocoloPrimario(),
+      ativacao: POLITICA_ATIVACAO,
       protocolos: listarProtocolos(),
     }));
   });

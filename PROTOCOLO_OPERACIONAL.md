@@ -334,12 +334,12 @@ Decisões já tomadas e que permanecem vigentes:
 Somente com autorização explícita:
 
 1. **Distribuição do PMEU 1.2** após a limpeza editorial, sem acessar os 12 aplicativos. O pacote segue não homologado e nenhum revisor o recebeu até aqui.
-2. **Pendências da AIDIA além das fatias entregues** — A1–A7, o adaptador OpenAI→Core, os controles A4/A5/A6 e os oito protocolos de controle (`OBDC` → `OODA`) já estão implementados e validados (commits locais `623eb01` e `779e132`). Continuam em aberto, por dependência externa ou novo escopo:
+2. **Pendências da AIDIA além das fatias entregues** — A1–A7, o adaptador OpenAI→Core, os controles A4/A5/A6 e os cinco protocolos de controle (`OBDC` → `EEEE`, em `STANDBY_FIRST`) já estão implementados e validados (commits locais `623eb01` e `779e132`). Continuam em aberto, por dependência externa ou novo escopo:
    - execução de `ai.completion` e `embedding.create` e cobrança via `payment.charge` dependem de homologação ERL no Core; o pedido de `ai.completion` está em `aidia/DOSSIE_HOMOLOGACAO_ERL.md`;
    - expor custo ao aplicativo exige alteração no Core e no OpenAPI; até lá o AIDIA mantém `null`/“não informado pelo Core”, sem estimativa local;
    - provisionamento de produção pela Admin ERL (catálogo, conector homologado, credenciais de usuário e variáveis de runtime), sem segredos versionados.
-3. **ERLy além da ERLy-1** — a fatia entregue já cobre agente, manual de uso vivo e consulta determinística com fonte declarada (`erly/README.md`). Evoluir para conversas com modelo, prompts e avaliação depende de `ai.completion` e `moderation.check` homologados; modelos e chaves permanecem no Core. A inclusão dos oito códigos de controle na AIDIA não altera essa fronteira.
+3. **ERLy além da ERLy-1** — a fatia entregue já cobre agente, manual de uso vivo e consulta determinística com fonte declarada (`erly/README.md`). Evoluir para conversas com modelo, prompts e avaliação depende de `ai.completion` e `moderation.check` homologados; modelos e chaves permanecem no Core. A inclusão dos cinco códigos de controle na AIDIA não altera essa fronteira.
 
-**Correção registrada em 01/12/2026:** a ERLy-1 não é mais pendente e os oito protocolos de controle já estão implementados no AIDIA; o item 3 registra apenas a evolução além da fatia entregue. O §9 permanece como retrato das fatias concluídas.
+**Correção registrada em 01/12/2026:** a ERLy-1 não é mais pendente e os cinco protocolos de controle já estão implementados no AIDIA; o item 3 registra apenas a evolução além da fatia entregue. O §9 permanece como retrato das fatias concluídas.
 
 Até que uma opção seja confirmada com escopo definido, **nenhuma outra ação será executada sem autorização explícita**, e este protocolo permanece como orientação operacional consolidada.
