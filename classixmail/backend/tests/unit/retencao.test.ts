@@ -30,7 +30,6 @@ const arquivosCongelados = [
   'classixmail/backend/src/server/middleware.ts',
   'classixmail/backend/src/server/types.ts',
   'classixmail/backend/src/server/routes.ts',
-  'classixmail/backend/src/core/capacidades.ts',
   'classixmail/backend/src/config.ts',
   'classixmail/backend/src/errors.ts',
   'classixmail/backend/src/main.ts',

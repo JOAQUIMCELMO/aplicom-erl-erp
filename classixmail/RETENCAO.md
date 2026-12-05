@@ -9,7 +9,7 @@
 
 Só pode sair o que pertence ao contrato de **campanha e envio**. Fica tudo o que é
 base do arquivador: contas, cópia fiel, anexos, etiquetas, classificações,
-anotação, RLS, autenticação, gate de sincronização, preferências visuais e
+anotação, RLS, autenticação, capacidade de sincronização, preferências visuais e
 primitivas de UI compartilhadas.
 
 A remoção será feita em etapa separada, depois da UI nova. Este manifesto e o
@@ -28,10 +28,9 @@ que a lista branca não desapareceu.
 | `src/db/client.ts` | Pool e transação de tenant com `app.current_tenant`. |
 | `src/auth/token.ts` | Validação de token de usuário no Core. |
 | `src/server/app.ts` | Composição do servidor. |
-| `src/server/middleware.ts` | Gate fail-closed de `email.inbox_sync`. |
+| `src/server/middleware.ts` | Validação de token e propagação do erro de capacidade. |
 | `src/server/types.ts` | Contratos de request/tenant autenticado. |
 | `src/server/routes.ts` | Rotas de health, contas, classificações, mensagens, `.eml`, anexos, anotação e preferência visual. |
-| `src/core/capacidades.ts` | Gate de capacidade não publicada. |
 | `src/config.ts` | Configuração de banco, Core e credencial de máquina. |
 | `src/errors.ts` | Erros de fronteira e indisponibilidade de conector. |
 | `src/main.ts` | Inicialização do processo. |
@@ -118,7 +117,10 @@ A remoção ocorreu depois da UI nova e dos testes novos verdes.
 Build do backend e `typecheck`/`build` do frontend aprovados. O Core exige o cluster de teste na porta `55432`; sem `DATABASE_URL`/`DATABASE_ADMIN_URL` ele tenta `5432` e falha por ambiente, não por código.
 
 A Etapa D (acervo multi-conta) elevou o backend para **58/58** e o frontend para
-**44/44** unitários + **1/1** E2E, sem afrouxar as guardas de retenção.
+**44/44** unitários + **1/1** E2E, sem afrouxar as guardas de retenção. Nessa
+etapa o gate local `src/core/capacidades.ts` foi removido: a autorização de
+`email.inbox_sync` passou a ser exclusivamente do Core/PDP, e o teste de retenção
+mantém a proibição de o middleware voltar a chamar `exigirHomologacao`.
 
 ## 7. Fechamento da Etapa C
 

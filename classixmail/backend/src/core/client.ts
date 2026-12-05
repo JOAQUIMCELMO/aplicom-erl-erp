@@ -15,9 +15,9 @@ export interface ExecucaoCore {
  * é obtido no Core com client_credentials; nenhuma chave de fornecedor chega ao
  * CLASSIXMAIL e nenhuma URL de provedor é conhecida aqui.
  *
- * O CLASSIXMAIL não envia e-mail. Esta credencial fica preservada para o futuro
- * cliente de `email.inbox_sync`; enquanto a capacidade não for homologada, a
- * rota de sincronização responde 403 antes de chegar aqui.
+ * O CLASSIXMAIL não envia e-mail. Esta credencial executa `email.inbox_sync`
+ * em `/api/v1/services/execute`; a decisão de publicar a capacidade é do
+ * Core/PDP, e uma capacidade `draft` devolve `CAPABILITY_NOT_PUBLISHED`.
  */
 let tokenCache: { valor: string; exp: number } | null = null;
 

@@ -66,10 +66,10 @@ export const PERFIS_APLICATIVOS: readonly PerfilAplicativo[] = [
       'regras_universais',
     ],
     particularidades: [
-      { nome: 'Contas conectadas', isolamento: 'backend_do_aplicativo', descricao: 'Referência de conta por tenant; o segredo real fica no Core e o aplicativo guarda só secret_ref.' },
+      { nome: 'Contas conectadas', isolamento: 'backend_do_aplicativo', descricao: 'Conta por tenant com dono e leitores; o segredo real fica no Core e o aplicativo guarda só o envelope cifrado.' },
       { nome: 'Cópia fiel imutável', isolamento: 'backend_do_aplicativo', descricao: 'Mensagem original e anexos guardados byte a byte, sem edição ou reenvio.' },
       { nome: 'Etiqueta e classificação', isolamento: 'backend_do_aplicativo', descricao: 'Etiqueta curta, origem social e responsável em camada editável; regras por fábrica/pessoa com fallback Diversos.' },
-      { nome: 'Sincronização homologada', isolamento: 'backend_do_aplicativo', descricao: 'Leitura de caixa depende de email.inbox_sync aprovada; enquanto isso a rota do aplicativo responde 403 fail-closed.' },
+      { nome: 'Sincronização homologada', isolamento: 'backend_do_aplicativo', descricao: 'A leitura de caixa depende de email.inbox_sync publicada pela ERL; sem publicação, o Core responde 403 e o aplicativo não improvisa gate local.' },
     ],
     backendProprio: true,
     bancoProprio: true,
