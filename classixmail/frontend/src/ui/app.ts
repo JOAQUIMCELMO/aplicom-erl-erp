@@ -8,7 +8,7 @@ import {
 } from '../auth/session.js';
 import { lerConfig, type Configuracao } from '../config.js';
 import type {
-  AnexoResumo, Classificacao, ContaEmail, FiltrosMensagens,
+  AnexoResumo, Classificacao, ContaEmail, FiltrosMensagens, LeitorConta,
   MensagemComAnotacao, PreferenciaVisual, RegrasClassificacao,
   TipoClassificacao,
 } from '../types.js';
@@ -24,6 +24,7 @@ type Mensagem = { tipo: 'erro' | 'aviso'; texto: string };
 interface Dados {
   mensagens?: MensagemComAnotacao[];
   contas?: ContaEmail[];
+  leitores?: LeitorConta[];
   classificacoes?: Classificacao[];
   detalhe?: MensagemComAnotacao;
   anexos?: AnexoResumo[];
@@ -35,8 +36,10 @@ interface Estado {
   mensagem?: Mensagem;
   tokenPendente: string | null;
   cliente: ClienteClassixmail | null;
+  usuarioId: string;
   mensagemId: string | null;
   classificacaoEditandoId: string | null;
+  contaGerenciadaId: string | null;
   filtros: FiltrosMensagens;
   dados: Dados;
   preferenciaVisual: PreferenciaVisual | null;
@@ -98,6 +101,21 @@ function tipoDe(valor: string | undefined): TipoClassificacao {
   return 'fabrica';
 }
 
+/** Lê o `sub` do token apenas para rotular dono/leitor; a decisão é do backend. */
+function idDoToken(token: string): string {
+  try {
+    const parte = token.split('.')[1];
+    if (!parte) return '';
+    const json = globalThis.atob(parte.replaceAll('-', '+').replaceAll('_', '/'));
+    const claims = JSON.parse(json) as { sub?: unknown };
+    const sub = typeof claims.sub === 'string' ? claims.sub : '';
+    const [tipo, ...resto] = sub.split(':');
+    return tipo === 'user' ? resto.join(':') : '';
+  } catch {
+    return '';
+  }
+}
+
 function baixarBlob(blob: Blob, nome: string): void {
   if (typeof URL.createObjectURL !== 'function') return;
   const url = URL.createObjectURL(blob);
@@ -129,8 +147,10 @@ export function criarApp(
     secao: 'acervo',
     tokenPendente: null,
     cliente: null,
+    usuarioId: '',
     mensagemId: null,
     classificacaoEditandoId: null,
+    contaGerenciadaId: null,
     filtros: {},
     dados: {},
     preferenciaVisual: null,
@@ -146,7 +166,12 @@ export function criarApp(
           vazio(estado.dados.classificacoes),
         );
       case 'contas':
-        return renderContas(vazio(estado.dados.contas));
+        return renderContas(
+          vazio(estado.dados.contas),
+          estado.usuarioId,
+          estado.contaGerenciadaId,
+          vazio(estado.dados.leitores),
+        );
       case 'etiquetas': {
         const editando = estado.classificacaoEditandoId
           ? vazio(estado.dados.classificacoes)
@@ -231,9 +256,22 @@ export function criarApp(
         estado.dados.classificacoes = classificacoes;
         break;
       }
-      case 'contas':
+      case 'contas': {
         estado.dados.contas = await cliente.listarContas();
+        const gerenciada = estado.contaGerenciadaId
+          ? estado.dados.contas.find(
+            (conta) => conta.id === estado.contaGerenciadaId
+              && conta.ownerUserId === estado.usuarioId,
+          )
+          : undefined;
+        if (!gerenciada) {
+          estado.contaGerenciadaId = null;
+          estado.dados.leitores = [];
+          break;
+        }
+        estado.dados.leitores = await cliente.listarLeitores(gerenciada.id);
         break;
+      }
       case 'etiquetas':
         estado.dados.classificacoes = await cliente.listarClassificacoes();
         break;
@@ -274,9 +312,11 @@ export function criarApp(
     estado.cliente = clienteFactory(configuracao.classixmailUrl, token);
     estado.tokenPendente = null;
     estado.vista = 'app';
+    estado.usuarioId = idDoToken(token);
     estado.secao = 'acervo';
     estado.mensagemId = null;
     estado.classificacaoEditandoId = null;
+    estado.contaGerenciadaId = null;
     estado.filtros = {};
     estado.dados = {};
     await carregarVisual();
@@ -356,8 +396,10 @@ export function criarApp(
         armazenamento.limpar();
         estado.cliente = null;
         estado.dados = {};
+        estado.usuarioId = '';
         estado.mensagemId = null;
         estado.classificacaoEditandoId = null;
+        estado.contaGerenciadaId = null;
         estado.filtros = {};
         estado.preferenciaVisual = null;
         estado.vista = 'login';
@@ -370,6 +412,7 @@ export function criarApp(
         if (!secao) return;
         estado.secao = secao;
         estado.classificacaoEditandoId = null;
+        if (secao !== 'contas') estado.contaGerenciadaId = null;
         await recarregar();
         return;
       }
@@ -413,14 +456,60 @@ export function criarApp(
     if (!cliente) return;
     try {
       switch (acao) {
-        case 'criar-conta':
+        case 'criar-conta': {
+          const porta = Number(dados.imapPort);
+          if (!Number.isInteger(porta) || porta < 1 || porta > 65_535) {
+            throw new Error('Informe uma porta IMAP válida.');
+          }
           await cliente.criarConta({
-            provider: dados.provider ?? '',
-            providerDisplayName: dados.providerDisplayName ?? '',
-            externalAccountRef: dados.externalAccountRef ?? '',
-            secretRef: dados.secretRef ?? '',
+            provider: dados.provider?.trim() || 'imap',
+            providerDisplayName: dados.providerDisplayName?.trim()
+              || dados.imapHost?.trim()
+              || '',
+            externalAccountRef: dados.externalAccountRef?.trim()
+              || dados.imapUsername?.trim()
+              || '',
+            imapHost: dados.imapHost?.trim() ?? '',
+            imapPort: porta,
+            imapSecure: dados.imapSecure !== 'false',
+            imapUsername: dados.imapUsername?.trim() ?? '',
+            mailbox: dados.mailbox?.trim() || 'INBOX',
+            password: dados.password ?? '',
           });
           break;
+        }
+        case 'sincronizar-conta': {
+          if (!id) throw new Error('Conta não selecionada.');
+          const resumo = await cliente.sincronizarConta(id);
+          estado.mensagem = {
+            tipo: 'aviso',
+            texto: `Sincronização concluída: ${resumo.fetched} lida(s), ${resumo.created} nova(s).`
+              + (resumo.hasMore ? ' Há mais mensagens; sincronize novamente.' : ''),
+          };
+          await recarregar(estado.mensagem);
+          return;
+        }
+        case 'gerenciar-leitores':
+          estado.contaGerenciadaId = id || null;
+          await recarregar();
+          return;
+        case 'fechar-leitores':
+          estado.contaGerenciadaId = null;
+          estado.dados.leitores = [];
+          await recarregar();
+          return;
+        case 'adicionar-leitor': {
+          if (!estado.contaGerenciadaId) throw new Error('Conta não selecionada.');
+          const userId = dados.userId?.trim() ?? '';
+          if (!userId) throw new Error('Informe o identificador do usuário.');
+          await cliente.adicionarLeitor(estado.contaGerenciadaId, userId);
+          break;
+        }
+        case 'remover-leitor': {
+          if (!estado.contaGerenciadaId) throw new Error('Conta não selecionada.');
+          await cliente.removerLeitor(estado.contaGerenciadaId, id);
+          break;
+        }
         case 'criar-etiqueta': {
           const regras = regrasDe(dados);
           await cliente.criarClassificacao({

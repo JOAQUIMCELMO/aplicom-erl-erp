@@ -1,9 +1,11 @@
 import { AppError } from '../../shared/errors.js';
 import type { Connector } from './connector.interface.js';
 import { echoConnector } from './demo/echo.connector.js';
+import { imapConnector } from './imap/imap.connector.js';
 
 const registry = new Map<string, Connector>([
   [echoConnector.code, echoConnector],
+  [imapConnector.code, imapConnector],
 ]);
 
 /**

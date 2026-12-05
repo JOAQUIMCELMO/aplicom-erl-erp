@@ -3,16 +3,21 @@ import {
 } from './http.js';
 import { BASE_API } from '../config.js';
 import type {
-  AnexoResumo, Classificacao, ContaEmail, FiltrosMensagens,
-  MensagemComAnotacao, PreferenciaVisual, RegrasClassificacao, Saude,
-  TipoClassificacao,
+  AnexoResumo, Classificacao, ContaEmail, FiltrosMensagens, LeitorConta,
+  MensagemComAnotacao, PreferenciaVisual, RegrasClassificacao, ResumoSincronizacao,
+  Saude, TipoClassificacao,
 } from '../types.js';
 
 export interface ContaEmailInput {
-  provider: string;
-  providerDisplayName: string;
-  externalAccountRef: string;
-  secretRef: string;
+  provider?: string;
+  providerDisplayName?: string;
+  externalAccountRef?: string;
+  imapHost: string;
+  imapPort: number;
+  imapSecure: boolean;
+  imapUsername: string;
+  mailbox?: string;
+  password: string;
 }
 
 export interface ClassificacaoInput {
@@ -40,6 +45,10 @@ export interface ClienteClassixmail {
   saude(): Promise<Saude>;
   listarContas(): Promise<ContaEmail[]>;
   criarConta(dados: ContaEmailInput): Promise<ContaEmail>;
+  sincronizarConta(contaId: string): Promise<ResumoSincronizacao>;
+  listarLeitores(contaId: string): Promise<LeitorConta[]>;
+  adicionarLeitor(contaId: string, userId: string): Promise<LeitorConta>;
+  removerLeitor(contaId: string, userId: string): Promise<unknown>;
   listarClassificacoes(): Promise<Classificacao[]>;
   criarClassificacao(dados: ClassificacaoInput): Promise<Classificacao>;
   atualizarClassificacao(
@@ -109,6 +118,18 @@ export function criarClienteClassixmail(
     saude: () => chamar('/health'),
     listarContas: () => chamar(`${base}/email-accounts`),
     criarConta: (dados) => chamar(`${base}/email-accounts`, dados),
+    sincronizarConta: (contaId) =>
+      chamar(`${base}/email-accounts/${id(contaId)}/sync`, {}),
+    listarLeitores: (contaId) =>
+      chamar(`${base}/email-accounts/${id(contaId)}/viewers`),
+    adicionarLeitor: (contaId, userId) =>
+      chamar(`${base}/email-accounts/${id(contaId)}/viewers`, { userId }),
+    removerLeitor: (contaId, userId) =>
+      chamar(
+        `${base}/email-accounts/${id(contaId)}/viewers/${id(userId)}`,
+        undefined,
+        'DELETE',
+      ),
     listarClassificacoes: () => chamar(`${base}/classifications`),
     criarClassificacao: (dados) =>
       chamar(`${base}/classifications`, dados),

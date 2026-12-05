@@ -9,16 +9,26 @@ import {
 import { seedFase1 } from '../../../../aplicom-core/tests/helpers/seed.js';
 import { emitirToken } from '../../../../aplicom-core/src/modules/auth/token.service.js';
 import { executions } from '../../../../aplicom-core/src/db/schema.js';
+import {
+  iniciarImapFalso, type FakeImapServer,
+} from '../../../../aplicom-core/tests/helpers/fake-imap.js';
 import { limparCacheToken } from '../../src/core/client.js';
 import { fecharBanco, withTenant } from '../../src/db/client.js';
-import { archivedMessages, attachments } from '../../src/db/schema.js';
+import { archivedMessages, attachments, emailAccounts } from '../../src/db/schema.js';
 import { registrarMensagem } from '../../src/domain/arquivador.js';
 import { app as classixmailApp } from '../../src/server/app.js';
+import {
+  criarCatalogoInboxSync, habilitarInboxSync, type CatalogoInboxSync,
+} from '../helpers/core-catalog.js';
 import { resetClassixmailDb } from '../helpers/db.js';
 
 let s: Awaited<ReturnType<typeof seedFase1>>;
 let tokenA: string;
+let tokenViewer: string;
+let tokenOutro: string;
 let tokenB: string;
+let catalogo: CatalogoInboxSync;
+let imap: FakeImapServer;
 
 const PREFIXO = '/api/v1/classixmail';
 
@@ -30,6 +40,28 @@ const RAW = Buffer.from([
   'Content-Type: text/plain; charset=utf-8',
   '',
   'Segue o pedido em anexo.',
+  '',
+].join('\r\n'), 'utf8');
+
+const RAW_IMAP_1 = Buffer.from([
+  'From: "IMAP Um" <um@imap.test>',
+  'To: caixa@empresa-a.com',
+  'Subject: Primeira mensagem',
+  'Date: Mon, 01 Dec 2026 10:00:00 +0000',
+  'Content-Type: text/plain; charset=utf-8',
+  '',
+  'Corpo da primeira.',
+  '',
+].join('\r\n'), 'utf8');
+
+const RAW_IMAP_2 = Buffer.from([
+  'From: "IMAP Dois" <dois@imap.test>',
+  'To: caixa@empresa-a.com',
+  'Subject: Segunda mensagem',
+  'Date: Mon, 01 Dec 2026 11:00:00 +0000',
+  'Content-Type: text/plain; charset=utf-8',
+  '',
+  'Corpo da segunda.',
   '',
 ].join('\r\n'), 'utf8');
 
@@ -63,20 +95,36 @@ async function esperarBloqueioImutavel(execucao: Promise<unknown>): Promise<void
   expect(mensagemDeErro(erro)).toContain('append-only');
 }
 
-async function criarConta(prefix: string, provider = 'yahoo') {
+interface ContaCriada {
+  id: string;
+  ownerUserId: string;
+  provider: string;
+}
+
+async function criarConta(
+  prefix: string,
+  provider = 'imap',
+  token = tokenA,
+  imapConfig: { host?: string; port?: number; secure?: boolean } = {},
+): Promise<ContaCriada> {
   const resposta = await classixmailApp.inject({
     method: 'POST',
     url: `${PREFIXO}/email-accounts`,
-    headers: auth(tokenA),
+    headers: auth(token),
     payload: {
       provider,
-      providerDisplayName: provider === 'yahoo' ? 'Yahoo' : 'Gmail',
-      externalAccountRef: `${prefix}@${provider}.com`,
-      secretRef: `core://secret/${prefix}`,
+      providerDisplayName: provider === 'imap' ? 'IMAP' : provider,
+      externalAccountRef: `${prefix}@${provider}.test`,
+      imapHost: imapConfig.host ?? 'imap.invalid.test',
+      imapPort: imapConfig.port ?? 993,
+      imapSecure: imapConfig.secure ?? true,
+      imapUsername: `${prefix}@${provider}.test`,
+      mailbox: 'INBOX',
+      password: `senha-${prefix}`,
     },
   });
   expect(resposta.statusCode).toBe(201);
-  return resposta.json() as { id: string };
+  return resposta.json() as ContaCriada;
 }
 
 beforeAll(async () => {
@@ -84,6 +132,20 @@ beforeAll(async () => {
   s = await seedFase1();
 
   tokenA = emitirToken({
+    subjectType: 'user',
+    subjectId: uuidv7(),
+    appId: 'APLICOM_CLASSIXMAIL',
+    tenantId: s.empresaA.id,
+    scope: 'full',
+  });
+  tokenViewer = emitirToken({
+    subjectType: 'user',
+    subjectId: uuidv7(),
+    appId: 'APLICOM_CLASSIXMAIL',
+    tenantId: s.empresaA.id,
+    scope: 'full',
+  });
+  tokenOutro = emitirToken({
     subjectType: 'user',
     subjectId: uuidv7(),
     appId: 'APLICOM_CLASSIXMAIL',
@@ -101,9 +163,21 @@ beforeAll(async () => {
   await coreApp.listen({ host: '127.0.0.1', port: 55_437 });
   await resetClassixmailDb();
   limparCacheToken();
+
+  catalogo = await criarCatalogoInboxSync({
+    appId: s.classixmail.id,
+  });
+  imap = await iniciarImapFalso({
+    messages: [
+      { uid: 1, raw: RAW_IMAP_1 },
+      { uid: 2, raw: RAW_IMAP_2 },
+    ],
+    senha: 'senha-caixa-real',
+  });
 });
 
 afterAll(async () => {
+  await imap?.fechar();
   await classixmailApp.close();
   await coreApp.close();
   await fecharBanco();
@@ -142,21 +216,17 @@ describe('CLASSIXMAIL — arquivador multi-conta', () => {
     }
   });
 
-  it('não envia nem recebe: sincronização responde 403 antes de auth e corpo', async () => {
-    const conta = await criarConta('sync-bloqueado');
+  it('com capacidade draft, o Core nega a sincronização e nada é gravado', async () => {
+    const conta = await criarConta('sync-draft');
     const antes = await adminDb.select().from(executions);
 
     const semToken = await classixmailApp.inject({
       method: 'POST',
       url: `${PREFIXO}/email-accounts/${conta.id}/sync`,
-      payload: { cursor: 'ignorado' },
+      payload: {},
     });
-    expect(semToken.statusCode).toBe(403);
-    expect(semToken.json().error.code).toBe('CAPABILITY_NOT_PUBLISHED');
-    expect(semToken.json().error.details).toEqual(expect.objectContaining({
-      capability: 'email.inbox_sync',
-      situacao: 'a_homologar',
-    }));
+    expect(semToken.statusCode).toBe(401);
+    expect(semToken.json().error.code).toBe('UNAUTHORIZED');
 
     const comToken = await classixmailApp.inject({
       method: 'POST',
@@ -164,7 +234,7 @@ describe('CLASSIXMAIL — arquivador multi-conta', () => {
       headers: auth(tokenA),
       payload: {},
     });
-    expect(comToken.statusCode).toBe(403);
+    expect(comToken.statusCode, JSON.stringify(comToken.json())).toBe(403);
     expect(comToken.json().error.code).toBe('CAPABILITY_NOT_PUBLISHED');
 
     const depois = await adminDb.select().from(executions);
@@ -176,8 +246,168 @@ describe('CLASSIXMAIL — arquivador multi-conta', () => {
     expect(mensagens.json()).toEqual([]);
   });
 
+  it('publica a fixture no banco de teste e sincroniza a caixa real', async () => {
+    // Ato explícito de teste: a ERL continua sendo quem publica em produção.
+    await habilitarInboxSync({
+      catalogo,
+      tenantId: s.empresaA.id,
+      appId: s.classixmail.id,
+    });
+
+    const conta = await criarConta('caixa-real', 'imap', tokenA, {
+      host: '127.0.0.1',
+      port: imap.port,
+      secure: false,
+    });
+    expect(conta.ownerUserId).toBeDefined();
+    const [registroConta] = await withTenant(s.empresaA.id, (tx) => tx
+      .select({ secretRef: emailAccounts.secretRef })
+      .from(emailAccounts)
+      .where(eq(emailAccounts.id, conta.id)));
+    expect(registroConta.secretRef.startsWith(`v2:${s.empresaA.id}:`)).toBe(true);
+
+    const sync = await classixmailApp.inject({
+      method: 'POST',
+      url: `${PREFIXO}/email-accounts/${conta.id}/sync`,
+      headers: auth(tokenA),
+      payload: {},
+    });
+    expect(sync.statusCode).toBe(200);
+    expect(sync.json()).toEqual(expect.objectContaining({
+      fetched: 2,
+      created: 2,
+      hasMore: false,
+      lastUid: 2,
+    }));
+
+    const lista = await classixmailApp.inject({
+      method: 'GET', url: `${PREFIXO}/messages?accountId=${conta.id}`,
+      headers: auth(tokenA),
+    });
+    expect(lista.statusCode).toBe(200);
+    expect(lista.json()).toHaveLength(2);
+    const assuntos = lista.json().map(
+      (item: { mensagem: { subject: string } }) => item.mensagem.subject,
+    );
+    expect(assuntos).toEqual(expect.arrayContaining([
+      'Primeira mensagem', 'Segunda mensagem',
+    ]));
+
+    const primeira = lista.json().find(
+      (item: { mensagem: { subject: string } }) =>
+        item.mensagem.subject === 'Primeira mensagem',
+    );
+    const cru = await classixmailApp.inject({
+      method: 'GET',
+      url: `${PREFIXO}/messages/${primeira.mensagem.id}/raw`,
+      headers: auth(tokenA),
+    });
+    expect(cru.statusCode).toBe(200);
+    expect(Buffer.from(cru.rawPayload).equals(RAW_IMAP_1)).toBe(true);
+
+    // Cursor: repetir não duplica nem relê o que já está no acervo.
+    const repetido = await classixmailApp.inject({
+      method: 'POST',
+      url: `${PREFIXO}/email-accounts/${conta.id}/sync`,
+      headers: auth(tokenA),
+      payload: {},
+    });
+    expect(repetido.statusCode).toBe(200);
+    expect(repetido.json()).toEqual(expect.objectContaining({
+      fetched: 0, created: 0, hasMore: false, lastUid: 2,
+    }));
+
+    // Dono autoriza leitor; leitor lê e classifica, mas nunca copia.
+    const autorizado = await classixmailApp.inject({
+      method: 'POST',
+      url: `${PREFIXO}/email-accounts/${conta.id}/viewers`,
+      headers: auth(tokenA),
+      payload: {
+        userId: JSON.parse(
+          Buffer.from(tokenViewer.split('.')[1]!, 'base64url').toString('utf8'),
+        ).sub.split(':').slice(1).join(':'),
+      },
+    });
+    expect(autorizado.statusCode).toBe(201);
+
+    const contasViewer = await classixmailApp.inject({
+      method: 'GET', url: `${PREFIXO}/email-accounts`, headers: auth(tokenViewer),
+    });
+    expect(contasViewer.statusCode).toBe(200);
+    expect(contasViewer.json().map((item: { id: string }) => item.id))
+      .toContain(conta.id);
+
+    const mensagensViewer = await classixmailApp.inject({
+      method: 'GET', url: `${PREFIXO}/messages?accountId=${conta.id}`,
+      headers: auth(tokenViewer),
+    });
+    expect(mensagensViewer.statusCode).toBe(200);
+    expect(mensagensViewer.json()).toHaveLength(2);
+
+    const anotacao = await classixmailApp.inject({
+      method: 'PATCH',
+      url: `${PREFIXO}/messages/${primeira.mensagem.id}/annotation`,
+      headers: auth(tokenViewer),
+      payload: { etiqueta: 'Fornecedor' },
+    });
+    expect(anotacao.statusCode).toBe(200);
+    expect(anotacao.json().etiqueta).toBe('Fornecedor');
+
+    const syncViewer = await classixmailApp.inject({
+      method: 'POST',
+      url: `${PREFIXO}/email-accounts/${conta.id}/sync`,
+      headers: auth(tokenViewer),
+      payload: {},
+    });
+    expect(syncViewer.statusCode).toBe(403);
+    expect(syncViewer.json().error.code).toBe('NOT_ENTITLED');
+
+    const viewerAutorizaOutro = await classixmailApp.inject({
+      method: 'POST',
+      url: `${PREFIXO}/email-accounts/${conta.id}/viewers`,
+      headers: auth(tokenViewer),
+      payload: { userId: uuidv7() },
+    });
+    expect(viewerAutorizaOutro.statusCode).toBe(403);
+    expect(viewerAutorizaOutro.json().error.code).toBe('NOT_ENTITLED');
+
+    const outro = await classixmailApp.inject({
+      method: 'GET', url: `${PREFIXO}/messages`, headers: auth(tokenOutro),
+    });
+    expect(outro.statusCode).toBe(200);
+    expect(outro.json()).toEqual([]);
+
+    const outroDetalhe = await classixmailApp.inject({
+      method: 'GET',
+      url: `${PREFIXO}/messages/${primeira.mensagem.id}`,
+      headers: auth(tokenOutro),
+    });
+    expect(outroDetalhe.statusCode).toBe(404);
+
+    const viewers = await classixmailApp.inject({
+      method: 'GET',
+      url: `${PREFIXO}/email-accounts/${conta.id}/viewers`,
+      headers: auth(tokenA),
+    });
+    expect(viewers.statusCode).toBe(200);
+    expect(viewers.json()).toHaveLength(1);
+
+    const revogado = await classixmailApp.inject({
+      method: 'DELETE',
+      url: `${PREFIXO}/email-accounts/${conta.id}/viewers/${viewers.json()[0].userId}`,
+      headers: auth(tokenA),
+    });
+    expect(revogado.statusCode).toBe(200);
+
+    const mensagensAposRevogar = await classixmailApp.inject({
+      method: 'GET', url: `${PREFIXO}/messages?accountId=${conta.id}`,
+      headers: auth(tokenViewer),
+    });
+    expect(mensagensAposRevogar.json()).toEqual([]);
+  });
+
   it('cadastra conta, etiqueta por regra e arquiva cópia fiel com anexo', async () => {
-    const conta = await criarConta('arquivo-a');
+    const conta = await criarConta('arquivo-a', 'yahoo');
 
     const etiqueta = await classixmailApp.inject({
       method: 'POST',
@@ -228,7 +458,7 @@ describe('CLASSIXMAIL — arquivador multi-conta', () => {
     expect(lista.json()[0].mensagem).toEqual(expect.objectContaining({
       id: arquivada.mensagem.id,
       provider: 'yahoo',
-      providerDisplayName: 'Yahoo',
+      providerDisplayName: 'yahoo',
       subject: 'Pedido 123',
       rawSha256: createHash('sha256').update(RAW).digest('hex'),
       hasAttachments: true,

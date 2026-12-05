@@ -11,15 +11,35 @@ export interface RegrasClassificacao {
 
 export interface ContaEmail {
   id: string;
+  ownerUserId: string | null;
   provider: string;
   providerDisplayName: string;
   externalAccountRef: string;
-  secretRef: string;
+  imapHost?: string | null;
+  imapPort?: number | null;
+  imapSecure: boolean;
+  imapUsername?: string | null;
+  mailbox: string;
   status: string;
   lastSyncCursor?: string | null;
   lastSyncedAt?: string | null;
   createdAt?: string;
   updatedAt?: string;
+}
+
+/** Usuário de confiança autorizado pelo dono a ler e classificar o acervo. */
+export interface LeitorConta {
+  userId: string;
+  grantedBy: string;
+  createdAt?: string;
+}
+
+/** Resumo de um lote de sincronização IMAP devolvido pelo backend. */
+export interface ResumoSincronizacao {
+  fetched: number;
+  created: number;
+  hasMore: boolean;
+  lastUid: number;
 }
 
 export interface Classificacao {

@@ -106,17 +106,38 @@ describe('renderização — apenas APLICOM Vision', () => {
   it('contas avisam que o segredo fica no Core e escapam dados', () => {
     const html = renderContas([{
       id: 'acc-1',
+      ownerUserId: 'user-1',
       provider: 'imap',
       providerDisplayName: '<b>Conta</b>',
-      externalAccountRef: 'caixa<script>@exemplo.com',
-      secretRef: 'core://secret/1',
+      externalAccountRef: 'caixa@exemplo.com',
+      imapUsername: 'caixa<script>@exemplo.com',
+      imapSecure: true,
+      mailbox: 'INBOX',
       status: 'active',
       lastSyncedAt: null,
-    }]);
+    }], 'user-1');
     expect(html).toContain('&lt;b&gt;Conta&lt;/b&gt;');
     expect(html).toContain('caixa&lt;script&gt;@exemplo.com');
     expect(html).toContain('data-action="criar-conta"');
+    expect(html).toContain('data-action="sincronizar-conta"');
     expect(html).toContain('APLICOM Core');
+  });
+
+  it('leitor autorizado não recebe ação de sincronizar', () => {
+    const html = renderContas([{
+      id: 'acc-1',
+      ownerUserId: 'outro-user',
+      provider: 'imap',
+      providerDisplayName: 'Conta',
+      externalAccountRef: 'caixa@exemplo.com',
+      imapUsername: 'caixa@exemplo.com',
+      imapSecure: true,
+      mailbox: 'INBOX',
+      status: 'active',
+      lastSyncedAt: null,
+    }], 'user-1');
+    expect(html).not.toContain('data-action="sincronizar-conta"');
+    expect(html).toContain('Leitor autorizado');
   });
 
   it('etiquetas permitem criar e editar regras determinísticas', () => {

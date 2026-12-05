@@ -70,11 +70,16 @@ describe('frontend sobre Core e CLASSIXMAIL reais', () => {
       provider: 'imap',
       providerDisplayName: 'Conta E2E',
       externalAccountRef: `caixa-${sufixo}@exemplo.com`,
-      secretRef: `core://secret/e2e-${sufixo}`,
+      imapHost: 'imap.exemplo.com',
+      imapPort: 993,
+      imapSecure: true,
+      imapUsername: `caixa-${sufixo}@exemplo.com`,
+      mailbox: 'INBOX',
+      password: 'senha-e2e',
     });
     expect(conta.id).toBeTruthy();
+    expect(conta.ownerUserId).toBeTruthy();
     expect((await cliente.listarContas()).some((c) => c.id === conta.id)).toBe(true);
-    expect(conta.secretRef).toBe(`core://secret/e2e-${sufixo}`);
 
     const classificacao = await cliente.criarClassificacao({
       tipo: 'fabrica',

@@ -7,6 +7,7 @@ import { authRoutes } from './routes/auth.routes.js';
 import { jwksRoutes } from './routes/jwks.routes.js';
 import { executeRoutes } from './routes/execute.routes.js';
 import { executionsRoutes } from './routes/executions.routes.js';
+import { connectorsRoutes } from './routes/connectors.routes.js';
 
 export const app = Fastify({
   logger: false,
@@ -25,3 +26,4 @@ await app.register(authRoutes);
 await app.register(jwksRoutes);
 await app.register(executeRoutes);
 await app.register(executionsRoutes);
+await app.register(connectorsRoutes);

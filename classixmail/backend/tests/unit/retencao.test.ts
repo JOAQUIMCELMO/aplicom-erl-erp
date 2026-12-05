@@ -114,7 +114,7 @@ describe('retenção do CLASSIXMAIL', () => {
     expect(dominio).toContain('export interface FiltrosMensagens');
   });
 
-  it('mantém as rotas do produto e o gate de sincronização', () => {
+  it('mantém as rotas do produto e a sincronização real sem gate local', () => {
     const rotas = ler('classixmail/backend/src/server/routes.ts');
     const rotasProtegidas = [
       "app.get('/health'",
@@ -134,8 +134,13 @@ describe('retenção do CLASSIXMAIL', () => {
       expect(rotas).toContain(rota);
     }
 
+    // A decisão de publicar a capacidade é do Core/PDP; o app não tem gate local.
+    expect(rotas).toContain('provisionarSegredoImap');
+    expect(rotas).toContain('garantirDono');
+    expect(rotas).toContain('/api/v1/classixmail/email-accounts/:id/viewers');
+
     const middleware = ler('classixmail/backend/src/server/middleware.ts');
-    expect(middleware).toContain("exigirHomologacao('email.inbox_sync')");
+    expect(middleware).not.toContain("exigirHomologacao('email.inbox_sync')");
   });
 
   it('mantém a imutabilidade e as migrações já aplicadas', () => {

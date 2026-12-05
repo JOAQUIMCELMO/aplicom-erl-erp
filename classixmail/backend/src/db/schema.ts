@@ -33,10 +33,16 @@ export const visualPreferences = pgTable('visual_preferences', {
 export const emailAccounts = pgTable('email_accounts', {
   id: uuid('id').primaryKey(),
   tenantId: uuid('tenant_id').notNull(),
+  ownerUserId: uuid('owner_user_id'),
   provider: text('provider').notNull(),
   providerDisplayName: text('provider_display_name').notNull(),
   externalAccountRef: text('external_account_ref').notNull(),
   secretRef: text('secret_ref').notNull(),
+  imapHost: text('imap_host'),
+  imapPort: integer('imap_port'),
+  imapSecure: boolean('imap_secure').notNull().default(true),
+  imapUsername: text('imap_username'),
+  mailbox: text('mailbox').notNull().default('INBOX'),
   status: text('status').notNull().default('active'),
   lastSyncCursor: text('last_sync_cursor'),
   lastSyncedAt: timestamp('last_synced_at', { withTimezone: true }),
@@ -45,6 +51,20 @@ export const emailAccounts = pgTable('email_accounts', {
 }, (t) => [
   uniqueIndex('email_accounts_tenant_provider_ref_uq')
     .on(t.tenantId, t.provider, t.externalAccountRef),
+  index('email_accounts_tenant_owner_idx').on(t.tenantId, t.ownerUserId),
+]);
+
+/** Usuários de confiança autorizados pelo dono a ler/classificar o acervo. */
+export const emailAccountViewers = pgTable('email_account_viewers', {
+  id: uuid('id').primaryKey(),
+  tenantId: uuid('tenant_id').notNull(),
+  accountId: uuid('account_id').notNull().references(() => emailAccounts.id),
+  userId: uuid('user_id').notNull(),
+  grantedBy: uuid('granted_by').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex('email_account_viewers_account_user_uq').on(t.accountId, t.userId),
+  index('email_account_viewers_tenant_user_idx').on(t.tenantId, t.userId),
 ]);
 
 /** Cadastro de fábricas, pessoas e o fallback Diversos. */
@@ -128,6 +148,7 @@ export const messageAnnotations = pgTable('message_annotations', {
 export const schema = {
   visualPreferences,
   emailAccounts,
+  emailAccountViewers,
   classifications,
   archivedMessages,
   attachments,

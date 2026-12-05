@@ -30,6 +30,8 @@ export interface ClassixmailAuth {
   tenantId: string;
   scope: 'full' | 'mfa_pending';
   jti: string;
+  /** Token bruto para chamadas server-side ao Core (ex.: provisionar segredo). */
+  token: string;
 }
 
 export async function verificarToken(token: string): Promise<ClassixmailAuth> {
@@ -59,5 +61,6 @@ export async function verificarToken(token: string): Promise<ClassixmailAuth> {
     tenantId: claims.tenant_id,
     scope: claims.scope,
     jti: claims.jti,
+    token,
   };
 }

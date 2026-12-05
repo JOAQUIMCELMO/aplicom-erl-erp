@@ -4,6 +4,8 @@ export const PRAZO_AUDITORIA_ANOS = 5;
 const SENSITIVE = [
   'password',
   'secret',
+  'secret_ref',
+  'secretref',
   'token',
   'api_key',
   'apikey',

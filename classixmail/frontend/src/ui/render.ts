@@ -3,7 +3,7 @@ import {
 } from '@aplicom/vision';
 import { APP_ID } from '../config.js';
 import type {
-  AnexoResumo, Classificacao, ContaEmail, FiltrosMensagens,
+  AnexoResumo, Classificacao, ContaEmail, FiltrosMensagens, LeitorConta,
   MensagemComAnotacao, PreferenciaVisual, RegrasClassificacao,
 } from '../types.js';
 import {
@@ -341,32 +341,81 @@ export function renderAcervo(
       </table>`)}`;
 }
 
-export function renderContas(contas: ContaEmail[]): string {
-  const linhas = contas.map((conta) => `
-    <tr>
-      <td>${escapar(conta.providerDisplayName)}</td>
-      <td>${escapar(conta.provider)}</td>
-      <td>${escapar(conta.externalAccountRef)}</td>
-      <td>${badge(conta.status, conta.status === 'active' ? 'success' : 'warning')}</td>
-      <td>${escapar(formatarData(conta.lastSyncedAt))}</td>
-      <td>${escapar(formatarData(conta.createdAt))}</td>
-    </tr>`).join('');
+export function renderContas(
+  contas: ContaEmail[],
+  usuarioIdAtual: string,
+  contaGerenciadaId: string | null = null,
+  leitores: LeitorConta[] = [],
+): string {
+  const linhas = contas.map((conta) => {
+    const dono = Boolean(usuarioIdAtual) && conta.ownerUserId === usuarioIdAtual;
+    const acoes = dono
+      ? [
+        acaoBotao('sincronizar-conta', 'Sincronizar', conta.id, 'primary'),
+        acaoBotao('gerenciar-leitores', 'Leitores', conta.id),
+      ].join(' ')
+      : badge('Leitor autorizado', 'neutral');
+    return `
+      <tr>
+        <td>${escapar(conta.providerDisplayName)}</td>
+        <td>${escapar(conta.provider)}</td>
+        <td>${escapar(conta.imapUsername ?? conta.externalAccountRef)}</td>
+        <td>${badge(conta.status, conta.status === 'active' ? 'success' : 'warning')}</td>
+        <td>${escapar(formatarData(conta.lastSyncedAt))}</td>
+        <td>${dono ? badge('Dono', 'success') : badge('Convidado', 'neutral')}</td>
+        <td>${acoes}</td>
+      </tr>`;
+  }).join('');
+
+  const gerenciada = contaGerenciadaId
+    ? contas.find((conta) => conta.id === contaGerenciadaId)
+    : undefined;
+  const painelLeitores = gerenciada
+    ? cartao(`Leitores de ${gerenciada.providerDisplayName}`, `
+      <p class="${visual.muted}">Somente o dono sincroniza. Os leitores autorizados podem consultar e classificar o acervo, mas nunca copiar a caixa.</p>
+      <form class="${visual.inline}" data-action="adicionar-leitor">
+        ${campo('userId', 'Identificador do usuário', 'text', {
+          placeholder: 'UUID do usuário no Core',
+        })}
+        ${botao('adicionar-leitor', 'Autorizar leitor', 'primary', gerenciada.id)}
+      </form>
+      <table class="${visual.table}">
+        <caption class="${visual.muted}">${escapar('Leitores autorizados — Usuário, Autorizado em, Ações')}</caption>
+        <thead><tr><th scope="col">Usuário</th><th scope="col">Autorizado em</th><th scope="col">Ações</th></tr></thead>
+        <tbody>${leitores.map((leitor) => `
+          <tr>
+            <td>${escapar(leitor.userId)}</td>
+            <td>${escapar(formatarData(leitor.createdAt))}</td>
+            <td>${acaoBotao('remover-leitor', 'Revogar', leitor.userId, 'danger')}</td>
+          </tr>`).join('') || '<tr><td colspan="3">Nenhum leitor autorizado.</td></tr>'}</tbody>
+      </table>
+      ${acaoBotao('fechar-leitores', 'Fechar', gerenciada.id)}`)
+    : '';
 
   return `
-    ${renderAviso('A credencial real fica no APLICOM Core. O aplicativo guarda apenas a referência do segredo; nunca cole senha, token ou chave nesta tela.')}
-    ${cartao('Conectar conta', `
+    ${renderAviso('A senha IMAP vai cifrada diretamente ao APLICOM Core e nunca é gravada nesta tela nem no banco do CLASSIXMAIL. Somente o dono da conta sincroniza; os leitores autorizados apenas consultam e classificam o acervo.')}
+    ${cartao('Conectar conta IMAP', `
       <form class="${visual.stack}" data-action="criar-conta">
-        ${campo('provider', 'Provedor', 'text', { placeholder: 'exemplo: gmail, outlook, imap' })}
-        ${campo('providerDisplayName', 'Nome exibido do provedor', 'text', { placeholder: 'Conta principal' })}
-        ${campo('externalAccountRef', 'Referência externa da conta', 'text', { placeholder: 'identificador da conta no provedor' })}
-        ${campo('secretRef', 'Referência do segredo no Core', 'text', { placeholder: 'secret_ref mantido pelo Core' })}
+        ${campo('provider', 'Provedor', 'text', { obrigatorio: false, valor: 'imap', placeholder: 'imap, gmail, outlook' })}
+        ${campo('providerDisplayName', 'Nome exibido do provedor', 'text', { obrigatorio: false, placeholder: 'Conta principal' })}
+        ${campo('externalAccountRef', 'Referência externa da conta', 'text', { obrigatorio: false, placeholder: 'vazio usa o usuário IMAP' })}
+        ${campo('imapHost', 'Servidor IMAP', 'text', { placeholder: 'imap.empresa.com' })}
+        ${campo('imapPort', 'Porta IMAP', 'number', { placeholder: '993' })}
+        ${selecao('imapSecure', 'Conexão segura (TLS)', [
+          { valor: 'true', rotulo: 'Sim — obrigatório fora de loopback' },
+          { valor: 'false', rotulo: 'Não — apenas teste local' },
+        ], 'true')}
+        ${campo('imapUsername', 'Usuário IMAP', 'text', { autocomplete: 'username', placeholder: 'caixa@empresa.com' })}
+        ${campo('mailbox', 'Caixa', 'text', { obrigatorio: false, valor: 'INBOX', placeholder: 'INBOX' })}
+        ${campo('password', 'Senha IMAP', 'password', { autocomplete: 'off', placeholder: 'enviada cifrada ao Core' })}
         <button type="submit" class="${visual.button} ${visual.buttonPrimary}">Conectar</button>
       </form>`)}
+    ${painelLeitores}
     ${cartao('Contas conectadas', `
       <table class="${visual.table}">
-        <caption class="${visual.muted}">${escapar('Contas — Nome, Provedor, Referência externa, Situação, Última sincronização, Criada em')}</caption>
-        <thead><tr><th scope="col">Nome</th><th scope="col">Provedor</th><th scope="col">Referência externa</th><th scope="col">Situação</th><th scope="col">Última sincronização</th><th scope="col">Criada em</th></tr></thead>
-        <tbody>${linhas || '<tr><td colspan="6">Nenhuma conta conectada.</td></tr>'}</tbody>
+        <caption class="${visual.muted}">${escapar('Contas — Nome, Provedor, Usuário, Situação, Última sincronização, Papel, Ações')}</caption>
+        <thead><tr><th scope="col">Nome</th><th scope="col">Provedor</th><th scope="col">Usuário</th><th scope="col">Situação</th><th scope="col">Última sincronização</th><th scope="col">Papel</th><th scope="col">Ações</th></tr></thead>
+        <tbody>${linhas || '<tr><td colspan="7">Nenhuma conta conectada.</td></tr>'}</tbody>
       </table>`)}`;
 }
 

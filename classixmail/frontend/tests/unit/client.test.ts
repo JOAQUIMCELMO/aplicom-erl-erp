@@ -28,8 +28,17 @@ describe('cliente da API do CLASSIXMAIL', () => {
       provider: 'imap',
       providerDisplayName: 'Conta principal',
       externalAccountRef: 'caixa@exemplo.com',
-      secretRef: 'core://secret/1',
+      imapHost: 'imap.exemplo.com',
+      imapPort: 993,
+      imapSecure: true,
+      imapUsername: 'caixa@exemplo.com',
+      mailbox: 'INBOX',
+      password: 'senha-da-caixa',
     });
+    await cliente.sincronizarConta('acc-1');
+    await cliente.listarLeitores('acc-1');
+    await cliente.adicionarLeitor('acc-1', 'user-2');
+    await cliente.removerLeitor('acc-1', 'user-2');
     await cliente.listarClassificacoes();
     await cliente.criarClassificacao({
       tipo: 'fabrica', nomeCurto: 'SP', nomeExibicao: 'Fábrica São Paulo',
@@ -51,6 +60,10 @@ describe('cliente da API do CLASSIXMAIL', () => {
       'http://classixmail/health',
       `${base}/email-accounts`,
       `${base}/email-accounts`,
+      `${base}/email-accounts/acc-1/sync`,
+      `${base}/email-accounts/acc-1/viewers`,
+      `${base}/email-accounts/acc-1/viewers`,
+      `${base}/email-accounts/acc-1/viewers/user-2`,
       `${base}/classifications`,
       `${base}/classifications`,
       `${base}/classifications/cls-1`,
@@ -75,7 +88,11 @@ describe('cliente da API do CLASSIXMAIL', () => {
       provider: 'imap',
       providerDisplayName: 'Conta',
       externalAccountRef: 'caixa@exemplo.com',
-      secretRef: 'core://secret/1',
+      imapHost: 'imap.exemplo.com',
+      imapPort: 143,
+      imapSecure: false,
+      imapUsername: 'caixa@exemplo.com',
+      password: 'senha-da-caixa',
     });
     await cliente.criarClassificacao({
       tipo: 'pessoa',
@@ -96,7 +113,11 @@ describe('cliente da API do CLASSIXMAIL', () => {
         provider: 'imap',
         providerDisplayName: 'Conta',
         externalAccountRef: 'caixa@exemplo.com',
-        secretRef: 'core://secret/1',
+        imapHost: 'imap.exemplo.com',
+        imapPort: 143,
+        imapSecure: false,
+        imapUsername: 'caixa@exemplo.com',
+        password: 'senha-da-caixa',
       },
       {
         tipo: 'pessoa',

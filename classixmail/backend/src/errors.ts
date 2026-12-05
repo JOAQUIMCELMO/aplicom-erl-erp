@@ -7,6 +7,7 @@ import type { ErrorCode } from '@aplicom/base';
 const STATUS: Partial<Record<ErrorCode, number>> = {
   INVALID_REQUEST: 400,
   UNAUTHORIZED: 401,
+  NOT_ENTITLED: 403,
   CAPABILITY_NOT_PUBLISHED: 403,
   NOT_FOUND: 404,
   CONNECTOR_UNAVAILABLE: 503,

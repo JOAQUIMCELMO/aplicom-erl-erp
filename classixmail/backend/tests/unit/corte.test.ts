@@ -75,8 +75,14 @@ describe('corte do legado de campanha e envio', () => {
     const cliente = ler('classixmail/backend/src/core/client.ts');
     expect(cliente).not.toContain('enviarEmail');
     expect(cliente).not.toContain('email.send');
-    expect(cliente).not.toContain('/api/v1/services/execute');
+    // O execute do Core agora é usado só para sincronização IMAP (capability
+    // publicada/decidida pelo Core), não para envio.
+    expect(cliente).toContain("capability: 'email.inbox_sync'");
+    expect(cliente).toContain('/api/v1/services/execute');
+    expect(cliente).toContain('/api/v1/connectors/email-accounts/secret');
     expect(cliente).toContain('export async function tokenDaMaquina');
+    expect(cliente).toContain('export async function provisionarSegredoImap');
+    expect(cliente).toContain('export async function sincronizarImapNoCore');
   });
 
   it('não deixa referência de envio no código de produção do CLASSIXMAIL', () => {

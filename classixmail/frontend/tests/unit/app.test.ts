@@ -2,20 +2,31 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ClienteClassixmail } from '../../src/api/classixmail.js';
 import type { CoreAuth } from '../../src/auth/core-auth.js';
-import type { MensagemComAnotacao, PreferenciaVisual } from '../../src/types.js';
+import type { LeitorConta, MensagemComAnotacao, PreferenciaVisual } from '../../src/types.js';
 import { armazenamentoMemoria } from '../../src/auth/session.js';
 import { criarApp } from '../../src/ui/app.js';
 
 const conta = {
   id: 'acc-1',
+  ownerUserId: 'user-1',
   provider: 'imap',
   providerDisplayName: 'Conta principal',
   externalAccountRef: 'caixa@exemplo.com',
-  secretRef: 'core://secret/1',
+  imapHost: 'imap.exemplo.com',
+  imapPort: 993,
+  imapSecure: true,
+  imapUsername: 'caixa@exemplo.com',
+  mailbox: 'INBOX',
   status: 'active',
   lastSyncedAt: null,
   createdAt: '2026-01-01T00:00:00.000Z',
 };
+
+/** Token só para rotular dono/leitor na tela; o backend é quem autoriza. */
+function tokenDaSessao(): string {
+  const payload = globalThis.btoa(JSON.stringify({ sub: 'user:user-1' }));
+  return `cabecalho.${payload}.assinatura`;
+}
 
 const classificacao = {
   id: 'cls-1',
@@ -69,6 +80,14 @@ function clienteFalso() {
     saude: vi.fn(async () => ({ status: 'ok', app: 'APLICOM_CLASSIXMAIL' })),
     listarContas: vi.fn(async () => [conta]),
     criarConta: vi.fn(async () => conta),
+    sincronizarConta: vi.fn(async () => ({
+      fetched: 2, created: 2, hasMore: false, lastUid: 2,
+    })),
+    listarLeitores: vi.fn(async (): Promise<LeitorConta[]> => []),
+    adicionarLeitor: vi.fn(async (_contaId: string, userId: string) => ({
+      userId, grantedBy: 'user-1',
+    })),
+    removerLeitor: vi.fn(async () => ({ removido: true })),
     listarClassificacoes: vi.fn(async () => [classificacao]),
     criarClassificacao: vi.fn(async () => classificacao),
     atualizarClassificacao: vi.fn(async () => classificacao),
@@ -120,8 +139,8 @@ function clicar(root: HTMLElement, acao: string, id?: string): void {
 function entrar(root: HTMLElement, cliente: ReturnType<typeof clienteFalso>): void {
   criarApp(root, {
     coreAuth: {
-      entrar: vi.fn(async () => ({ token: 'token-cheio', mfaRequerido: false })),
-      verificarMfa: vi.fn(async () => 'token-cheio'),
+      entrar: vi.fn(async () => ({ token: tokenDaSessao(), mfaRequerido: false })),
+      verificarMfa: vi.fn(async () => tokenDaSessao()),
       sair: vi.fn(async () => undefined),
     } as unknown as CoreAuth,
     armazenamento: armazenamentoMemoria(),
@@ -157,20 +176,65 @@ describe('aplicação no navegador', () => {
       provider: 'imap',
       providerDisplayName: 'Conta nova',
       externalAccountRef: 'nova@exemplo.com',
-      secretRef: 'core://secret/2',
+      imapHost: 'imap.exemplo.com',
+      imapPort: '993',
+      imapSecure: 'true',
+      imapUsername: 'nova@exemplo.com',
+      mailbox: 'INBOX',
+      password: 'senha-da-caixa',
     });
     enviar(formulario);
     await vi.waitFor(() => expect(cliente.criarConta).toHaveBeenCalledWith({
       provider: 'imap',
       providerDisplayName: 'Conta nova',
       externalAccountRef: 'nova@exemplo.com',
-      secretRef: 'core://secret/2',
+      imapHost: 'imap.exemplo.com',
+      imapPort: 993,
+      imapSecure: true,
+      imapUsername: 'nova@exemplo.com',
+      mailbox: 'INBOX',
+      password: 'senha-da-caixa',
     }));
+  });
+
+  it('sincroniza como dono e gerencia leitores da conta', async () => {
+    const root = document.getElementById('app')!;
+    const cliente = clienteFalso();
+    entrar(root, cliente);
+
+    await vi.waitFor(() => expect(root.textContent).toContain('Pedido 123'));
+    navegar(root, 'contas');
+    await vi.waitFor(() => expect(root.textContent).toContain('Contas conectadas'));
+
+    clicar(root, 'sincronizar-conta', 'acc-1');
+    await vi.waitFor(() => expect(cliente.sincronizarConta).toHaveBeenCalledWith('acc-1'));
+    await vi.waitFor(() => expect(root.textContent).toContain('Sincronização concluída'));
+
+    clicar(root, 'gerenciar-leitores', 'acc-1');
+    await vi.waitFor(() => expect(cliente.listarLeitores).toHaveBeenCalledWith('acc-1'));
+    await vi.waitFor(() => expect(root.textContent).toContain('Leitores de Conta principal'));
+
+    const adicionar = root.querySelector<HTMLFormElement>('form[data-action="adicionar-leitor"]')!;
+    preencher(adicionar, { userId: '11111111-1111-4111-8111-111111111111' });
+    enviar(adicionar);
+    await vi.waitFor(() => expect(cliente.adicionarLeitor).toHaveBeenCalledWith(
+      'acc-1', '11111111-1111-4111-8111-111111111111',
+    ));
+
+    cliente.listarLeitores.mockResolvedValue([{
+      userId: 'user-2', grantedBy: 'user-1',
+      createdAt: '2026-01-02T00:00:00.000Z',
+    }]);
+    clicar(root, 'gerenciar-leitores', 'acc-1');
+    await vi.waitFor(() => expect(root.textContent).toContain('user-2'));
+
+    clicar(root, 'remover-leitor', 'user-2');
+    await vi.waitFor(() => expect(cliente.removerLeitor).toHaveBeenCalledWith('acc-1', 'user-2'));
   });
 
   it('conclui o segundo fator antes de mostrar o acervo', async () => {
     const root = document.getElementById('app')!;
-    const verificarMfa = vi.fn(async () => 'token-cheio');
+    const verificarMfa = vi.fn(async () => tokenDaSessao());
     const cliente = clienteFalso();
 
     criarApp(root, {

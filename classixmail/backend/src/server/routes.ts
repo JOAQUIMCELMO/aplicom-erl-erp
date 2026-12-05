@@ -3,13 +3,16 @@ import {
 } from '@aplicom/base';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { exigirHomologacao } from '../core/capacidades.js';
+import { sincronizarImapNoCore, provisionarSegredoImap } from '../core/client.js';
 import { withTenant } from '../db/client.js';
 import {
-  anotarMensagem, atualizarClassificacao, buscarMensagem,
-  criarClassificacao, criarConta, listarAnexos, listarClassificacoes,
-  listarContas, listarMensagens, obterAnexo, obterMensagemCrua,
+  adicionarViewer, anotarMensagem, atualizarClassificacao, atualizarCursorConta,
+  buscarMensagem,
+  criarClassificacao, criarConta, garantirDono, listarAnexos, listarClassificacoes,
+  listarContas, listarMensagens, listarViewers, obterAnexo, obterMensagemCrua,
+  registrarMensagem, removerViewer,
 } from '../domain/arquivador.js';
+import { interpretarMime } from '../domain/mime.js';
 import {
   resolverPreferenciaVisual, salvarPreferenciaVisual,
 } from '../domain/preferenciasVisuais.js';
@@ -19,11 +22,25 @@ import { autenticacao } from './types.js';
 const idParam = z.object({ id: z.uuid() });
 
 const contaEmailSchema = z.object({
-  provider: z.string().min(2).max(32),
-  providerDisplayName: z.string().min(2).max(80),
-  externalAccountRef: z.string().min(1).max(320),
-  secretRef: z.string().min(1).max(320),
+  provider: z.string().min(2).max(32).optional(),
+  providerDisplayName: z.string().min(2).max(80).optional(),
+  externalAccountRef: z.string().min(1).max(320).optional(),
+  imapHost: z.string().min(1).max(253),
+  imapPort: z.number().int().min(1).max(65_535),
+  imapSecure: z.boolean(),
+  imapUsername: z.string().min(1).max(320),
+  mailbox: z.string().min(1).max(120).optional(),
+  password: z.string().min(1).max(1024),
 }).strict();
+
+const viewerSchema = z.object({
+  userId: z.uuid(),
+}).strict();
+
+const viewerParam = z.object({
+  id: z.uuid(),
+  userId: z.uuid(),
+});
 
 const regrasClassificacaoSchema = z.object({
   remetentes: z.array(z.string().min(3).max(320)).max(100).optional(),
@@ -94,6 +111,32 @@ const preferenciaVisualSchema = z.object({
   modo: z.enum(['claro', 'escuro']),
 });
 
+/** Só uma pessoa pode ser dona de conta, provisionar segredo e autorizar leitores. */
+function exigirPessoa(auth: ReturnType<typeof autenticacao>): void {
+  if (auth.subjectType !== 'user') {
+    throw new AppError(
+      'NOT_ENTITLED',
+      'Somente uma pessoa pode cadastrar contas, sincronizar ou autorizar leitores.',
+    );
+  }
+}
+
+/** O ciphertext do segredo fica no banco; a API devolve só metadados da conta. */
+function semSegredo<T extends { secretRef?: string }>(conta: T): Omit<T, 'secretRef'> {
+  const { secretRef: _ignorado, ...resto } = conta;
+  return resto;
+}
+
+function lerCursor(valor: string | null): { uidValidity: number; lastUid: number } | null {
+  if (!valor) return null;
+  const [validade, ultimo] = valor.split(':');
+  const uidValidity = Number(validade);
+  const lastUid = Number(ultimo);
+  if (!Number.isSafeInteger(uidValidity) || !Number.isSafeInteger(lastUid)) return null;
+  if (uidValidity <= 0 || lastUid < 0) return null;
+  return { uidValidity, lastUid };
+}
+
 function erroDoCliente(error: unknown): boolean {
   if (typeof error !== 'object' || error === null) return false;
   const candidato = error as { statusCode?: unknown; code?: unknown };
@@ -144,26 +187,178 @@ export async function rotasClassixmail(app: FastifyInstance): Promise<void> {
   app.get('/health', async () => ({ status: 'ok', app: 'APLICOM_CLASSIXMAIL' }));
 
   // Arquivador multi-conta: contas, etiquetas, cópia fiel e anexos.
-  // Nenhuma rota envia ou entrega caixa de entrada. A sincronização existe
-  // apenas para responder 403 enquanto `email.inbox_sync` não for homologada.
+  // Nenhuma rota envia ou entrega caixa de entrada. O acervo pertence à
+  // empresa; cada conta tem um dono que sincroniza e autoriza leitores.
   app.post('/api/v1/classixmail/email-accounts', async (request, reply) => {
     const body = contaEmailSchema.parse(request.body);
-    const { tenantId } = autenticacao(request);
-    const conta = await withTenant(
-      tenantId, (tx) => criarConta(tx, tenantId, body),
-    );
-    return reply.code(201).send(conta);
+    const auth = autenticacao(request);
+    exigirPessoa(auth);
+
+    // A senha vai em claro somente por TLS até o Core e nunca é persistida
+    // no CLASSIXMAIL: o aplicativo guarda apenas a referência v2 do segredo.
+    const secretRef = await provisionarSegredoImap(auth, body.password);
+    const conta = await withTenant(auth.tenantId, (tx) => criarConta(tx, auth.tenantId, {
+      provider: body.provider ?? 'imap',
+      providerDisplayName: body.providerDisplayName ?? body.imapHost,
+      externalAccountRef: body.externalAccountRef ?? body.imapUsername,
+      secretRef,
+      ownerUserId: auth.subjectId,
+      imapHost: body.imapHost,
+      imapPort: body.imapPort,
+      imapSecure: body.imapSecure,
+      imapUsername: body.imapUsername,
+      mailbox: body.mailbox ?? 'INBOX',
+    }));
+    return reply.code(201).send(semSegredo(conta));
   });
 
   app.get('/api/v1/classixmail/email-accounts', async (request) => {
-    const { tenantId } = autenticacao(request);
-    return withTenant(tenantId, (tx) => listarContas(tx, tenantId));
+    const auth = autenticacao(request);
+    return withTenant(
+      auth.tenantId,
+      (tx) => listarContas(tx, auth.tenantId, auth.subjectId),
+    );
   });
 
-  app.post('/api/v1/classixmail/email-accounts/:id/sync', async () => {
-    // O onRequest já bloqueia antes de auth e corpo; esta linha é a segunda
-    // barreira caso o hook seja removido por engano.
-    exigirHomologacao('email.inbox_sync');
+  app.get('/api/v1/classixmail/email-accounts/:id/viewers', async (request) => {
+    const { id } = idParam.parse(request.params);
+    const auth = autenticacao(request);
+    exigirPessoa(auth);
+    return withTenant(
+      auth.tenantId,
+      (tx) => listarViewers(tx, auth.tenantId, id, auth.subjectId),
+    );
+  });
+
+  app.post('/api/v1/classixmail/email-accounts/:id/viewers', async (request, reply) => {
+    const { id } = idParam.parse(request.params);
+    const body = viewerSchema.parse(request.body);
+    const auth = autenticacao(request);
+    exigirPessoa(auth);
+    const viewer = await withTenant(
+      auth.tenantId,
+      (tx) => adicionarViewer(tx, auth.tenantId, id, auth.subjectId, body.userId),
+    );
+    return reply.code(201).send(viewer);
+  });
+
+  app.delete('/api/v1/classixmail/email-accounts/:id/viewers/:userId', async (request) => {
+    const { id, userId } = viewerParam.parse(request.params);
+    const auth = autenticacao(request);
+    exigirPessoa(auth);
+    return withTenant(
+      auth.tenantId,
+      (tx) => removerViewer(tx, auth.tenantId, id, auth.subjectId, userId),
+    );
+  });
+
+  app.post('/api/v1/classixmail/email-accounts/:id/sync', async (request) => {
+    const { id } = idParam.parse(request.params);
+    const auth = autenticacao(request);
+    exigirPessoa(auth);
+
+    // Primeira barreira de propriedade antes de qualquer chamada externa.
+    const conta = await withTenant(
+      auth.tenantId,
+      (tx) => garantirDono(tx, auth.tenantId, id, auth.subjectId),
+    );
+    if (!conta.imapHost || !conta.imapPort || !conta.imapUsername) {
+      throw new AppError('INVALID_REQUEST', 'Conta sem configuração IMAP completa.');
+    }
+
+    const cursor = lerCursor(conta.lastSyncCursor);
+    let startUid = cursor ? cursor.lastUid + 1 : 1;
+    let uidValidityEsperado = cursor?.uidValidity ?? null;
+
+    const pedirLote = () => sincronizarImapNoCore({
+      host: conta.imapHost!,
+      port: conta.imapPort!,
+      secure: conta.imapSecure,
+      username: conta.imapUsername!,
+      secretRef: conta.secretRef,
+      mailbox: conta.mailbox,
+      startUid,
+      limit: 25,
+    });
+
+    let lote = await pedirLote();
+
+    // UIDVALIDITY mudou: o servidor recriou a caixa; recomeça do zero.
+    if (
+      uidValidityEsperado !== null
+      && lote.data
+      && Number(lote.data.uidValidity) !== uidValidityEsperado
+    ) {
+      startUid = 1;
+      lote = await pedirLote();
+    }
+
+    const resumo = { fetched: 0, created: 0, hasMore: false, lastUid: 0 };
+    for (let rodada = 0; rodada < 5; rodada += 1) {
+      const dados = lote.data as {
+        uidValidity?: number;
+        lastUid?: number;
+        hasMore?: boolean;
+        messages?: Array<{ uid: number; rawBase64: string }>;
+      } | null;
+      if (lote.status !== 'completed' || !dados) {
+        throw new AppError('CONNECTOR_UNAVAILABLE', 'O Core não concluiu a leitura IMAP.');
+      }
+      const uidValidity = Number(dados.uidValidity);
+      if (!Number.isSafeInteger(uidValidity) || uidValidity <= 0) {
+        throw new AppError('CONNECTOR_UNAVAILABLE', 'O Core não informou UIDVALIDITY.');
+      }
+      uidValidityEsperado = uidValidity;
+
+      const mensagens = Array.isArray(dados.messages) ? dados.messages : [];
+      for (const item of mensagens) {
+        const raw = Buffer.from(item.rawBase64, 'base64');
+        const mime = interpretarMime(raw);
+        const gravada = await withTenant(auth.tenantId, (tx) => registrarMensagem(
+          tx,
+          auth.tenantId,
+          id,
+          {
+            externalMessageId: `imap:${uidValidity}:${item.uid}`,
+            raw,
+            subject: mime.subject,
+            fromAddress: mime.fromAddress,
+            fromName: mime.fromName,
+            toAddresses: mime.toAddresses,
+            ccAddresses: mime.ccAddresses,
+            sentAt: mime.sentAt,
+            receivedAt: mime.sentAt,
+            bodyText: mime.bodyText,
+            bodyHtml: mime.bodyHtml,
+            headers: mime.headers,
+            anexos: mime.anexos,
+          },
+        ));
+        resumo.fetched += 1;
+        if (gravada.criada) resumo.created += 1;
+      }
+
+      const lastUid = Number(dados.lastUid);
+      if (!Number.isSafeInteger(lastUid) || lastUid < 0) {
+        throw new AppError('CONNECTOR_UNAVAILABLE', 'O Core não informou o último UID.');
+      }
+      resumo.lastUid = lastUid;
+      await withTenant(auth.tenantId, (tx) => atualizarCursorConta(
+        tx,
+        auth.tenantId,
+        id,
+        auth.subjectId,
+        `${uidValidity}:${lastUid}`,
+      ));
+
+      resumo.hasMore = Boolean(dados.hasMore);
+      if (!resumo.hasMore) break;
+
+      startUid = lastUid + 1;
+      lote = await pedirLote();
+    }
+
+    return resumo;
   });
 
   app.post('/api/v1/classixmail/classifications', async (request, reply) => {
@@ -191,21 +386,28 @@ export async function rotasClassixmail(app: FastifyInstance): Promise<void> {
 
   app.get('/api/v1/classixmail/messages', async (request) => {
     const filtros = mensagensQuerySchema.parse(request.query);
-    const { tenantId } = autenticacao(request);
-    return withTenant(tenantId, (tx) => listarMensagens(tx, tenantId, filtros));
+    const auth = autenticacao(request);
+    return withTenant(
+      auth.tenantId,
+      (tx) => listarMensagens(tx, auth.tenantId, auth.subjectId, filtros),
+    );
   });
 
   app.get('/api/v1/classixmail/messages/:id', async (request) => {
     const { id } = idParam.parse(request.params);
-    const { tenantId } = autenticacao(request);
-    return withTenant(tenantId, (tx) => buscarMensagem(tx, tenantId, id));
+    const auth = autenticacao(request);
+    return withTenant(
+      auth.tenantId,
+      (tx) => buscarMensagem(tx, auth.tenantId, auth.subjectId, id),
+    );
   });
 
   app.get('/api/v1/classixmail/messages/:id/raw', async (request, reply) => {
     const { id } = idParam.parse(request.params);
-    const { tenantId } = autenticacao(request);
+    const auth = autenticacao(request);
     const registro = await withTenant(
-      tenantId, (tx) => obterMensagemCrua(tx, tenantId, id),
+      auth.tenantId,
+      (tx) => obterMensagemCrua(tx, auth.tenantId, auth.subjectId, id),
     );
     const nome = nomeDeArquivo(
       `${registro.externalMessageId}.eml`, 'mensagem.eml',
@@ -218,17 +420,21 @@ export async function rotasClassixmail(app: FastifyInstance): Promise<void> {
 
   app.get('/api/v1/classixmail/messages/:id/attachments', async (request) => {
     const { id } = idParam.parse(request.params);
-    const { tenantId } = autenticacao(request);
-    return withTenant(tenantId, (tx) => listarAnexos(tx, tenantId, id));
+    const auth = autenticacao(request);
+    return withTenant(
+      auth.tenantId,
+      (tx) => listarAnexos(tx, auth.tenantId, auth.subjectId, id),
+    );
   });
 
   app.get(
     '/api/v1/classixmail/messages/:id/attachments/:attachmentId',
     async (request, reply) => {
       const { id, attachmentId } = anexoParam.parse(request.params);
-      const { tenantId } = autenticacao(request);
+      const auth = autenticacao(request);
       const anexo = await withTenant(
-        tenantId, (tx) => obterAnexo(tx, tenantId, id, attachmentId),
+        auth.tenantId,
+        (tx) => obterAnexo(tx, auth.tenantId, auth.subjectId, id, attachmentId),
       );
       const nome = nomeDeArquivo(anexo.filename, 'anexo');
       return reply
@@ -241,9 +447,10 @@ export async function rotasClassixmail(app: FastifyInstance): Promise<void> {
   app.patch('/api/v1/classixmail/messages/:id/annotation', async (request) => {
     const { id } = idParam.parse(request.params);
     const body = anotacaoSchema.parse(request.body);
-    const { tenantId } = autenticacao(request);
+    const auth = autenticacao(request);
     return withTenant(
-      tenantId, (tx) => anotarMensagem(tx, tenantId, id, body),
+      auth.tenantId,
+      (tx) => anotarMensagem(tx, auth.tenantId, auth.subjectId, id, body),
     );
   });
 

@@ -1,12 +1,12 @@
 import { createHash } from 'node:crypto';
 import {
-  and, asc, desc, eq, gte, ilike, lte, or, sql,
+  and, asc, desc, eq, gte, ilike, inArray, lte, or, sql,
 } from 'drizzle-orm';
 import { uuidv7 } from 'uuidv7';
 import type { TenantDb } from '../db/client.js';
 import {
-  archivedMessages, attachments, classifications, emailAccounts,
-  messageAnnotations,
+  archivedMessages, attachments, classifications, emailAccountViewers,
+  emailAccounts, messageAnnotations,
 } from '../db/schema.js';
 import { AppError } from '../errors.js';
 
@@ -216,15 +216,23 @@ export async function classificarMensagem(
   return diversos;
 }
 
+export interface ContaInput {
+  provider: string;
+  providerDisplayName: string;
+  externalAccountRef: string;
+  secretRef: string;
+  ownerUserId: string;
+  imapHost: string;
+  imapPort: number;
+  imapSecure: boolean;
+  imapUsername: string;
+  mailbox: string;
+}
+
 export async function criarConta(
   tx: TenantDb,
   tenantId: string,
-  input: {
-    provider: string;
-    providerDisplayName: string;
-    externalAccountRef: string;
-    secretRef: string;
-  },
+  input: ContaInput,
 ) {
   const provider = normalizarProvider(input.provider);
   const externalAccountRef = input.externalAccountRef.trim();
@@ -248,16 +256,165 @@ export async function criarConta(
     providerDisplayName: input.providerDisplayName.trim(),
     externalAccountRef,
     secretRef: input.secretRef.trim(),
+    ownerUserId: input.ownerUserId,
+    imapHost: input.imapHost.trim(),
+    imapPort: input.imapPort,
+    imapSecure: input.imapSecure,
+    imapUsername: input.imapUsername.trim(),
+    mailbox: input.mailbox.trim().toUpperCase() === 'INBOX'
+      ? 'INBOX'
+      : input.mailbox.trim(),
   }).returning();
   return conta;
 }
 
-export async function listarContas(tx: TenantDb, tenantId: string) {
+/** Visibilidade do acervo: dono da conta ou usuário autorizado pelo dono. */
+export async function listarContas(
+  tx: TenantDb,
+  tenantId: string,
+  userId: string,
+) {
+  const autorizadas = await tx
+    .select({ accountId: emailAccountViewers.accountId })
+    .from(emailAccountViewers)
+    .where(and(
+      eq(emailAccountViewers.tenantId, tenantId),
+      eq(emailAccountViewers.userId, userId),
+    ));
   return tx
+    .select({
+      id: emailAccounts.id,
+      tenantId: emailAccounts.tenantId,
+      ownerUserId: emailAccounts.ownerUserId,
+      provider: emailAccounts.provider,
+      providerDisplayName: emailAccounts.providerDisplayName,
+      externalAccountRef: emailAccounts.externalAccountRef,
+      imapHost: emailAccounts.imapHost,
+      imapPort: emailAccounts.imapPort,
+      imapSecure: emailAccounts.imapSecure,
+      imapUsername: emailAccounts.imapUsername,
+      mailbox: emailAccounts.mailbox,
+      status: emailAccounts.status,
+      lastSyncCursor: emailAccounts.lastSyncCursor,
+      lastSyncedAt: emailAccounts.lastSyncedAt,
+      createdAt: emailAccounts.createdAt,
+      updatedAt: emailAccounts.updatedAt,
+    })
+    .from(emailAccounts)
+    .where(and(
+      eq(emailAccounts.tenantId, tenantId),
+      or(
+        eq(emailAccounts.ownerUserId, userId),
+        inArray(
+          emailAccounts.id,
+          autorizadas.map((item) => item.accountId),
+        ),
+      ),
+    ))
+    .orderBy(desc(emailAccounts.createdAt));
+}
+
+/** Só o dono lê a caixa e grava cópias. Viewer nunca chega aqui. */
+export async function garantirDono(
+  tx: TenantDb,
+  tenantId: string,
+  accountId: string,
+  userId: string,
+) {
+  const [conta] = await tx
     .select()
     .from(emailAccounts)
-    .where(eq(emailAccounts.tenantId, tenantId))
-    .orderBy(desc(emailAccounts.createdAt));
+    .where(and(
+      eq(emailAccounts.tenantId, tenantId),
+      eq(emailAccounts.id, accountId),
+      eq(emailAccounts.ownerUserId, userId),
+    ))
+    .limit(1);
+  if (!conta) {
+    throw new AppError('NOT_ENTITLED', 'Somente o dono da conta pode sincronizar ou autorizar usuários.');
+  }
+  return conta;
+}
+
+/** Atualiza o cursor IMAP (uidValidity:lastUid) somente após gravar o lote. */
+export async function atualizarCursorConta(
+  tx: TenantDb,
+  tenantId: string,
+  accountId: string,
+  userId: string,
+  cursor: string,
+) {
+  await garantirDono(tx, tenantId, accountId, userId);
+  const [conta] = await tx.update(emailAccounts).set({
+    lastSyncCursor: cursor,
+    lastSyncedAt: new Date(),
+    updatedAt: new Date(),
+  }).where(and(
+    eq(emailAccounts.tenantId, tenantId),
+    eq(emailAccounts.id, accountId),
+  )).returning();
+  if (!conta) throw new AppError('NOT_FOUND', 'Conta de e-mail não encontrada.');
+  return conta;
+}
+
+export async function listarViewers(
+  tx: TenantDb,
+  tenantId: string,
+  accountId: string,
+  userId: string,
+) {
+  await garantirDono(tx, tenantId, accountId, userId);
+  return tx
+    .select({
+      userId: emailAccountViewers.userId,
+      grantedBy: emailAccountViewers.grantedBy,
+      createdAt: emailAccountViewers.createdAt,
+    })
+    .from(emailAccountViewers)
+    .where(and(
+      eq(emailAccountViewers.tenantId, tenantId),
+      eq(emailAccountViewers.accountId, accountId),
+    ))
+    .orderBy(asc(emailAccountViewers.createdAt));
+}
+
+export async function adicionarViewer(
+  tx: TenantDb,
+  tenantId: string,
+  accountId: string,
+  userId: string,
+  viewerUserId: string,
+) {
+  await garantirDono(tx, tenantId, accountId, userId);
+  if (viewerUserId === userId) {
+    throw new AppError('INVALID_REQUEST', 'O dono já possui acesso à conta.');
+  }
+  const [viewer] = await tx.insert(emailAccountViewers).values({
+    id: uuidv7(),
+    tenantId,
+    accountId,
+    userId: viewerUserId,
+    grantedBy: userId,
+  }).onConflictDoNothing().returning();
+  if (!viewer) throw new AppError('INVALID_REQUEST', 'Usuário já autorizado.');
+  return viewer;
+}
+
+export async function removerViewer(
+  tx: TenantDb,
+  tenantId: string,
+  accountId: string,
+  userId: string,
+  viewerUserId: string,
+) {
+  await garantirDono(tx, tenantId, accountId, userId);
+  const [removido] = await tx.delete(emailAccountViewers).where(and(
+    eq(emailAccountViewers.tenantId, tenantId),
+    eq(emailAccountViewers.accountId, accountId),
+    eq(emailAccountViewers.userId, viewerUserId),
+  )).returning();
+  if (!removido) throw new AppError('NOT_FOUND', 'Usuário autorizado não encontrado.');
+  return removido;
 }
 
 export async function criarClassificacao(
@@ -486,12 +643,52 @@ export async function registrarMensagem(
   return { criada: true, mensagem: inserida, anotacao };
 }
 
+/** Contas que o usuário pode ler: as próprias e as autorizadas pelo dono. */
+export async function contasVisiveis(
+  tx: TenantDb,
+  tenantId: string,
+  userId: string,
+): Promise<string[]> {
+  const proprias = await tx
+    .select({ id: emailAccounts.id })
+    .from(emailAccounts)
+    .where(and(
+      eq(emailAccounts.tenantId, tenantId),
+      eq(emailAccounts.ownerUserId, userId),
+    ));
+  const autorizadas = await tx
+    .select({ accountId: emailAccountViewers.accountId })
+    .from(emailAccountViewers)
+    .where(and(
+      eq(emailAccountViewers.tenantId, tenantId),
+      eq(emailAccountViewers.userId, userId),
+    ));
+  return [...new Set([
+    ...proprias.map((item) => item.id),
+    ...autorizadas.map((item) => item.accountId),
+  ])];
+}
+
+async function condicaoVisibilidade(
+  tx: TenantDb,
+  tenantId: string,
+  userId: string,
+) {
+  const visiveis = await contasVisiveis(tx, tenantId, userId);
+  if (visiveis.length === 0) return sql`false`;
+  return inArray(archivedMessages.accountId, visiveis);
+}
+
 export async function listarMensagens(
   tx: TenantDb,
   tenantId: string,
+  userId: string,
   filtros: FiltrosMensagens = {},
 ) {
-  const condicoes = [eq(archivedMessages.tenantId, tenantId)];
+  const condicoes = [
+    eq(archivedMessages.tenantId, tenantId),
+    await condicaoVisibilidade(tx, tenantId, userId),
+  ];
   if (filtros.accountId) {
     condicoes.push(eq(archivedMessages.accountId, filtros.accountId));
   }
@@ -537,6 +734,7 @@ export async function listarMensagens(
 export async function buscarMensagem(
   tx: TenantDb,
   tenantId: string,
+  userId: string,
   messageId: string,
 ) {
   const [registro] = await tx
@@ -557,6 +755,7 @@ export async function buscarMensagem(
     .where(and(
       eq(archivedMessages.tenantId, tenantId),
       eq(archivedMessages.id, messageId),
+      await condicaoVisibilidade(tx, tenantId, userId),
     ))
     .limit(1);
   if (!registro) throw new AppError('NOT_FOUND', 'Mensagem arquivada não encontrada.');
@@ -566,6 +765,7 @@ export async function buscarMensagem(
 export async function obterMensagemCrua(
   tx: TenantDb,
   tenantId: string,
+  userId: string,
   messageId: string,
 ) {
   const [registro] = await tx
@@ -577,6 +777,7 @@ export async function obterMensagemCrua(
     .where(and(
       eq(archivedMessages.tenantId, tenantId),
       eq(archivedMessages.id, messageId),
+      await condicaoVisibilidade(tx, tenantId, userId),
     ))
     .limit(1);
   if (!registro) throw new AppError('NOT_FOUND', 'Mensagem arquivada não encontrada.');
@@ -586,9 +787,10 @@ export async function obterMensagemCrua(
 export async function listarAnexos(
   tx: TenantDb,
   tenantId: string,
+  userId: string,
   messageId: string,
 ) {
-  await buscarMensagem(tx, tenantId, messageId);
+  await buscarMensagem(tx, tenantId, userId, messageId);
   return tx
     .select({
       id: attachments.id,
@@ -609,9 +811,11 @@ export async function listarAnexos(
 export async function obterAnexo(
   tx: TenantDb,
   tenantId: string,
+  userId: string,
   messageId: string,
   attachmentId: string,
 ) {
+  await buscarMensagem(tx, tenantId, userId, messageId);
   const [registro] = await tx
     .select()
     .from(attachments)
@@ -628,10 +832,11 @@ export async function obterAnexo(
 export async function anotarMensagem(
   tx: TenantDb,
   tenantId: string,
+  userId: string,
   messageId: string,
   input: { classificationId?: string; etiqueta?: string },
 ) {
-  const { anotacao } = await buscarMensagem(tx, tenantId, messageId);
+  const { anotacao } = await buscarMensagem(tx, tenantId, userId, messageId);
   if (!anotacao) throw new AppError('NOT_FOUND', 'Anotação da mensagem não encontrada.');
 
   const etiquetaManual = input.etiqueta !== undefined;
