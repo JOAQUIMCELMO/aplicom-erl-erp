@@ -244,7 +244,7 @@ Uma entrega só é concluída quando:
 - Vision: build, **30/30** testes e validador aprovado.
 - Aplicativos consolidados:
   - RCAFácil **12/12 + 35/35**;
-  - CLASSIXMAIL **58/58 + 44/44** (acervo IMAP multi-conta com dono e leitores; legado de campanha e envio removido na Etapa C);
+  - CLASSIXMAIL **57/57 + 44/44** (acervo IMAP multi-conta com dono e leitores; legado de campanha e envio removido na Etapa C);
   - CLASSIXPAY **13/13 + 48/48**;
   - CONVENS **10/10 + 48/48**;
   - CLASSIXQUESTY **10/10 + 48/48**;

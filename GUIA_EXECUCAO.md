@@ -435,7 +435,7 @@ a revogação de sessão no Core. Antes de rodar, aplique as migrações do banc
 Execute as suítes em sequência: todas usam o mesmo cluster na porta 55432 e
 truncam tabelas. **Nunca** aponte para produção.
 
-Resultado após a Etapa D (acervo multi-conta): backend **58/58** (E2E do
+Resultado após a Etapa D (acervo multi-conta): backend **57/57** (E2E do
 arquivador + guardas de retenção e de corte) e frontend **44/44** (43 unitários e
 1 E2E com Core e CLASSIXMAIL reais), `typecheck`/`build` aprovados e validador
 `APLICOM_V1` com 0 violações e 0 não verificáveis.

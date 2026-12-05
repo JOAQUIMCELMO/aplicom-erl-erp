@@ -146,7 +146,7 @@ npm test                 # motor universal e perfis
 
 cd 'D:\Aplicom\APLICOM ERL\classixmail\backend'
 .\node_modules\.bin\vitest.cmd run tests\e2e\arquivador.test.ts   # 8/8
-.\node_modules\.bin\vitest.cmd run                               # 58/58
+.\node_modules\.bin\vitest.cmd run                               # 57/57
 
 cd 'D:\Aplicom\APLICOM ERL\classixmail\frontend'
 .\node_modules\.bin\tsc.cmd --noEmit

@@ -116,7 +116,7 @@ A remoção ocorreu depois da UI nova e dos testes novos verdes.
 
 Build do backend e `typecheck`/`build` do frontend aprovados. O Core exige o cluster de teste na porta `55432`; sem `DATABASE_URL`/`DATABASE_ADMIN_URL` ele tenta `5432` e falha por ambiente, não por código.
 
-A Etapa D (acervo multi-conta) elevou o backend para **58/58** e o frontend para
+A Etapa D (acervo multi-conta) manteve o backend em **57/57** e o frontend em
 **44/44** unitários + **1/1** E2E, sem afrouxar as guardas de retenção. Nessa
 etapa o gate local `src/core/capacidades.ts` foi removido: a autorização de
 `email.inbox_sync` passou a ser exclusivamente do Core/PDP, e o teste de retenção

@@ -60,7 +60,7 @@ responde e não encaminha**.
 
 ## 3. Validação atual
 
-- Backend CLASSIXMAIL: **58/58** na suíte completa.
+- Backend CLASSIXMAIL: **57/57** na suíte completa.
 - E2E do arquivador: **8/8**, cobrindo dono, leitor autorizado, revogação,
   tentativa de leitura por terceiro e negação `CAPABILITY_NOT_PUBLISHED` sem
   gravação.

@@ -116,7 +116,7 @@ chamadas), fake IMAP no Core de teste, banco Core em 55432 e banco CLASSIXMAIL
 separado. Cobre contas, dono, leitores autorizados, revogação, classificação por
 regra, fallback `Diversos`, cópia fiel byte a byte, anexos, deduplicação, edição
 de etiqueta, propagação de renomeação, isolamento entre tenants e a negação
-`CAPABILITY_NOT_PUBLISHED` sem gravação. A suíte completa soma 58 testes.
+`CAPABILITY_NOT_PUBLISHED` sem gravação. A suíte completa soma 57 testes.
 
 Os testes unitários `retencao.test.ts` e `corte.test.ts` congelam,
 respectivamente, o que precisa ficar e o que precisa ter saído. Eles falham se
