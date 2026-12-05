@@ -9,6 +9,7 @@
 Especificação completa: [`SPEC.md`](./SPEC.md).
 Pedido de homologação da leitura de contas: [`DOSSIE_HOMOLOGACAO_INBOX_SYNC.md`](./DOSSIE_HOMOLOGACAO_INBOX_SYNC.md).
 Checklist operacional da promoção ERL: [`CHECKLIST_HOMOLOGACAO_INBOX_SYNC.md`](./CHECKLIST_HOMOLOGACAO_INBOX_SYNC.md).
+Passo a passo de publicação: [`COMO_PUBLICAR_INBOX_SYNC.md`](./COMO_PUBLICAR_INBOX_SYNC.md).
 
 O CLASSIXMAIL **não envia e não recebe e-mail para o usuário**. Ele conecta
 contas IMAP em modo somente leitura, guarda uma cópia fiel da mensagem original

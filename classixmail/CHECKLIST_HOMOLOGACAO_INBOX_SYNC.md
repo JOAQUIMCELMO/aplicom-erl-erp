@@ -73,6 +73,11 @@ o que já está provado no repositório do que depende de ato administrativo.
 Publicar exatamente o conector já registrado no código. Não criar catálogo
 paralelo, ledger paralelo nem trigger local de custo.
 
+O SQL de publicação está em
+[`scripts/publicar_inbox_sync.sql`](./scripts/publicar_inbox_sync.sql) e o passo
+a passo em [`COMO_PUBLICAR_INBOX_SYNC.md`](./COMO_PUBLICAR_INBOX_SYNC.md).
+
+
 | Tabela | Estado/requisito |
 |---|---|
 | `services` / `service_functions` | serviço `email`, função `inbox_sync` |
