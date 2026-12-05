@@ -93,19 +93,23 @@ fica isolado no repositório e no backend desse app.
 
 ## APLICOM CLASSIXMAIL — arquivador multi-conta
 
-O CLASSIXMAIL **não envia e não recebe e-mail**. Ele conecta contas, guarda uma
-cópia fiel da mensagem original (`.eml`) e classifica o acervo por fábrica,
-pessoa ou `Diversos`, com etiqueta curta, social e editável. Contas, mensagens,
-anexos, etiquetas e classificações ficam no backend do próprio aplicativo, com
-banco `aplicom_classixmail`, role `classixmail_app` sem `BYPASSRLS` e RLS por
-tenant. A credencial real permanece no Core; o aplicativo guarda apenas
-`secret_ref`.
+O CLASSIXMAIL **não envia e não recebe e-mail para o usuário**. Ele conecta
+contas IMAP em modo somente leitura, guarda uma cópia fiel da mensagem original
+(`.eml`) e classifica o acervo da empresa por fábrica, pessoa ou `Diversos`, com
+etiqueta curta, social e editável. Contas, mensagens, anexos, etiquetas e
+classificações ficam no backend do próprio aplicativo, com banco
+`aplicom_classixmail`, role `classixmail_app` sem `BYPASSRLS` e RLS por tenant.
+Cada conta tem um dono (`owner_user_id`) que é o único autorizado a
+sincronizar/copiar; leitores autorizados da mesma empresa apenas consultam e
+classificam. A credencial real permanece no Core; o aplicativo guarda apenas o
+envelope cifrado (`v2:<tenant>:…`) devolvido pelo Core e nunca o expõe na API.
 
-`email.inbox_sync` permanece **a homologar**: a rota de sincronização responde
-`403 CAPABILITY_NOT_PUBLISHED` em `onRequest`, antes de autenticação, corpo,
-Core ou banco. A fatia antiga de caixas, domínios, templates, campanhas e
-`email.send` foi removida na Etapa C; a migração `0004` aborta se ainda houver
-dados e preserva a função de imutabilidade e as tabelas do acervo. Ver
+`email.inbox_sync` está implementada no Core e no CLASSIXMAIL, com publicação ERL
+pendente. Enquanto a capacidade não for publicada, o Core responde
+`403 CAPABILITY_NOT_PUBLISHED` e nada é gravado; o aplicativo não mantém gate
+local. A fatia antiga de caixas, domínios, templates, campanhas e `email.send`
+foi removida na Etapa C; a migração `0004` aborta se ainda houver dados e preserva
+a função de imutabilidade e as tabelas do acervo. Ver
 [`classixmail/README.md`](./classixmail/README.md).
 
 O frontend faz login e MFA pelo Core e usa somente componentes do APLICOM Vision;

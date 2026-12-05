@@ -67,8 +67,8 @@ que a lista branca não desapareceu.
 | Item | Por que fica |
 |---|---|
 | `email.send` no catálogo universal | Usado por outros aplicativos; o CLASSIXMAIL deixa de consumir, não remove do ecossistema. |
-| `email.inbox_sync` | Capacidade central do arquivador, ainda `a_homologar`. |
-| Registro, vínculo e credencial de máquina do CLASSIXMAIL no seed do Core | A credencial será usada pelo futuro sync. |
+| `email.inbox_sync` | Capacidade central do arquivador, implementada no Core; publicação ERL pendente. |
+| Registro, vínculo e credencial de máquina do CLASSIXMAIL no seed do Core | A credencial executa `email.inbox_sync` por `/api/v1/services/execute`. |
 | Helpers de outbox de `@aplicom/base` | Compartilhados por outros aplicativos; só a cópia local do CLASSIXMAIL sai. |
 
 ## 3. Remoção executada na Etapa C
@@ -117,6 +117,9 @@ A remoção ocorreu depois da UI nova e dos testes novos verdes.
 
 Build do backend e `typecheck`/`build` do frontend aprovados. O Core exige o cluster de teste na porta `55432`; sem `DATABASE_URL`/`DATABASE_ADMIN_URL` ele tenta `5432` e falha por ambiente, não por código.
 
+A Etapa D (acervo multi-conta) elevou o backend para **58/58** e o frontend para
+**44/44** unitários + **1/1** E2E, sem afrouxar as guardas de retenção.
+
 ## 7. Fechamento da Etapa C
 
 - `0004_corte_legado.sql` aplicada no banco de teste: 7 tabelas legadas removidas
@@ -125,11 +128,12 @@ Build do backend e `typecheck`/`build` do frontend aprovados. O Core exige o clu
   `email_accounts`, `classifications`, `archived_messages`, `attachments`,
   `message_annotations` e `visual_preferences` presentes; triggers
   `trg_archived_messages_immutable` e `trg_attachments_immutable` ativos.
-- Prova negativa no código: `email.send`, `enviarEmail`, `/services/execute`,
-  tabelas e rotas de campanha não existem no CLASSIXMAIL; o teste
-  `tests/unit/corte.test.ts` falha se voltarem.
+- Prova negativa no código: `email.send`, `enviarEmail`, tabelas e rotas de
+  campanha não existem no CLASSIXMAIL; o teste `tests/unit/corte.test.ts` falha
+  se voltarem. A única chamada a `/api/v1/services/execute` é a de
+  `email.inbox_sync`, e o teste exige o provisionamento do segredo no Core.
 - Ecossistema: o Core mantém `email.send` no catálogo universal, mas não concede
   mais permissão, `appCapability` nem cota ao CLASSIXMAIL; app, vínculo e
-  credencial de máquina continuam para o futuro sync.
+  credencial de máquina continuam para o sync de leitura.
 - Motor: o perfil do CLASSIXMAIL descreve arquivamento e não há mais arestas de
   outros aplicativos para ele via Core.

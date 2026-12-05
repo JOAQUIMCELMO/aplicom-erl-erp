@@ -12,20 +12,25 @@ classifica o acervo por etiqueta curta e editável.
 | Leitura efetiva do provedor, identidade, capacidade, segredo, auditoria e medição | APLICOM Core |
 | Layout e componentes visuais | APLICOM Vision |
 
-O CLASSIXMAIL não conhece fornecedor de e-mail, não guarda chave de API e não
-acessa o banco do Core. A única saída para leitura é a capacidade
-`email.inbox_sync`, ainda **a homologar**. O token é validado pelo JWKS público
-do Core (`jose`) e `app_id` é conferido com `codigoCanonicoAplicativo`.
+O CLASSIXMAIL não acessa provedor de e-mail diretamente e não guarda senha em
+claro. Quem lê a caixa é o conector `imap_readonly` do APLICOM Core, por meio da
+capacidade `email.inbox_sync`; o cadastro provisiona o segredo no Core
+(`POST /api/v1/connectors/email-accounts/secret`) e o backend persiste apenas o
+envelope cifrado `v2:<tenant>:…` devolvido por ele. O token é validado pelo JWKS
+público do Core (`jose`) e `app_id` é conferido com `codigoCanonicoAplicativo`.
 
-`POST /email-accounts/:id/sync` responde `403 CAPABILITY_NOT_PUBLISHED` em
-`onRequest`, antes de autenticação, corpo, Core ou banco. Não existe rota que
-simule mensagem recebida, provedor ou evento externo.
+`POST /email-accounts/:id/sync` exige pessoa autenticada e só o dono
+(`owner_user_id`) pode sincronizar. A propriedade é verificada antes de qualquer
+chamada externa; leitores autorizados apenas leem e classificam. Enquanto
+`email.inbox_sync` não estiver publicada, o Core responde
+`403 CAPABILITY_NOT_PUBLISHED` e nada é gravado. Não existe rota que simule
+mensagem recebida, provedor ou evento externo.
 
 > O legado de caixas, domínios, templates, campanhas, destinatários, envios e
 > `email.send` foi removido na Etapa C. A migração
 > `drizzle/0004_corte_legado.sql` aborta se ainda houver dados nas tabelas
 > antigas e só então as remove, sem `CASCADE`. A credencial de máquina do
-> CLASSIXMAIL continua no Core para o futuro cliente de `email.inbox_sync`.
+> CLASSIXMAIL continua no Core para executar `email.inbox_sync`.
 
 ## Banco
 
@@ -37,7 +42,8 @@ transação.
 
 | Tabela | Papel |
 |---|---|
-| `email_accounts` | Conta conectada; guarda `secret_ref`, nunca a credencial |
+| `email_accounts` | Conta com dono, configuração IMAP e envelope cifrado; nunca a senha em claro |
+| `email_account_viewers` | Leitores autorizados pelo dono a consultar e classificar |
 | `classifications` | Fábrica, pessoa e fallback reservado `Diversos` |
 | `archived_messages` | Cópia fiel `.eml`, imutável, com hash e metadados |
 | `attachments` | Anexos imutáveis com hash e conteúdo |
@@ -47,7 +53,9 @@ A migração do arquivador é `drizzle/0003_arquivador.sql`. Ela usa o trigger
 `fn_classixmail_immutable()` já existente para bloquear `UPDATE` e `DELETE` em
 `archived_messages` e `attachments`. A migração `0004_corte_legado.sql` remove
 as tabelas de campanha/envio com guarda de dados e prova, ao final, que a função
-e as tabelas do arquivador continuam presentes.
+e as tabelas do arquivador continuam presentes. A migração
+`0005_propriedade_e_imap.sql` adiciona dono, configuração IMAP e a tabela de
+leitores; conta legada sem dono fica inacessível.
 
 ## Preparação
 
@@ -72,9 +80,12 @@ emitido pelo Core>` exceto `/health`. O `tenant_id` nunca é aceito no corpo.
 | Método | Rota | Finalidade |
 |---|---|---|
 | GET | `/health` | Status público do aplicativo |
-| POST | `/email-accounts` | Cadastrar conta (`provider`, nome social, referência e `secretRef`) |
-| GET | `/email-accounts` | Listar contas do tenant |
-| POST | `/email-accounts/:id/sync` | Fail-closed: `403 CAPABILITY_NOT_PUBLISHED` |
+| POST | `/email-accounts` | Cadastrar conta IMAP (`host`, `port`, TLS, `username`, `password`, caixa); o dono vem do token |
+| GET | `/email-accounts` | Listar contas visíveis para o usuário (dono ou leitor) |
+| GET | `/email-accounts/:id/viewers` | Listar leitores autorizados (somente dono) |
+| POST | `/email-accounts/:id/viewers` | Autorizar leitor da mesma empresa (somente dono) |
+| DELETE | `/email-accounts/:id/viewers/:userId` | Revogar leitor (somente dono) |
+| POST | `/email-accounts/:id/sync` | Sincronizar somente como dono, via `email.inbox_sync` do Core |
 | POST | `/classifications` | Criar fábrica, pessoa ou `Diversos` com regras |
 | GET | `/classifications` | Listar etiquetas do tenant |
 | PATCH | `/classifications/:id` | Editar etiqueta, regras ou status |
@@ -101,10 +112,11 @@ manual nunca é sobrescrito por renomeação automática da classe.
 ## Validação
 
 Suíte E2E com Core real (JWKS via HTTP na porta 55437, inject para as demais
-chamadas), banco Core em 55432 e banco CLASSIXMAIL separado. Cobre contas,
-classificação por regra, fallback `Diversos`, cópia fiel byte a byte, anexos,
-deduplicação, edição de etiqueta, propagação de renomeação, isolamento entre
-tenants, o bloqueio `403` antes da autenticação e a ausência das rotas legadas.
+chamadas), fake IMAP no Core de teste, banco Core em 55432 e banco CLASSIXMAIL
+separado. Cobre contas, dono, leitores autorizados, revogação, classificação por
+regra, fallback `Diversos`, cópia fiel byte a byte, anexos, deduplicação, edição
+de etiqueta, propagação de renomeação, isolamento entre tenants e a negação
+`CAPABILITY_NOT_PUBLISHED` sem gravação. A suíte completa soma 58 testes.
 
 Os testes unitários `retencao.test.ts` e `corte.test.ts` congelam,
 respectivamente, o que precisa ficar e o que precisa ter saído. Eles falham se

@@ -11,15 +11,17 @@ e não guarda segredo de cliente.
 | Autenticação de pessoas, MFA e revogação | APLICOM Core |
 | Contas, acervo, etiquetas e classificações | `classixmail/backend/` |
 | Cópia fiel do original e anexos | PostgreSQL do CLASSIXMAIL |
-| Envio/recebimento e segredo do provedor | Não existe no CLASSIXMAIL |
+| Envio/recebimento e segredo do provedor em claro | Não existe no CLASSIXMAIL (só envelope cifrado do Core) |
 | Tokens e padrão visual pré-definido | APLICOM Vision (tokens/classes) e Core (token) |
 | Aparência, grid, shell e regras de conformidade | APLICOM Vision |
 | Este pacote | Somente telas, eventos e apresentação do que a API devolve |
 
 O navegador envia somente e-mail, senha, `tenant_id` e o código público
 `APLICOM_CLASSIXMAIL` para `/api/v1/auth/login`, `/api/v1/auth/mfa/verify` e
-`/api/v1/auth/logout` do Core. Nenhum segredo de cliente, chave de API ou
-endereço de provedor aparece aqui. A sessão guarda apenas o token da pessoa em
+`/api/v1/auth/logout` do Core. No cadastro de conta, envia host IMAP, porta,
+TLS, usuário e senha por TLS ao backend, que repassa a senha ao Core e descarta
+o texto em claro. Nenhum segredo de cliente, chave de API ou credencial fica
+persistido no navegador. A sessão guarda apenas o token da pessoa em
 `aplicom.classixmail.token`.
 
 ## Padrão pré-definido
@@ -76,9 +78,14 @@ A interface consome somente as rotas do arquivador no backend:
 imutável do original: a etiqueta curta, a origem social e o responsável são a
 camada editável (`message_annotations`), nunca o conteúdo arquivado.
 
-A rota de sincronização `POST /email-accounts/:id/sync` responde
-`403 CAPABILITY_NOT_PUBLISHED` enquanto `email.inbox_sync` não for homologada.
-Não há tela que simule conta lida, mensagem recebida ou envio.
+A interface mostra o cadastro de conta IMAP (host, porta, TLS, usuário, senha e
+caixa), o botão de sincronizar somente para o dono da conta e a gestão de
+leitores autorizados da mesma empresa. O backend continua sendo a autoridade:
+leitor vê e classifica, mas não copia.
+
+Enquanto `email.inbox_sync` não for publicada, a sincronização responde
+`403 CAPABILITY_NOT_PUBLISHED` e nada é gravado. Não há tela que simule conta
+lida, mensagem recebida ou envio.
 
 ## Testes
 
@@ -88,7 +95,7 @@ Não há tela que simule conta lida, mensagem recebida ou envio.
 - Integração: `tests/e2e/fluxo-real.test.ts` sobe o Core real na porta `55439` e o
   backend do CLASSIXMAIL na `55440`, faz login com MFA, cadastra conta e etiqueta,
   arquiva uma cópia fiel com anexo, ajusta a classificação manualmente, confirma o
-  gate `403 CAPABILITY_NOT_PUBLISHED` da sincronização e prova a revogação do
+  bloqueio `403 CAPABILITY_NOT_PUBLISHED` da sincronização e prova a revogação do
   token no Core após o logout.
 
 A suíte padrão (`npm test`) executa os arquivos unitários e o E2E com Core e
