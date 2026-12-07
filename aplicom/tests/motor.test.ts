@@ -275,7 +275,7 @@ describe('base APLICOM — regras universais', () => {
     ]);
     expect(particularidadesIsoladas('APLICOM_CLASSIXMAIL')).toBe(true);
     expect(usaSegundoBackend('APLICOM_CLASSIXMAIL')).toBe(true);
-    expect(capacidadeExecutavel('email.inbox_sync')).toBe(false);
+    expect(capacidadeExecutavel('email.inbox_sync')).toBe(true);
     expect(dependenciasDe('APLICOM_CLASSIXMAIL')).toEqual([]);
   });
 
@@ -388,7 +388,7 @@ describe('base APLICOM — regras universais', () => {
 
   it('não apresenta capacidade a homologar como disponível', () => {
     expect(capacidadeExecutavel('email.send')).toBe(true);
-    expect(capacidadeExecutavel('email.inbox_sync')).toBe(false);
+    expect(capacidadeExecutavel('email.inbox_sync')).toBe(true);
     expect(capacidadeExecutavel('payment.charge')).toBe(false);
     expect(CAPACIDADES_UNIVERSAIS.every((item) => item.documentacaoOficial || item.status === 'a_homologar')).toBe(true);
   });
