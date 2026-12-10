@@ -161,9 +161,10 @@ Autorização para um aplicativo **não** se estende aos demais. Autorização p
 - **psql fora do PATH.** Usar:
   `C:\Program Files\PostgreSQL\17\bin\psql.exe`
 - PostgreSQL 17 isolado na porta **55432**.
-- Cadeia oficial de 94 etapas:
+- Cadeia oficial de 94 etapas (script **não localizado** em 10/12/2026; reconfirmar o caminho antes de citar):
   `C:\Users\joaqu\AppData\Local\Temp\opencode\validar-cadeia-v9.ps1`
-- Não existe repositório git na raiz; alterações ficam não versionadas/não commitadas.
+- Repositório git na raiz: branch `main`, remote `origin` → `JOAQUIMCELMO/aplicom-erl-erp`.
+  Commits são locais por padrão; push exige autorização explícita.
 
 ### 6.2. Variáveis do Core para testes
 
@@ -217,7 +218,8 @@ $env:JWT_AUDIENCE='aplicom-core'
   homologação e fail-closed preservados nos backends.
 - **Evidência:** cadeia oficial v9 com **94 etapas, 0 falhas**, OpenAPI
   idêntico nas duas cópias com SHA-256
-  `3E86111548B18559D8F545E962F17E1A7928422A1905FC9B5C24`.
+  `3E86111548B18559D8F545E962F17E1A7928422A1905FC9B5C24DDB35369F217`
+  (valor truncado corrigido em 10/12/2026; ambas as cópias com 14.207 bytes).
 
 ---
 
@@ -262,13 +264,13 @@ Uma entrega só é concluída quando:
 - Revalidação P2 em 29/11/2026: cadeia v9 de **94 etapas, 0 falhas**; base 23/23,
   Vision 29/29 e todos os backends/frontends aprovados. Após a canonização, o
   OpenAPI das duas cópias passou a ter SHA-256
-  `3E86111548B18559D8F545E962F17E1A7928422A1905FC9B5C24`. AIDIA-1 e ERLy-1
+  `3E86111548B18559D8F545E962F17E1A7928422A1905FC9B5C24DDB35369F217`. AIDIA-1 e ERLy-1
   mantêm frontends congelados.
 - Revalidação P3 em 29/11/2026: cadeia v9 de **94 etapas, 0 falhas**; base 23/23,
   Vision 30/30 e todos os backends/frontends aprovados. Varredura de higiene com
   0 pendências; os dez frontends autorizados receberam link de pulo e dicas de
   preenchimento em login/MFA. OpenAPI permanece com SHA-256
-  `3E86111548B18559D8F545E962F17E1A7928422A1905FC9B5C24`, `theme.css` não foi
+  `3E86111548B18559D8F545E962F17E1A7928422A1905FC9B5C24DDB35369F217`, `theme.css` não foi
   alterado e AIDIA-1/ERLy-1 seguem com frontends congelados.
 - `npm audit --audit-level=low`: **0 vulnerabilidades nos pacotes do workspace**.
 - Estado limpo final: **0 caches `.vite`, 0 logs/temp, 0 diretórios vazios pelos padrões verificados, 0 marcadores `TODO/FIXME/XXX/HACK`, 0 `catch` vazio**.
