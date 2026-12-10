@@ -1,38 +1,46 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "provider": {
+  "providers": {
     "aidia": {
-      "npm": "@ai-sdk/openai-compatible",
       "name": "AIDIA Gateway (APLICOM)",
-      "options": {
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
         "baseURL": "http://127.0.0.1:3011/api/v1/aidia/openai",
-        "apiKey": "{env:AIDIA_OPENCODE_KEY}",
-        "headers": {
-          "x-aidia-project-id": "{env:AIDIA_PROJECT_ID}"
-        }
+        "apiKey": "{env:AIDIA_OPENCODE_KEY}"
+      },
+      "headers": {
+        "x-aidia-project-id": "{env:AIDIA_PROJECT_ID}"
       },
       "models": {
         "aidia-auto-code": {
           "name": "AIDIA Auto Router (Código & Arquitetura)",
+          "capabilities": {
+            "tools": true
+          },
           "limit": {
             "context": 200000,
             "output": 16384
-          },
-          "tool_call": true
+          }
         },
         "aidia-fast-agent": {
           "name": "AIDIA Fast Router (Leitura & Tarefas Rápidas)",
+          "capabilities": {
+            "tools": true
+          },
           "limit": {
             "context": 128000,
             "output": 8192
-          },
-          "tool_call": true
+          }
         }
       }
     }
   },
   "model": "aidia/aidia-auto-code",
-  "small_model": "aidia/aidia-fast-agent",
+  "agents": {
+    "title": {
+      "model": "aidia/aidia-fast-agent"
+    }
+  },
   "instructions": [
     "AGENTS.md"
   ]
