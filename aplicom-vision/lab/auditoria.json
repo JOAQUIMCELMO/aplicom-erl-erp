@@ -1,0 +1,118 @@
+{
+  "origem": "lab/index.html",
+  "larguras": [
+    {
+      "largura": 320,
+      "toque": true,
+      "overflow": 0,
+      "alvos": 309,
+      "pequenos": [],
+      "foco": {
+        "ok": true,
+        "tag": "input",
+        "outline": "3px solid rgb(180, 83, 9)"
+      },
+      "erros": [],
+      "problemas": []
+    },
+    {
+      "largura": 360,
+      "toque": true,
+      "overflow": 0,
+      "alvos": 309,
+      "pequenos": [],
+      "foco": {
+        "ok": true,
+        "tag": "input",
+        "outline": "3px solid rgb(180, 83, 9)"
+      },
+      "erros": [],
+      "problemas": []
+    },
+    {
+      "largura": 414,
+      "toque": true,
+      "overflow": 0,
+      "alvos": 309,
+      "pequenos": [],
+      "foco": {
+        "ok": true,
+        "tag": "input",
+        "outline": "3px solid rgb(180, 83, 9)"
+      },
+      "erros": [],
+      "problemas": []
+    },
+    {
+      "largura": 768,
+      "toque": true,
+      "overflow": 0,
+      "alvos": 309,
+      "pequenos": [],
+      "foco": {
+        "ok": true,
+        "tag": "input",
+        "outline": "3px solid rgb(180, 83, 9)"
+      },
+      "erros": [],
+      "problemas": []
+    },
+    {
+      "largura": 1024,
+      "toque": false,
+      "overflow": 0,
+      "alvos": 309,
+      "pequenos": [],
+      "foco": {
+        "ok": true,
+        "tag": "input",
+        "outline": "3px solid rgb(180, 83, 9)"
+      },
+      "erros": [],
+      "problemas": []
+    },
+    {
+      "largura": 1280,
+      "toque": false,
+      "overflow": 0,
+      "alvos": 309,
+      "pequenos": [],
+      "foco": {
+        "ok": true,
+        "tag": "input",
+        "outline": "3px solid rgb(180, 83, 9)"
+      },
+      "erros": [],
+      "problemas": []
+    },
+    {
+      "largura": 1440,
+      "toque": false,
+      "overflow": 0,
+      "alvos": 309,
+      "pequenos": [],
+      "foco": {
+        "ok": true,
+        "tag": "input",
+        "outline": "3px solid rgb(180, 83, 9)"
+      },
+      "erros": [],
+      "problemas": []
+    },
+    {
+      "largura": 1920,
+      "toque": false,
+      "overflow": 0,
+      "alvos": 309,
+      "pequenos": [],
+      "foco": {
+        "ok": true,
+        "tag": "input",
+        "outline": "3px solid rgb(180, 83, 9)"
+      },
+      "erros": [],
+      "problemas": []
+    }
+  ],
+  "conforme": true
+}

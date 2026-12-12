@@ -292,6 +292,14 @@ Uma entrega só é concluída quando:
   0 violações no pacote e nos 12 frontends. CLASSIXMAIL **44/44** e CLASSIXPAY
   **47/47** nos unitários; e2e segue bloqueado por Postgres parado
   (`ECONNREFUSED 127.0.0.1:55432`), sem relação com o Vision.
+- F3 em 12/12/2026: prova e acabamento. `tools/gerar-lab.js` gera o laboratório
+  com **51 ambientes × 2 modos** e as receitas de lista, detalhe, formulário e
+  painel; `tools/auditar.js` abre a página em **8 larguras** (320 a 1920) e mede
+  overflow, alvo de 44 px em toque, foco visível e erros de console. Baselines
+  visuais de 360/768/1280 px versionados em `lab/baseline`; relatório em
+  `lab/auditoria.json`. Vision **59/59** em 8 arquivos, auditoria aprovada nas 8
+  larguras e validador com 0 violações no pacote e nos 12 frontends. A CI
+  instala Chromium e roda o laboratório e a auditoria antes do validador.
 - Estado limpo final: **0 caches `.vite`, 0 logs/temp, 0 diretórios vazios pelos padrões verificados, 0 marcadores `TODO/FIXME/XXX/HACK`, 0 `catch` vazio**.
 
 ---

@@ -1,0 +1,2477 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>APLICOM Vision — Laboratório</title>
+  <link rel="stylesheet" href="../design/theme.css" />
+  <link rel="stylesheet" href="../design/color-studio.css" />
+  <link rel="stylesheet" href="../layout/shell.css" />
+  <style>
+    body { margin: 0; padding: var(--cm-space-lg); }
+    .lab-topo { margin-bottom: var(--cm-space-xl); }
+    .lab-grade {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: var(--cm-space-md);
+    }
+    .lab-ambiente {
+      display: flex;
+      flex-direction: column;
+      gap: var(--cm-space-sm);
+      padding: var(--cm-space-md);
+      background: var(--cm-surface);
+      color: var(--cm-text);
+      border: 1px solid var(--cm-border);
+      border-radius: var(--cm-radius-md);
+    }
+    .lab-ambiente__topo {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: var(--cm-size-sm);
+      color: var(--cm-text-muted);
+    }
+    .lab-receitas { margin-top: var(--cm-space-xxl); }
+    .lab-receitas .cm-card { margin-bottom: var(--cm-space-lg); }
+  </style>
+</head>
+<body>
+  <header class="lab-topo">
+    <h1 class="cm-heading">APLICOM Vision — Laboratório</h1>
+    <p class="cm-muted">51 ambientes × 2 modos = 102 blocos. Receitas reais do kit.</p>
+  </header>
+  
+    <section class="lab-receitas">
+      <h2 class="cm-heading">Receitas de tela</h2>
+      <div class="cm-sections">
+        
+    <section class="cm-card">
+      <div class="cm-card__header"><h2 class="cm-heading">Faturas</h2></div>
+      <div class="cm-card__body">
+        <p class="cm-muted">Lista densa com números alinhados e linha atual.</p>
+        <div class="cm-tabela-scroll"><table class="cm-table cm-table--densa cm-table--interativa"><thead><tr><th scope="col">Cliente</th><th scope="col">Vencimento</th><th scope="col" class="cm-numero">Valor</th></tr></thead><tbody><tr aria-current="true"><td>ACME</td><td>12/12/2026</td><td class="cm-numero">1.200,00</td></tr><tr><td>Beta Ltda</td><td>20/12/2026</td><td class="cm-numero">980,00</td></tr><tr><td>Gama SA</td><td>05/01/2027</td><td class="cm-numero">3.450,00</td></tr></tbody></table></div>
+      </div>
+    </section>
+        
+    <section class="cm-card">
+      <div class="cm-card__header"><h2 class="cm-heading">Conta</h2></div>
+      <div class="cm-card__body">
+        <p class="cm-muted">Rótulo e valor, empilhados no mobile.</p>
+        <dl class="cm-detalhe">
+      <div class="cm-detalhe__item">
+        <dt class="cm-detalhe__rotulo">Razão social</dt>
+        <dd class="cm-detalhe__valor">ACME Comércio Ltda</dd>
+      </div>
+      <div class="cm-detalhe__item">
+        <dt class="cm-detalhe__rotulo">Plano</dt>
+        <dd class="cm-detalhe__valor">Pro</dd>
+      </div>
+      <div class="cm-detalhe__item">
+        <dt class="cm-detalhe__rotulo">Situação</dt>
+        <dd class="cm-detalhe__valor">Ativa</dd>
+      </div></dl>
+        
+      </div>
+    </section>
+        
+    <section class="cm-card">
+      <div class="cm-card__header"><h2 class="cm-heading">Novo cliente</h2></div>
+      <div class="cm-card__body">
+        <p class="cm-muted">Formulário com ação primária única.</p>
+        <form class="cm-stack" data-form="salvar">
+          <div class="cm-alert cm-alert--error" role="alert">Exemplo de erro de formulário.</div>
+          
+    <label class="cm-field">
+      <span class="cm-field__label">Nome</span>
+      <input class="cm-input" type="text" name="nome" required placeholder="Razão social" />
+    </label>
+    <label class="cm-field">
+      <span class="cm-field__label">Plano</span>
+      <select class="cm-select" name="plano"><option value="essencial">Essencial</option><option value="pro" selected>Pro</option></select>
+    </label>
+          <div class="cm-inline"><button type="submit" class="cm-button cm-button--primary" data-action="salvar">Salvar</button></div>
+        </form>
+        <p class="cm-muted">O aplicativo valida e persiste; o Vision só desenha.</p>
+      </div>
+    </section>
+        
+    <section class="cm-card">
+      <div class="cm-card__header"><h2 class="cm-heading">Resumo</h2></div>
+      <div class="cm-card__body">
+        <p class="cm-muted">Métricas em grade responsiva.</p>
+        <ul class="cm-metricas">
+      <li class="cm-metrica">
+        <span class="cm-metrica__rotulo">Receita</span>
+        <strong class="cm-metrica__valor">R$ 12.400</strong>
+        <span class="cm-badge cm-badge--success">+8%</span>
+      </li>
+      <li class="cm-metrica">
+        <span class="cm-metrica__rotulo">Atrasos</span>
+        <strong class="cm-metrica__valor">3</strong>
+        <span class="cm-badge cm-badge--warning">atenção</span>
+      </li>
+      <li class="cm-metrica">
+        <span class="cm-metrica__rotulo">Clientes</span>
+        <strong class="cm-metrica__valor">128</strong>
+        
+      </li></ul>
+      </div>
+    </section>
+      </div>
+      <div class="cm-stack">
+        <div class="cm-alert cm-alert--error" role="alert">Exemplo de erro de tela.</div>
+      </div>
+    </section>
+  <section>
+    <h2 class="cm-heading">Catálogo de ambientes</h2>
+    <div class="lab-grade">
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-001" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-001</strong>
+        <span>Imperial · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-001" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-001</strong>
+        <span>Imperial · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-002" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-002</strong>
+        <span>Real · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-002" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-002</strong>
+        <span>Real · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-003" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-003</strong>
+        <span>Vintage · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-003" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-003</strong>
+        <span>Vintage · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-004" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-004</strong>
+        <span>Elegance · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-004" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-004</strong>
+        <span>Elegance · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-005" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-005</strong>
+        <span>Heritage · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-005" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-005</strong>
+        <span>Heritage · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-006" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-006</strong>
+        <span>Clássico Nobre · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-006" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-006</strong>
+        <span>Clássico Nobre · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-007" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-007</strong>
+        <span>Clean · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-007" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-007</strong>
+        <span>Clean · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-008" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-008</strong>
+        <span>Focus · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-008" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-008</strong>
+        <span>Focus · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-009" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-009</strong>
+        <span>Urban · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-009" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-009</strong>
+        <span>Urban · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-010" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-010</strong>
+        <span>Fresh · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-010" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-010</strong>
+        <span>Fresh · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-011" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-011</strong>
+        <span>Bold · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-011" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-011</strong>
+        <span>Bold · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-012" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-012</strong>
+        <span>Motion · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-012" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-012</strong>
+        <span>Motion · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-013" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-013</strong>
+        <span>Vibrant · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-013" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-013</strong>
+        <span>Vibrant · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-014" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-014</strong>
+        <span>Quantum · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-014" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-014</strong>
+        <span>Quantum · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-015" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-015</strong>
+        <span>Neon · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-015" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-015</strong>
+        <span>Neon · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-016" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-016</strong>
+        <span>Horizon · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-016" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-016</strong>
+        <span>Horizon · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-017" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-017</strong>
+        <span>Galaxy · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-017" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-017</strong>
+        <span>Galaxy · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-018" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-018</strong>
+        <span>Digital Future · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-018" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-018</strong>
+        <span>Digital Future · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-019" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-019</strong>
+        <span>Cyberpunk · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-019" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-019</strong>
+        <span>Cyberpunk · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-020" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-020</strong>
+        <span>Aurora · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-020" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-020</strong>
+        <span>Aurora · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-021" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-021</strong>
+        <span>Tech Blue · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-021" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-021</strong>
+        <span>Tech Blue · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-022" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-022</strong>
+        <span>Cyber · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-022" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-022</strong>
+        <span>Cyber · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-023" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-023</strong>
+        <span>Matrix · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-023" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-023</strong>
+        <span>Matrix · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-024" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-024</strong>
+        <span>Cloud · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-024" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-024</strong>
+        <span>Cloud · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-025" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-025</strong>
+        <span>Artificial Intelligence · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-025" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-025</strong>
+        <span>Artificial Intelligence · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-026" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-026</strong>
+        <span>Data Core · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-026" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-026</strong>
+        <span>Data Core · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-027" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-027</strong>
+        <span>Infinity · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-027" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-027</strong>
+        <span>Infinity · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-028" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-028</strong>
+        <span>Zen · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-028" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-028</strong>
+        <span>Zen · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-029" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-029</strong>
+        <span>Mono · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-029" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-029</strong>
+        <span>Mono · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-030" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-030</strong>
+        <span>Nordic · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-030" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-030</strong>
+        <span>Nordic · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-031" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-031</strong>
+        <span>Pure · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-031" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-031</strong>
+        <span>Pure · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-032" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-032</strong>
+        <span>Minimal · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-032" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-032</strong>
+        <span>Minimal · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-033" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-033</strong>
+        <span>Soft · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-033" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-033</strong>
+        <span>Soft · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-034" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-034</strong>
+        <span>Trend · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-034" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-034</strong>
+        <span>Trend · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-035" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-035</strong>
+        <span>Vogue · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-035" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-035</strong>
+        <span>Vogue · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-036" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-036</strong>
+        <span>Loft · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-036" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-036</strong>
+        <span>Loft · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-037" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-037</strong>
+        <span>Atelier · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-037" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-037</strong>
+        <span>Atelier · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-038" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-038</strong>
+        <span>Fusion · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-038" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-038</strong>
+        <span>Fusion · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-039" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-039</strong>
+        <span>Signature · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-039" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-039</strong>
+        <span>Signature · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-040" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-040</strong>
+        <span>Metropolis · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-040" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-040</strong>
+        <span>Metropolis · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-041" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-041</strong>
+        <span>Nature · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-041" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-041</strong>
+        <span>Nature · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-042" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-042</strong>
+        <span>Terra · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-042" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-042</strong>
+        <span>Terra · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-043" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-043</strong>
+        <span>Ocean · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-043" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-043</strong>
+        <span>Ocean · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-044" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-044</strong>
+        <span>Wood · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-044" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-044</strong>
+        <span>Wood · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-045" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-045</strong>
+        <span>Forest · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-045" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-045</strong>
+        <span>Forest · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-046" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-046</strong>
+        <span>Power · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-046" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-046</strong>
+        <span>Power · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-047" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-047</strong>
+        <span>Action · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-047" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-047</strong>
+        <span>Action · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-048" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-048</strong>
+        <span>Victory · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-048" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-048</strong>
+        <span>Victory · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-049" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-049</strong>
+        <span>Energy · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-049" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-049</strong>
+        <span>Energy · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-050" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-050</strong>
+        <span>Success · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-050" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-050</strong>
+        <span>Success · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-051" data-apc-modo="claro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-051</strong>
+        <span>Aplicom · claro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article>
+    <article class="lab-ambiente" data-apc-ambiente="APC-COLOR-051" data-apc-modo="escuro">
+      <header class="lab-ambiente__topo">
+        <strong>APC-COLOR-051</strong>
+        <span>Aplicom · escuro</span>
+      </header>
+      <p class="cm-heading">Título de seção</p>
+      <p class="cm-muted">Texto de apoio com contraste medido.</p>
+      <div class="cm-inline">
+        <button type="button" class="cm-button cm-button--primary">Ação primária</button>
+        <button type="button" class="cm-button">Ação</button>
+      </div>
+      <label class="cm-field">
+        <span class="cm-field__label">Campo</span>
+        <input class="cm-input" value="Valor" />
+      </label>
+      <div class="cm-inline">
+        <span class="cm-badge">Neutro</span>
+        <span class="cm-badge cm-badge--success">Sucesso</span>
+        <span class="cm-badge cm-badge--warning">Atenção</span>
+        <span class="cm-badge cm-badge--danger">Erro</span>
+      </div>
+      <a class="cm-link" href="#lab">Link de apoio</a>
+    </article></div>
+  </section>
+</body>
+</html>

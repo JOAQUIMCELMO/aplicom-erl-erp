@@ -6,7 +6,8 @@ import {
 } from '../src/index.js';
 import {
   acaoBotao, avisoErro, badge, botao, campo, carregando, erroCampo,
-  escapar, esqueleto, menu, renderLogin, renderMfa, renderShell, vazio,
+  escapar, esqueleto, menu, renderDetalhe, renderFormulario, renderLista,
+  renderLogin, renderMfa, renderPainel, renderShell, vazio,
 } from '../src/kit/index.js';
 
 const SECOES = [
@@ -152,6 +153,78 @@ describe('kit de composição', () => {
     });
     expect(aberto).toContain('aria-expanded="true"');
     expect(aberto).not.toContain('hidden');
+  });
+
+  it('monta receita de lista densa com números, seleção e vazio', () => {
+    const html = renderLista({
+      titulo: 'Faturas',
+      colunas: [
+        { rotulo: 'Cliente' },
+        { rotulo: '<Valor>', numerica: true },
+      ],
+      linhas: [
+        { celulas: ['ACME', '1.200,00'], selecionada: true },
+        { celulas: ['Beta <Ltda>', '980,00'] },
+      ],
+    });
+    expect(html).toContain(visual.table);
+    expect(html).toContain(visual.tableDensa);
+    expect(html).toContain(visual.tabelaScroll);
+    expect(html).toContain('aria-current="true"');
+    expect(html).toContain('class="cm-numero"');
+    expect(html).toContain('&lt;Valor&gt;');
+    expect(html).toContain('Beta &lt;Ltda&gt;');
+    expect(html.match(/<tr/g)).toHaveLength(3);
+
+    const vazia = renderLista({
+      titulo: 'Faturas',
+      colunas: [{ rotulo: 'Cliente' }],
+      linhas: [],
+      vazio: 'Sem faturas.',
+    });
+    expect(vazia).toContain(visual.empty);
+    expect(vazia).toContain('Sem faturas.');
+    expect(vazia).not.toContain('<table');
+  });
+
+  it('monta receitas de detalhe, formulário e painel', () => {
+    const detalhe = renderDetalhe({
+      titulo: 'Conta',
+      blocos: [
+        { rotulo: 'Nome', valor: '<ACME>' },
+        { rotulo: 'Plano', valor: 'Pro' },
+      ],
+      acoes: acaoBotao('editar', 'Editar', '1'),
+    });
+    expect(detalhe).toContain(visual.detalhe);
+    expect(detalhe).toContain(visual.detalheRotulo);
+    expect(detalhe).toContain('&lt;ACME&gt;');
+    expect(detalhe).toContain('data-action="editar"');
+
+    const formulario = renderFormulario({
+      titulo: 'Novo cliente',
+      campos: campo('nome', 'Nome'),
+      acao: 'salvar',
+      rotuloAcao: 'Salvar',
+      erro: 'Corrija os campos.',
+      nota: 'Campos obrigatórios.',
+    });
+    expect(formulario).toContain('data-form="salvar"');
+    expect(formulario).toContain('type="submit"');
+    expect(formulario).toContain(visual.buttonPrimary);
+    expect(formulario).toContain('role="alert"');
+
+    const painel = renderPainel({
+      titulo: 'Resumo',
+      indicadores: [
+        { rotulo: 'Receita', valor: 'R$ 12.400', detalhe: '+8%', tom: 'success' },
+        { rotulo: 'Atrasos', valor: '3' },
+      ],
+    });
+    expect(painel).toContain(visual.metricas);
+    expect(painel.match(/cm-metrica"/g)).toHaveLength(2);
+    expect(painel).toContain(visual.badgeSuccess);
+    expect(painel).toContain('R$ 12.400');
   });
 
   it('não introduz API, tenant ou acesso externo no código do kit', () => {

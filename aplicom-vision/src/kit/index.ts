@@ -252,6 +252,153 @@ export function menu(opcoes: MenuOpcoes): string {
     </div>`;
 }
 
+export interface ColunaLista {
+  rotulo: string;
+  numerica?: boolean;
+}
+
+export interface LinhaLista {
+  id?: string;
+  celulas: readonly (string | number)[];
+  selecionada?: boolean;
+}
+
+export interface OpcoesLista {
+  titulo: string;
+  descricao?: string;
+  colunas: readonly ColunaLista[];
+  linhas: readonly LinhaLista[];
+  vazio?: string;
+  /** Padrão do B2B: tabela densa com cabeçalho fixo. Desligue só em telas curtas. */
+  densa?: boolean;
+}
+
+/** Receita de lista: cartão + tabela densa, zebra e alinhamento numérico. */
+export function renderLista(opcoes: OpcoesLista): string {
+  const densa = opcoes.densa !== false;
+  const classes = [
+    visual.table,
+    densa ? visual.tableDensa : '',
+    visual.tableInterativa,
+  ].filter(Boolean).join(' ');
+  const cabecalho = opcoes.colunas.map((coluna) => {
+    const classe = coluna.numerica ? ` class="${visual.numero}"` : '';
+    return `<th scope="col"${classe}>${escapar(coluna.rotulo)}</th>`;
+  }).join('');
+  const corpo = opcoes.linhas.map((linha) => {
+    const atual = linha.selecionada ? ' aria-current="true"' : '';
+    const celulas = linha.celulas.map((celula, indice) => {
+      const classe = opcoes.colunas[indice]?.numerica ? ` class="${visual.numero}"` : '';
+      return `<td${classe}>${escapar(celula)}</td>`;
+    }).join('');
+    return `<tr${atual}>${celulas}</tr>`;
+  }).join('');
+  const tabela = opcoes.linhas.length === 0
+    ? vazio(opcoes.vazio ?? 'Nenhum registro.')
+    : `<div class="${visual.tabelaScroll}"><table class="${classes}"><thead><tr>${cabecalho}</tr></thead><tbody>${corpo}</tbody></table></div>`;
+
+  return `
+    <section class="${visual.card}">
+      <div class="${visual.cardHeader}"><h2 class="${visual.heading}">${escapar(opcoes.titulo)}</h2></div>
+      <div class="${visual.cardBody}">
+        ${opcoes.descricao ? `<p class="${visual.muted}">${escapar(opcoes.descricao)}</p>` : ''}
+        ${tabela}
+      </div>
+    </section>`;
+}
+
+export interface BlocoDetalhe {
+  rotulo: string;
+  valor: string;
+}
+
+export interface OpcoesDetalhe {
+  titulo: string;
+  descricao?: string;
+  blocos: readonly BlocoDetalhe[];
+  /** Ações já renderizadas pelo kit (botões/links), injetadas no rodapé. */
+  acoes?: string;
+}
+
+/** Receita de detalhe: rótulo/valor em duas colunas, empilhado no mobile. */
+export function renderDetalhe(opcoes: OpcoesDetalhe): string {
+  const itens = opcoes.blocos.map((bloco) => `
+      <div class="${visual.detalheItem}">
+        <dt class="${visual.detalheRotulo}">${escapar(bloco.rotulo)}</dt>
+        <dd class="${visual.detalheValor}">${escapar(bloco.valor)}</dd>
+      </div>`).join('');
+
+  return `
+    <section class="${visual.card}">
+      <div class="${visual.cardHeader}"><h2 class="${visual.heading}">${escapar(opcoes.titulo)}</h2></div>
+      <div class="${visual.cardBody}">
+        ${opcoes.descricao ? `<p class="${visual.muted}">${escapar(opcoes.descricao)}</p>` : ''}
+        <dl class="${visual.detalhe}">${itens}</dl>
+        ${opcoes.acoes ? `<div class="${visual.inline}">${opcoes.acoes}</div>` : ''}
+      </div>
+    </section>`;
+}
+
+export interface OpcoesFormulario {
+  titulo: string;
+  descricao?: string;
+  /** Campos já renderizados por `campo`, `areaTexto`, `selecao` ou markup do app. */
+  campos: string;
+  acao: string;
+  rotuloAcao: string;
+  erro?: string;
+  nota?: string;
+}
+
+/** Receita de formulário: cartão, campos do kit e ação primária única. */
+export function renderFormulario(opcoes: OpcoesFormulario): string {
+  return `
+    <section class="${visual.card}">
+      <div class="${visual.cardHeader}"><h2 class="${visual.heading}">${escapar(opcoes.titulo)}</h2></div>
+      <div class="${visual.cardBody}">
+        ${opcoes.descricao ? `<p class="${visual.muted}">${escapar(opcoes.descricao)}</p>` : ''}
+        <form class="${visual.stack}" data-form="${escapar(opcoes.acao)}">
+          ${opcoes.erro ? avisoErro(opcoes.erro) : ''}
+          ${opcoes.campos}
+          <div class="${visual.inline}">${botao(opcoes.acao, opcoes.rotuloAcao, 'primary')}</div>
+        </form>
+        ${opcoes.nota ? `<p class="${visual.muted}">${escapar(opcoes.nota)}</p>` : ''}
+      </div>
+    </section>`;
+}
+
+export interface IndicadorPainel {
+  rotulo: string;
+  valor: string;
+  detalhe?: string;
+  tom?: 'neutral' | 'success' | 'warning' | 'danger';
+}
+
+export interface OpcoesPainel {
+  titulo: string;
+  descricao?: string;
+  indicadores: readonly IndicadorPainel[];
+}
+
+/** Receita de painel: métricas em grade responsiva, com selo opcional. */
+export function renderPainel(opcoes: OpcoesPainel): string {
+  const indicadores = opcoes.indicadores.map((indicador) => `
+      <li class="${visual.metrica}">
+        <span class="${visual.metricaRotulo}">${escapar(indicador.rotulo)}</span>
+        <strong class="${visual.metricaValor}">${escapar(indicador.valor)}</strong>
+        ${indicador.detalhe ? badge(indicador.detalhe, indicador.tom ?? 'neutral') : ''}
+      </li>`).join('');
+
+  return `
+    <section class="${visual.card}">
+      <div class="${visual.cardHeader}"><h2 class="${visual.heading}">${escapar(opcoes.titulo)}</h2></div>
+      <div class="${visual.cardBody}">
+        ${opcoes.descricao ? `<p class="${visual.muted}">${escapar(opcoes.descricao)}</p>` : ''}
+        <ul class="${visual.metricas}">${indicadores}</ul>
+      </div>
+    </section>`;
+}
+
 const ROTULO_ORIGEM: Record<NonNullable<PreferenciaVisual['origem']>, string> = {
   aplicativo: 'Aplicativo',
   empresa: 'Empresa',

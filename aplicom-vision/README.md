@@ -30,6 +30,9 @@ O catálogo e o serviço APLICOM COLOR STUDIO v1.1 estão especificados em
 | `bin/gerar-theme-tokens.js` | Sincroniza o bloco `:root` de `theme.css` com `designTokens` |
 | `bin/gerar-color-studio-css.js` | Gerador do CSS publicado a partir do catálogo compilado |
 | `bin/validar.js` | CLI `aplicom-vision-validar` — lê evidência do aplicativo e emite o relatório |
+| `tools/gerar-lab.js` | Gera o laboratório com 51 ambientes × 2 modos e as receitas |
+| `tools/auditar.js` | Audita 8 larguras, mede overflow/alvo/foco e grava o baseline |
+| `lab/` | Laboratório gerado, relatório da auditoria e baselines visuais |
 
 ## Como o SaaS declara o padrão
 
@@ -171,6 +174,31 @@ const acoes = menu({
 });
 ```
 
+### Laboratório e auditoria
+
+O laboratório renderiza **51 ambientes × 2 modos** e as quatro receitas de tela
+(lista, detalhe, formulário e painel):
+
+```bash
+npm run build
+npm run lab
+npx playwright install chromium   # uma vez, ou use --canal chrome
+npm run auditar                    # Chrome local + baseline em lab/baseline
+```
+
+`tools/auditar.js` abre a página em **8 larguras** (320 a 1920), mede overflow
+horizontal, alvo de 44 px em toque, foco visível e erros de console. O
+resultado fica em `lab/auditoria.json`; os baselines visuais de 360, 768 e
+1280 px ficam em `lab/baseline/`.
+
+```bash
+node tools/auditar.js --url http://localhost:4173 --larguras 360,768,1280
+node tools/auditar.js --canal chrome --baseline
+```
+
+A CI instala o Chromium, gera o laboratório e roda a auditoria antes do
+validador.
+
 ### Paletas personalizadas
 
 O mesmo motor aceita três cores informadas pelo aplicativo consumidor, sem
@@ -213,3 +241,4 @@ cores publicadas passam a compor a paleta aceita pela regra `CX-COR-001`.
 | Dado de tenant, credencial ou chamada de API | Nenhum lugar do pacote |
 
 > Se algum dia este pacote precisar de `tenant_id`, a fronteira foi rompida.
+

@@ -27,6 +27,12 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test
+      - name: Instalar Chromium do Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Gerar o laboratório visual
+        run: node tools/gerar-lab.js
+      - name: Auditar em 8 larguras
+        run: node tools/auditar.js
       - name: Validar o pacote
         run: node bin/validar.js .
       - name: Validar os frontends consumidores
