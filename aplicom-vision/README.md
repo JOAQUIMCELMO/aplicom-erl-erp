@@ -14,12 +14,12 @@ O catálogo e o serviço APLICOM COLOR STUDIO v1.1 estão especificados em
 
 | Artefato | Finalidade |
 |---|---|
-| `src/design/tokens.ts` | Cores, espaçamento, tipografia, raio e elevação |
+| `src/design/tokens.ts` | Cores, espaçamento, tipografia, raio, elevação, movimento e camadas |
 | `src/design/visual.ts` | Classes visuais (aparência, sem estado) |
 | `src/design/regras.ts` | Catálogo de regras por detalhe (cor, tipografia, layout, acessibilidade, fronteira) |
 | `src/design/padrao.ts` | Padrão pré-definido `APLICOM_V1`, versionado |
 | `src/design/validacao.ts` | `validarUso()`: conformidade do uso observado com o padrão |
-| `src/kit/index.ts` | Kit de composição (login, MFA, shell, cartão, campo, botão, badge) |
+| `src/kit/index.ts` | Kit de composição (login, MFA, shell, campos, menu e estados) |
 | `src/design/cores/ambientes.ts` | Catálogo homologado v1.1: 51 ambientes, 8 categorias, regra 60/30/10 |
 | `src/design/cores/matematica.ts` | Variação escura, contraste WCAG e escolha determinística de texto |
 | `src/design/cores/tokens.ts` | Motor: `tokensAmbiente()`, `cssAmbientes()` e cores publicadas |
@@ -122,8 +122,9 @@ const tokens = tokensAmbiente('APC-COLOR-001', 'escuro');
 ### Kit de composição
 
 `@aplicom/vision/kit` entrega funções puras de markup: login, MFA, shell,
-cartão, campo, botão, badge e seletor de ambiente. O aplicativo fornece rótulos
-e conteúdo; o kit fornece a forma e escapa toda saída dinâmica.
+cartão, campo, botão, badge, seletor de ambiente, menu e estados de tela. O
+aplicativo fornece rótulos e conteúdo; o kit fornece a forma e escapa toda
+saída dinâmica.
 
 ```ts
 import { campo, renderLogin } from '@aplicom/vision/kit';
@@ -138,6 +139,38 @@ const html = renderLogin({
 ```
 
 O kit não conhece tenant, credencial, API nem regra de negócio.
+
+### Estados e interação
+
+O CSS publicado cobre o ciclo completo sem JavaScript no pacote:
+
+- botão com normal, `hover`, `active`, `disabled` e `:focus-visible`;
+- `hover` somente em `(hover: hover) and (pointer: fine)`, para não grudar em
+  toque;
+- `vazio`, `carregando`, `esqueleto`, erro de campo e alertas de sucesso/aviso;
+- tabela densa com cabeçalho fixo, zebra, linha `aria-selected` e números
+  tabulares (`cm-numero`);
+- menu com `cm-menu-anchor`, `role="menu"` e itens de 44 px; o aplicativo
+  controla `hidden`, `aria-expanded` e o teclado;
+- alvo mínimo de 44 px em `(pointer: coarse)`;
+- `cm-scroll-smooth` é opt-in e só vale em `prefers-reduced-motion:
+  no-preference`; o bloco `reduce` zera animações e transições;
+- sem `cursor` customizado, sem sombra de terceiros e sem movimento automático.
+
+Markup de menu:
+
+```ts
+import { menu } from '@aplicom/vision/kit';
+
+const acoes = menu({
+  id: 'menu-conta',
+  rotulo: 'Ações da conta',
+  acao: 'abrir-menu',
+  rotuloBotao: 'Ações',
+  itens: [{ acao: 'sair', rotulo: 'Sair' }],
+});
+```
+
 ### Paletas personalizadas
 
 O mesmo motor aceita três cores informadas pelo aplicativo consumidor, sem

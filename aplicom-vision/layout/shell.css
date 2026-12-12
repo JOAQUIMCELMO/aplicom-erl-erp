@@ -69,7 +69,7 @@
   position: absolute;
   top: -1000px;
   left: var(--cm-space-sm);
-  z-index: 10;
+  z-index: var(--cm-z-skip-link);
   padding: var(--cm-space-sm) var(--cm-space-md);
   background: var(--cm-surface);
   color: var(--cm-text);

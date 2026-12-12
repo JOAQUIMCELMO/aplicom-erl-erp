@@ -10,7 +10,7 @@ export const colors = {
   onPrimary: '#ffffff',
   success: '#16794b',
   successSoft: '#e6f4ec',
-  warning: '#9a6700',
+  warning: '#946300',
   warningSoft: '#fff4d6',
   danger: '#b3261e',
   dangerSoft: '#fdecea',
@@ -58,10 +58,25 @@ export const elevation = {
   medium: '0 6px 18px rgba(22, 32, 44, 0.12)',
 } as const;
 
+export const motion = {
+  fast: '120ms',
+  base: '160ms',
+  ease: 'cubic-bezier(0.2, 0, 0, 1)',
+} as const;
+
+export const zIndex = {
+  sticky: '5',
+  skipLink: '10',
+  menu: '20',
+  overlay: '30',
+} as const;
+
 export const designTokens = {
   colors,
   spacing,
   typography,
   radius,
   elevation,
+  motion,
+  zIndex,
 } as const;

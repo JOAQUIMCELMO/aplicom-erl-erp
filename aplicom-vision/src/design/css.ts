@@ -3,7 +3,7 @@
  * mudança de token muda o CSS publicado, e `tests/autovalidacao.test.ts` falha
  * se o arquivo commitado estiver desatualizado.
  */
-import { colors, elevation, radius, spacing, typography } from './tokens.js';
+import { colors, elevation, motion, radius, spacing, typography, zIndex } from './tokens.js';
 
 function kebab(nome: string): string {
   return nome.replace(/[A-Z]/g, (letra) => `-${letra.toLowerCase()}`);
@@ -31,6 +31,10 @@ export function cssTokensRaiz(): string {
       xl: typography.sizeXl,
     }),
     ...variaveis('shadow-', elevation),
+    '',
+    ...variaveis('motion-', motion),
+    '',
+    ...variaveis('z-', zIndex),
     '}',
   ].join('\n');
 }

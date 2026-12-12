@@ -284,6 +284,14 @@ Uma entrega só é concluída quando:
   CLASSIXMAIL **44/44** e CLASSIXPAY **47/47** nos testes unitários, migrados
   para o kit sem mudar o contrato. CI do pacote passa a rodar build, testes e
   validador.
+- F2 em 12/12/2026: estados e interação no pacote `v1.2.0`. Tokens
+  `motion`/`zIndex`, botão com `active`/`disabled`/hover apenas em ponteiro
+  fino, vazio/carregando/esqueleto/erro, tabela densa com cabeçalho fixo,
+  zebra e números tabulares, menu ARIA, alvo de 44 px em toque, rolagem suave
+  opt-in e `reduce` respeitado. Vision **54/54** em 7 arquivos; validador com
+  0 violações no pacote e nos 12 frontends. CLASSIXMAIL **44/44** e CLASSIXPAY
+  **47/47** nos unitários; e2e segue bloqueado por Postgres parado
+  (`ECONNREFUSED 127.0.0.1:55432`), sem relação com o Vision.
 - Estado limpo final: **0 caches `.vite`, 0 logs/temp, 0 diretórios vazios pelos padrões verificados, 0 marcadores `TODO/FIXME/XXX/HACK`, 0 `catch` vazio**.
 
 ---

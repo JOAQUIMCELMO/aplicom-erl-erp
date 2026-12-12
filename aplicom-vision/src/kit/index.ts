@@ -177,6 +177,81 @@ export function badge(
   return `<span class="${classe}">${escapar(texto)}</span>`;
 }
 
+/** Mensagem de estado vazio. Sem dado, sem ícone, sem ação implícita. */
+export function vazio(mensagem: string): string {
+  return `<p class="${visual.empty}">${escapar(mensagem)}</p>`;
+}
+
+/** Indicador de carregamento anunciado por leitor de tela. */
+export function carregando(rotulo = 'Carregando…'): string {
+  return `<p class="${visual.loading}" role="status"><span class="${visual.spinner}" aria-hidden="true"></span>${escapar(rotulo)}</p>`;
+}
+
+/** Blocos decorativos de carregamento; o app informa o estado em texto. */
+export function esqueleto(linhas = 3): string {
+  const total = Math.max(1, Math.trunc(linhas));
+  const blocos = Array.from({ length: total }, () => `<div class="${visual.skeleton}"></div>`).join('');
+  return `<div aria-hidden="true">${blocos}</div>`;
+}
+
+/** Erro associado a um campo; o app liga o id via `aria-describedby`. */
+export function erroCampo(mensagem: string, id?: string): string {
+  const atributo = id ? ` id="${escapar(id)}"` : '';
+  return `<span class="${visual.fieldError}"${atributo}>${escapar(mensagem)}</span>`;
+}
+
+export interface MenuItem {
+  acao: string;
+  rotulo: string;
+  id?: string;
+}
+
+export interface MenuSeparador {
+  separador: true;
+}
+
+export type EntradaMenu = MenuItem | MenuSeparador;
+
+export interface MenuOpcoes {
+  /** Id único do menu no documento. */
+  id: string;
+  /** Rótulo acessível do menu. */
+  rotulo: string;
+  /** Ação do botão que abre o menu. */
+  acao: string;
+  /** Rótulo visível do botão que abre o menu. */
+  rotuloBotao: string;
+  itens: readonly EntradaMenu[];
+  aberto?: boolean;
+  variante?: VarianteBotao;
+  idBotao?: string;
+}
+
+/**
+ * Markup de menu. O Vision entrega apenas a forma: o aplicativo controla
+ * `aberto`/`hidden`, `aria-expanded` e o teclado. Contrato esperado:
+ * ArrowDown/ArrowUp/Home/End movem o foco entre `[role="menuitem"]`,
+ * Enter/Espaço ativam, Escape fecha e devolve o foco ao botão, Tab fecha.
+ */
+export function menu(opcoes: MenuOpcoes): string {
+  const aberto = opcoes.aberto === true;
+  const idBotao = opcoes.idBotao ?? `${opcoes.id}-botao`;
+  const dadosBotao = opcoes.idBotao ? ` data-id="${escapar(opcoes.idBotao)}"` : '';
+  const itens = opcoes.itens.map((entrada) => {
+    if ('separador' in entrada) {
+      return `<hr class="${visual.menuSeparator}" />`;
+    }
+    const dados = entrada.id ? ` data-id="${escapar(entrada.id)}"` : '';
+    return `<button type="button" role="menuitem" tabindex="-1" class="${visual.menuItem}" data-action="${escapar(entrada.acao)}"${dados}>${escapar(entrada.rotulo)}</button>`;
+  }).join('');
+
+  return `
+    <div class="${visual.menuAnchor}">
+      <button type="button" id="${escapar(idBotao)}" class="${classeBotao(opcoes.variante ?? 'quiet')}" data-action="${escapar(opcoes.acao)}" aria-haspopup="menu" aria-expanded="${aberto ? 'true' : 'false'}" aria-controls="${escapar(opcoes.id)}"${dadosBotao}>${escapar(opcoes.rotuloBotao)}</button>
+      <div class="${visual.menu}" role="menu" id="${escapar(opcoes.id)}" aria-label="${escapar(opcoes.rotulo)}"${aberto ? '' : ' hidden'}>${itens}</div>
+    </div>`;
+}
+
 const ROTULO_ORIGEM: Record<NonNullable<PreferenciaVisual['origem']>, string> = {
   aplicativo: 'Aplicativo',
   empresa: 'Empresa',

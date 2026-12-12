@@ -1,6 +1,6 @@
 export { DESIGN_VERSION } from './version.js';
 export {
-  designTokens, colors, spacing, typography, radius, elevation,
+  designTokens, colors, spacing, typography, radius, elevation, motion, zIndex,
 } from './design/tokens.js';
 export { visual } from './design/visual.js';
 export { cssTokensRaiz } from './design/css.js';

@@ -1,6 +1,6 @@
 {
   "name": "@aplicom/vision",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Design e layout. Nada mais.",
   "type": "module",
   "main": "./dist/index.js",

@@ -20,6 +20,9 @@ export const visual = {
   textarea: 'cm-textarea',
 
   table: 'cm-table',
+  tableDensa: 'cm-table--densa',
+  tableInterativa: 'cm-table--interativa',
+  numero: 'cm-numero',
   badge: 'cm-badge',
   badgeNeutral: 'cm-badge--neutral',
   badgeSuccess: 'cm-badge--success',
@@ -29,6 +32,22 @@ export const visual = {
   alert: 'cm-alert',
   alertInfo: 'cm-alert--info',
   alertError: 'cm-alert--error',
+  alertSuccess: 'cm-alert--success',
+  alertWarning: 'cm-alert--warning',
+
+  fieldError: 'cm-field__error',
+  empty: 'cm-empty',
+  loading: 'cm-loading',
+  spinner: 'cm-spinner',
+  skeleton: 'cm-skeleton',
+
+  link: 'cm-link',
+  menuAnchor: 'cm-menu-anchor',
+  menu: 'cm-menu',
+  menuItem: 'cm-menu__item',
+  menuSeparator: 'cm-menu__separator',
+
+  scrollSmooth: 'cm-scroll-smooth',
 
   stack: 'cm-stack',
   inline: 'cm-inline',

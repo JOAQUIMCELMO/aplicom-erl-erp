@@ -5,8 +5,8 @@ import {
   densities, layout, shellRegions, visual,
 } from '../src/index.js';
 import {
-  acaoBotao, avisoErro, badge, botao, campo, escapar, renderLogin,
-  renderMfa, renderShell,
+  acaoBotao, avisoErro, badge, botao, campo, carregando, erroCampo,
+  escapar, esqueleto, menu, renderLogin, renderMfa, renderShell, vazio,
 } from '../src/kit/index.js';
 
 const SECOES = [
@@ -96,6 +96,62 @@ describe('kit de composição', () => {
       .toContain('data-linha="2"');
     expect(avisoErro('<x>')).toContain('&lt;x&gt;');
     expect(badge('A HOMOLOGAR', 'warning')).toContain(visual.badgeWarning);
+  });
+
+  it('publica estados de vazio, carregamento, esqueleto e erro', () => {
+    expect(vazio('<sem dados>')).toContain(visual.empty);
+    expect(vazio('<sem dados>')).toContain('&lt;sem dados&gt;');
+
+    const status = carregando('Buscando…');
+    expect(status).toContain('role="status"');
+    expect(status).toContain('aria-hidden="true"');
+    expect(status).toContain('Buscando…');
+
+    const blocos = esqueleto(4);
+    expect(blocos).toContain('aria-hidden="true"');
+    expect(blocos.match(/cm-skeleton/g)).toHaveLength(4);
+    expect(esqueleto(0).match(/cm-skeleton/g)).toHaveLength(1);
+
+    const erro = erroCampo('<inválido>', 'erro-nome');
+    expect(erro).toContain('class="cm-field__error"');
+    expect(erro).toContain('id="erro-nome"');
+    expect(erro).toContain('&lt;inválido&gt;');
+  });
+
+  it('monta menu com contrato ARIA e itens escapados', () => {
+    const html = menu({
+      id: 'menu-conta',
+      rotulo: 'Ações da conta',
+      acao: 'abrir-menu',
+      rotuloBotao: 'Ações',
+      itens: [
+        { acao: 'editar', rotulo: 'Editar', id: '1' },
+        { separador: true },
+        { acao: 'sair', rotulo: '<Sair>' },
+      ],
+    });
+    expect(html).toContain('aria-haspopup="menu"');
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain('aria-controls="menu-conta"');
+    expect(html).toContain('role="menu"');
+    expect(html).toContain('aria-label="Ações da conta"');
+    expect(html).toContain('hidden');
+    expect(html).toContain('role="menuitem"');
+    expect(html).toContain('cm-menu__separator');
+    expect(html).toContain('data-action="editar"');
+    expect(html).toContain('&lt;Sair&gt;');
+    expect(html).not.toContain('<Sair>');
+
+    const aberto = menu({
+      id: 'menu-conta',
+      rotulo: 'Ações da conta',
+      acao: 'abrir-menu',
+      rotuloBotao: 'Ações',
+      aberto: true,
+      itens: [{ acao: 'editar', rotulo: 'Editar' }],
+    });
+    expect(aberto).toContain('aria-expanded="true"');
+    expect(aberto).not.toContain('hidden');
   });
 
   it('não introduz API, tenant ou acesso externo no código do kit', () => {
