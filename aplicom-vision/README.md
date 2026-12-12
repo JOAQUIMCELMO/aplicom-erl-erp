@@ -19,6 +19,7 @@ O catálogo e o serviço APLICOM COLOR STUDIO v1.1 estão especificados em
 | `src/design/regras.ts` | Catálogo de regras por detalhe (cor, tipografia, layout, acessibilidade, fronteira) |
 | `src/design/padrao.ts` | Padrão pré-definido `APLICOM_V1`, versionado |
 | `src/design/validacao.ts` | `validarUso()`: conformidade do uso observado com o padrão |
+| `src/kit/index.ts` | Kit de composição (login, MFA, shell, cartão, campo, botão, badge) |
 | `src/design/cores/ambientes.ts` | Catálogo homologado v1.1: 51 ambientes, 8 categorias, regra 60/30/10 |
 | `src/design/cores/matematica.ts` | Variação escura, contraste WCAG e escolha determinística de texto |
 | `src/design/cores/tokens.ts` | Motor: `tokensAmbiente()`, `cssAmbientes()` e cores publicadas |
@@ -104,17 +105,39 @@ const tokens = tokensAmbiente('APC-COLOR-001', 'escuro');
   ambiente; os componentes existentes continuam consumindo `--cm-*` e são
   redirecionados para elas, sem novas classes e sem CSS local.
 - Texto, texto secundário e borda são escolhidos por contraste WCAG sobre a
-  superfície predominante. `medirContrastesColorStudio()` mede os 10 pares
-  renderizados em cada um dos 100 ambientes e `cssAmbientes()` falha se algum
-  par estiver abaixo do mínimo; o validador do pacote repete a medição.
+  superfície predominante. `medirContrastesColorStudio()` mede os 11 pares
+  renderizados em cada um dos 102 blocos (51 ambientes × 2 modos) e
+  `cssAmbientes()` falha se algum par estiver abaixo do mínimo; o validador do
+  pacote repete a medição.
 - Cada contexto de leitura usa o par medido para seu próprio fundo: principal,
   secundária, impacto ou `--cm-info-soft`. O foco também é medido por superfície,
   pois um único indicador não atende fundos claros e escuros do mesmo ambiente.
 - Tokens semânticos (`success`, `warning`, `danger`, `info`) **não são
-  sobrescritos**. `theme.css` permanece sem alteração: as correções vivem no
-  CSS gerado do COLOR STUDIO, que AIDIA e ERLy não importam.
+  sobrescritos**. O `theme.css` mantém a paleta canônica azul e gera o bloco
+  `:root` a partir de `designTokens`; a paleta quente vive apenas no
+  `APC-COLOR-051`, publicado no CSS do COLOR STUDIO.
 - Modo escuro é variação determinística do mesmo ambiente: a cor de impacto
   permanece intacta.
+
+### Kit de composição
+
+`@aplicom/vision/kit` entrega funções puras de markup: login, MFA, shell,
+cartão, campo, botão, badge e seletor de ambiente. O aplicativo fornece rótulos
+e conteúdo; o kit fornece a forma e escapa toda saída dinâmica.
+
+```ts
+import { campo, renderLogin } from '@aplicom/vision/kit';
+
+const html = renderLogin({
+  titulo: 'APLICOM MEUAPP',
+  campos: [
+    campo('email', 'E-mail', 'email', { autocomplete: 'username' }),
+    campo('password', 'Senha', 'password', { autocomplete: 'current-password' }),
+  ].join(''),
+});
+```
+
+O kit não conhece tenant, credencial, API nem regra de negócio.
 ### Paletas personalizadas
 
 O mesmo motor aceita três cores informadas pelo aplicativo consumidor, sem
@@ -135,7 +158,7 @@ O consumidor declara as cores usadas em `coresPersonalizadas` no
 - Catálogo, identificadores, tokens, CSS e validação pertencem ao Vision.
   Preferências por usuário, empresa ou aplicativo, favoritos e permissões são
   persistidos pelo **aplicativo consumidor**, que já possui contexto de tenant —
-  usando os ids publicados `APC-COLOR-001` a `APC-COLOR-050`. Nenhum estado entra
+  usando os ids publicados `APC-COLOR-001` a `APC-COLOR-051`. Nenhum estado entra
   neste pacote. O RCAFácil é a referência implementada e os outros nove
   aplicativos elegíveis replicaram o mesmo padrão: seletor no cabeçalho,
   persistência no backend e resolução aplicativo > empresa > usuário > padrão.

@@ -1,6 +1,9 @@
+import { visual } from '@aplicom/vision';
 import {
-  AMBIENTES, densities, layout, shellRegions, visual,
-} from '@aplicom/vision';
+  acaoBotao, areaTexto, avisoErro, avisoInfo, badge, botao, campo, cartao,
+  escapar, renderLogin as renderLoginKit, renderMfa as renderMfaKit,
+  renderShell as renderShellKit, type AvisoTela,
+} from '@aplicom/vision/kit';
 import { APP_ID } from '../config.js';
 import type {
   Assinatura, Cobranca, Contadores, Disputa, PreferenciaVisual, Reembolso,
@@ -12,22 +15,14 @@ import {
   rotuloStatusReembolso,
 } from './format.js';
 
+export { escapar };
+
 /** Aviso permanente: nenhuma cobrança, estorno ou evento de pagamento é real aqui. */
 export const AVISO_HOMOLOGACAO =
   'ATENÇÃO: cobrança, estorno e recebimento de webhook de pagamento '
   + '(payment.charge, payment.refund e payment.webhook_ingest) estão A HOMOLOGAR. '
   + 'Nenhum pagamento é confirmado por esta interface. '
   + 'Somente avisos por e-mail (email.send, demo determinística do Core) são executados.';
-
-/** Toda saída dinâmica passa por aqui: o navegador nunca interpreta dado como HTML. */
-export function escapar(valor: unknown): string {
-  return String(valor ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
 
 const SECOES = [
   { id: 'visao-geral', rotulo: 'Visão geral' },
@@ -38,87 +33,12 @@ const SECOES = [
   { id: 'disputas', rotulo: 'Disputas' },
 ] as const;
 
-function campo(
-  nome: string,
-  rotulo: string,
-  tipo = 'text',
-  opcoes: { obrigatorio?: boolean; placeholder?: string; valor?: string; autocomplete?: string; inputmode?: string; maxlength?: number } = {},
-): string {
-  const obrigatorio = opcoes.obrigatorio === false ? '' : ' required';
-  const placeholder = opcoes.placeholder
-    ? ` placeholder="${escapar(opcoes.placeholder)}"`
-    : '';
-  const valor = opcoes.valor ? ` value="${escapar(opcoes.valor)}"` : '';
-  const autocomplete = opcoes.autocomplete
-    ? ` autocomplete="${escapar(opcoes.autocomplete)}"`
-    : '';
-  const inputmode = opcoes.inputmode
-    ? ` inputmode="${escapar(opcoes.inputmode)}"`
-    : '';
-  const maxlength = opcoes.maxlength
-    ? ` maxlength="${opcoes.maxlength}"`
-    : '';
-  return `
-    <label class="${visual.field}">
-      <span class="${visual.label}">${escapar(rotulo)}</span>
-      <input class="${visual.input}" type="${escapar(tipo)}" name="${escapar(nome)}"${obrigatorio}${placeholder}${valor}${autocomplete}${inputmode}${maxlength} />
-    </label>`;
-}
-
-function areaTexto(nome: string, rotulo: string, placeholder?: string): string {
-  const textoPlaceholder = placeholder
-    ? ` placeholder="${escapar(placeholder)}"`
-    : '';
-  return `
-    <label class="${visual.field}">
-      <span class="${visual.label}">${escapar(rotulo)}</span>
-      <textarea class="${visual.textarea}" name="${escapar(nome)}"${textoPlaceholder} required></textarea>
-    </label>`;
-}
-
-function classeBotao(variante: 'primary' | 'quiet' | 'danger' | 'normal'): string {
-  return variante === 'normal'
-    ? visual.button
-    : `${visual.button} ${variante === 'primary' ? visual.buttonPrimary
-      : variante === 'quiet' ? visual.buttonQuiet : visual.buttonDanger}`;
-}
-
-function botao(
-  acao: string,
-  rotulo: string,
-  variante: 'primary' | 'quiet' | 'danger' | 'normal' = 'normal',
-  id?: string,
-): string {
-  const dados = id ? ` data-id="${escapar(id)}"` : '';
-  return `<button type="submit" class="${classeBotao(variante)}" data-action="${escapar(acao)}"${dados}>${escapar(rotulo)}</button>`;
-}
-
-function acaoBotao(
-  acao: string,
-  rotulo: string,
-  id: string,
-  variante: 'primary' | 'quiet' | 'danger' | 'normal' = 'quiet',
-): string {
-  return `<button type="button" class="${classeBotao(variante)}" data-action="${escapar(acao)}" data-id="${escapar(id)}">${escapar(rotulo)}</button>`;
-}
-
-function badge(
-  texto: string,
-  variante: 'neutral' | 'success' | 'warning' | 'danger' = 'neutral',
-): string {
-  const classe = variante === 'neutral'
-    ? visual.badge
-    : `${visual.badge} ${variante === 'success' ? visual.badgeSuccess
-      : variante === 'warning' ? visual.badgeWarning : visual.badgeDanger}`;
-  return `<span class="${classe}">${escapar(texto)}</span>`;
-}
-
 export function renderErro(mensagem: string): string {
-  return `<div class="${visual.alert} ${visual.alertError}" role="alert">${escapar(mensagem)}</div>`;
+  return avisoErro(mensagem);
 }
 
 export function renderAviso(mensagem: string): string {
-  return `<div class="${visual.alert} ${visual.alertInfo}" role="status">${escapar(mensagem)}</div>`;
+  return avisoInfo(mensagem);
 }
 
 function blocoHomologacao(): string {
@@ -129,141 +49,50 @@ function blocoHomologacao(): string {
     </div>`;
 }
 
-function cartao(titulo: string, corpo: string): string {
-  return `
-    <section class="${visual.card}">
-      <div class="${visual.cardHeader}"><h2 class="${visual.heading}">${escapar(titulo)}</h2></div>
-      <div class="${visual.cardBody}">${corpo}</div>
-    </section>`;
-}
-
-type AvisoTela = { tipo: 'erro' | 'aviso'; texto: string };
-
-function avisoTela(mensagem?: AvisoTela): string {
-  if (!mensagem) return '';
-  return mensagem.tipo === 'erro'
-    ? renderErro(mensagem.texto)
-    : renderAviso(mensagem.texto);
-}
-
 export function renderLogin(mensagem?: AvisoTela): string {
-  return `
-    <div class="${shellRegions.root} ${densities.confortavel}">
-      <header class="${shellRegions.header}">
-        <h1 class="${visual.heading}">APLICOM CLASSIXPAY</h1>
-        <span class="${visual.muted}">Acesso pelo APLICOM Core</span>
-      </header>
-      <main class="${shellRegions.main}">
-        <div class="${layout.container}">
-          ${avisoTela(mensagem)}
-          ${blocoHomologacao()}
-          ${cartao('Entrar', `
-            <form class="${visual.stack}" data-action="login">
-              ${campo('email', 'E-mail', 'email', { placeholder: 'usuario@empresa.com', autocomplete: 'username' })}
-              ${campo('password', 'Senha da conta', 'password', { autocomplete: 'current-password' })}
-              ${campo('tenantId', 'Identificador da empresa', 'text', {
-    placeholder: 'UUID do tenant',
-    autocomplete: 'off',
-  })}
-              <button type="submit" class="${visual.button} ${visual.buttonPrimary}">Entrar</button>
-            </form>`)}
-          <p class="${visual.muted}">Aplicativo público: ${escapar(APP_ID)}. Nenhuma chave de API nem segredo de gateway é usado nesta tela.</p>
-        </div>
-      </main>
-      <footer class="${shellRegions.footer}">E R L TECNOLOGIAS — APLICOM CLASSIXPAY</footer>
-    </div>`;
+  return renderLoginKit({
+    titulo: 'APLICOM CLASSIXPAY',
+    campos: [
+      campo('email', 'E-mail', 'email', {
+        placeholder: 'usuario@empresa.com',
+        autocomplete: 'username',
+      }),
+      campo('password', 'Senha da conta', 'password', { autocomplete: 'current-password' }),
+      campo('tenantId', 'Identificador da empresa', 'text', {
+        placeholder: 'UUID do tenant',
+        autocomplete: 'off',
+      }),
+    ].join(''),
+    mensagem,
+    antesDoCartao: blocoHomologacao(),
+    nota: `Aplicativo público: ${APP_ID}. Nenhuma chave de API nem segredo de gateway é usado nesta tela.`,
+  });
 }
 
 export function renderMfa(mensagem?: AvisoTela): string {
-  return `
-    <div class="${shellRegions.root} ${densities.confortavel}">
-      <header class="${shellRegions.header}"><h1 class="${visual.heading}">Verificação em duas etapas</h1></header>
-      <main class="${shellRegions.main}">
-        <div class="${layout.container}">
-          ${avisoTela(mensagem)}
-          ${blocoHomologacao()}
-          ${cartao('Código de verificação', `
-            <form class="${visual.stack}" data-action="mfa">
-              ${campo('code', 'Código de 6 dígitos', 'text', { placeholder: '000000', autocomplete: 'one-time-code', inputmode: 'numeric', maxlength: 6 })}
-              <button type="submit" class="${visual.button} ${visual.buttonPrimary}">Confirmar etapa</button>
-            </form>`)}
-        </div>
-      </main>
-      <footer class="${shellRegions.footer}">E R L TECNOLOGIAS — APLICOM CLASSIXPAY</footer>
-    </div>`;
-}
-
-const ROTULO_ORIGEM: Record<PreferenciaVisual['origem'], string> = {
-  aplicativo: 'Aplicativo',
-  empresa: 'Empresa',
-  usuario: 'Usuário',
-  padrao: 'Padrão oficial',
-};
-
-function seletorVisual(preferencia?: PreferenciaVisual): string {
-  const ambiente = preferencia?.ambiente ?? '';
-  const modo = preferencia?.modo ?? 'claro';
-  const opcoes = [
-    `<option value=""${ambiente === '' ? ' selected' : ''}>Padrão oficial (APLICOM_V1)</option>`,
-    ...AMBIENTES.map((item) => `<option value="${escapar(item.id)}"${item.id === ambiente ? ' selected' : ''}>${escapar(`${item.id} — ${item.nome}`)}</option>`),
-  ].join('');
-  const origem = preferencia ? ROTULO_ORIGEM[preferencia.origem] : ROTULO_ORIGEM.padrao;
-
-  return `
-    <form class="${visual.inline}" data-action="visual">
-      <label class="${visual.field}">
-        <span class="${visual.label}">Ambiente · ${escapar(origem)}</span>
-        <select class="${visual.select}" name="ambiente" aria-label="Ambiente visual">${opcoes}</select>
-      </label>
-      <label class="${visual.field}">
-        <span class="${visual.label}">Modo</span>
-        <select class="${visual.select}" name="modo" aria-label="Modo visual">
-          <option value="claro"${modo === 'claro' ? ' selected' : ''}>Claro</option>
-          <option value="escuro"${modo === 'escuro' ? ' selected' : ''}>Escuro</option>
-        </select>
-      </label>
-      <button type="submit" class="${visual.button} ${visual.buttonQuiet}">Aplicar visual</button>
-    </form>`;
+  return renderMfaKit({
+    titulo: 'APLICOM CLASSIXPAY',
+    mensagem,
+    antesDoCartao: blocoHomologacao(),
+    rotuloBotao: 'Confirmar etapa',
+  });
 }
 
 export function renderShell(
   secaoAtual: string,
   conteudo: string,
-  mensagem?: { tipo: 'erro' | 'aviso'; texto: string },
+  mensagem?: AvisoTela,
   preferencia?: PreferenciaVisual,
 ): string {
-  const navegacao = SECOES.map((secao) => {
-    const atual = secao.id === secaoAtual ? ' aria-current="page"' : '';
-    return `
-    <button type="button" class="${visual.button} ${visual.buttonQuiet}" data-action="nav" data-secao="${secao.id}"${atual}>${escapar(secao.rotulo)}</button>`;
-  }).join('');
-
-  const aviso = mensagem
-    ? mensagem.tipo === 'erro'
-      ? renderErro(mensagem.texto)
-      : renderAviso(mensagem.texto)
-    : '';
-
-  return `
-    <div class="${shellRegions.root} ${densities.confortavel}">
-      <a class="${visual.skipLink}" href="#conteudo">Pular para o conteúdo</a>
-      <header class="${shellRegions.header}">
-        <div class="${visual.inline}">
-          <h1 class="${visual.heading}">APLICOM CLASSIXPAY</h1>
-          ${seletorVisual(preferencia)}
-          <button type="button" class="${visual.button} ${visual.buttonQuiet}" data-action="logout">Sair</button>
-        </div>
-      </header>
-      <nav class="${shellRegions.nav}" aria-label="Seções">${navegacao}</nav>
-      <main class="${shellRegions.main}" id="conteudo">
-        <div class="${layout.container} ${layout.sections}">
-          ${blocoHomologacao()}
-          ${aviso}
-          ${conteudo}
-        </div>
-      </main>
-      <footer class="${shellRegions.footer}">E R L TECNOLOGIAS — APLICOM CLASSIXPAY</footer>
-    </div>`;
+  return renderShellKit({
+    titulo: 'APLICOM CLASSIXPAY',
+    secoes: SECOES,
+    secaoAtual,
+    conteudo,
+    mensagem,
+    preferencia,
+    antesDoConteudo: blocoHomologacao(),
+  });
 }
 
 export function renderVisaoGeral(contadores: Contadores): string {

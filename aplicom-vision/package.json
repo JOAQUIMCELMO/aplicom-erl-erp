@@ -12,7 +12,11 @@
     },
     "./design/theme.css": "./design/theme.css",
     "./design/color-studio.css": "./design/color-studio.css",
-    "./layout/shell.css": "./layout/shell.css"
+    "./layout/shell.css": "./layout/shell.css",
+    "./kit": {
+      "types": "./dist/kit/index.d.ts",
+      "default": "./dist/kit/index.js"
+    }
   },
   "bin": {
     "aplicom-vision-validar": "./bin/validar.js"

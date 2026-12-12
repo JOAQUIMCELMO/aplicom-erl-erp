@@ -1,0 +1,40 @@
+name: vision
+
+on:
+  push:
+    paths:
+      - 'aplicom-vision/**'
+      - '.github/workflows/vision.yml'
+  pull_request:
+    paths:
+      - 'aplicom-vision/**'
+      - '.github/workflows/vision.yml'
+
+jobs:
+  gate:
+    name: build, test e validador
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: aplicom-vision
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: aplicom-vision/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Validar o pacote
+        run: node bin/validar.js .
+      - name: Validar os frontends consumidores
+        run: |
+          falhas=0
+          for dir in ../*/frontend; do
+            [ -f "$dir/package.json" ] || continue
+            echo "== $dir"
+            node bin/validar.js "$dir" || falhas=1
+          done
+          exit "$falhas"

@@ -225,7 +225,7 @@ Cada aplicativo passou a ter:
 - domínio de resolução **aplicativo > empresa > usuário > padrão oficial**;
 - rotas `GET`, `PUT` e `DELETE /api/v1/<app>/visual-preferences`, com tenant,
   aplicativo e sujeito vindos do token;
-- terceiro CSS publicado do Vision importado no `main.ts`, seletor de 50
+- terceiro CSS publicado do Vision importado no `main.ts`, seletor de 51
   ambientes e modos claro/escuro no cabeçalho, e atributos
   `data-apc-ambiente` / `data-apc-modo` na casca do shell;
 - nenhum CSS local, nenhum estado no Vision e nenhuma alteração de Core,

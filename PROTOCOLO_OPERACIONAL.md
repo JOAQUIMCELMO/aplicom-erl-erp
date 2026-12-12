@@ -273,6 +273,17 @@ Uma entrega só é concluída quando:
   `3E86111548B18559D8F545E962F17E1A7928422A1905FC9B5C24DDB35369F217`, `theme.css` não foi
   alterado e AIDIA-1/ERLy-1 seguem com frontends congelados.
 - `npm audit --audit-level=low`: **0 vulnerabilidades nos pacotes do workspace**.
+- F0 em 12/12/2026: commit `9d9d7ce` fechou a migração do `APC-COLOR-051`. A
+  paleta quente ficou restrita ao ambiente 51 e o `theme.css` voltou ao azul
+  canônico, com o bloco `:root` gerado de `designTokens`. Hover
+  `--cm-primary-strong` distinto em 102/102, muted em 4,5:1 e cabeçalho/nav
+  profundos com texto, muted e foco próprios. Vision **38/38** no commit,
+  validador com 0 violações no pacote e nos 12 frontends.
+- F1 em 12/12/2026: criado o kit de composição `@aplicom/vision/kit` (login,
+  MFA, shell, cartão, campo, botão, badge, seletor visual). Vision **45/45**;
+  CLASSIXMAIL **44/44** e CLASSIXPAY **47/47** nos testes unitários, migrados
+  para o kit sem mudar o contrato. CI do pacote passa a rodar build, testes e
+  validador.
 - Estado limpo final: **0 caches `.vite`, 0 logs/temp, 0 diretórios vazios pelos padrões verificados, 0 marcadores `TODO/FIXME/XXX/HACK`, 0 `catch` vazio**.
 
 ---
