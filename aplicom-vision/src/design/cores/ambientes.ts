@@ -1,11 +1,11 @@
 /**
- * COLOR STUDIO — catálogo homologado v1.0: 50 ambientes, 8 categorias.
+ * COLOR STUDIO — catálogo homologado v1.1: 51 ambientes, 8 categorias.
  * Dados públicos e imutáveis. Nenhum ambiente modifica estrutura,
  * componente ou funcionalidade de aplicativo algum.
  */
 import { varianteEscura } from './matematica.js';
 
-export const COLOR_STUDIO_VERSION = '1.0.0' as const;
+export const COLOR_STUDIO_VERSION = '1.1.0' as const;
 
 export type CategoriaAmbiente =
   | 'Clássico'
@@ -103,6 +103,7 @@ const LINHAS: readonly Linha[] = [
   [48, 'Victory', 'Imperativo', '#172A45', '#D8B46A', '#F2A900'],
   [49, 'Energy', 'Imperativo', '#55212B', '#E18B78', '#FF8A24'],
   [50, 'Success', 'Imperativo', '#194B3B', '#A8C9A7', '#E4B43C'],
+  [51, 'Aplicom', 'Clássico', '#F6F2E9', '#0B1B33', '#B08D57'],
 ];
 
 export const AMBIENTES: readonly AmbienteCromatico[] = LINHAS.map(

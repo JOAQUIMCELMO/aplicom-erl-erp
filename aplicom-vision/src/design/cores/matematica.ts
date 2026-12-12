@@ -45,6 +45,39 @@ export function varianteEscura(hex: string): string {
   });
 }
 
+/** Mistura a cor para perto do branco, preservando a matiz. */
+function corMaisClara(hex: string, proporcao: number): string {
+  const { r, g, b } = converterHex(hex);
+  return formatarHex({
+    r: limitar(r + (255 - r) * proporcao),
+    g: limitar(g + (255 - g) * proporcao),
+    b: limitar(b + (255 - b) * proporcao),
+  });
+}
+
+/** Mistura a cor para perto do preto, preservando a matiz. */
+function corMaisEscura(hex: string, proporcao: number): string {
+  const { r, g, b } = converterHex(hex);
+  return formatarHex({
+    r: limitar(r * (1 - proporcao)),
+    g: limitar(g * (1 - proporcao)),
+    b: limitar(b * (1 - proporcao)),
+  });
+}
+
+/**
+ * Variação de uma cor de ação para o estado de hover. A direção é escolhida
+ * pelo texto que acompanha a ação: clarear aumenta o contraste com texto
+ * preto; escurecer aumenta o contraste com texto branco. Se a cor já está no
+ * extremo e a mistura não muda nada, aplica uma variação menor no outro lado.
+ */
+export function varianteForte(hex: string, texto: string): string {
+  const preta = texto === TEXTO_CONTRASTE_ESCURO;
+  const preferida = preta ? corMaisClara(hex, 0.35) : corMaisEscura(hex, 0.35);
+  if (preferida.toUpperCase() !== hex.toUpperCase()) return preferida;
+  return preta ? corMaisEscura(hex, 0.15) : corMaisClara(hex, 0.15);
+}
+
 function luminanciaRelativa(hex: string): number {
   const canais = [converterHex(hex).r, converterHex(hex).g, converterHex(hex).b]
     .map((valor) => {
@@ -88,12 +121,15 @@ export function corTextoMuted(fundo: string): string {
     : TEXTO_MUTADO_CLARO;
 }
 
-/** Texto secundário: mantém o tom brando quando possível e reforça se preciso. */
+/**
+ * Texto secundário: mantém o tom brando quando alcança 4,5:1 (texto pequeno)
+ * e reforça para preto ou branco quando o tom brando não passa.
+ */
 export function corTextoMutedSeguro(fundo: string): string {
   const brando = contraste(fundo, TEXTO_MUTADO_ESCURO) >= contraste(fundo, TEXTO_MUTADO_CLARO)
     ? TEXTO_MUTADO_ESCURO
     : TEXTO_MUTADO_CLARO;
-  return contraste(fundo, brando) >= 3 ? brando : corTextoContraste(fundo);
+  return contraste(fundo, brando) >= 4.5 ? brando : corTextoContraste(fundo);
 }
 
 export function corBorda(fundo: string): string {

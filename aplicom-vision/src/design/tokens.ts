@@ -7,6 +7,7 @@ export const colors = {
   textMuted: '#5b6875',
   primary: '#0b5fff',
   primaryStrong: '#0846c4',
+  onPrimary: '#ffffff',
   success: '#16794b',
   successSoft: '#e6f4ec',
   warning: '#9a6700',
@@ -14,8 +15,13 @@ export const colors = {
   danger: '#b3261e',
   dangerSoft: '#fdecea',
   infoSoft: '#eef4ff',
+  infoText: '#16202c',
   border: '#d8dee7',
-  focus: '#ffbf47',
+  focus: '#b45309',
+  focusOnDeep: '#ffbf47',
+  deep: '#0b1b33',
+  deepText: '#ffffff',
+  mutedOnDeep: '#c4cfd9',
 } as const;
 
 export const spacing = {

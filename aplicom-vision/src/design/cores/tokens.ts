@@ -4,7 +4,8 @@
  * externo. As cores semânticas permanecem definidas em theme.css.
  */
 import {
-  AMBIENTES, CORES_PUBLICADAS, obterAmbiente, type ModoAmbiente,
+  AMBIENTES, CATEGORIAS, COLOR_STUDIO_VERSION, CORES_PUBLICADAS, obterAmbiente,
+  type ModoAmbiente,
 } from './ambientes.js';
 import {
   BORDA_CLARA, BORDA_ESCURA, TEXTO_CLARO, TEXTO_CONTRASTE_CLARO,
@@ -49,6 +50,12 @@ export const CORES_COLOR_STUDIO: readonly string[] = [...new Set([
   TEXTO_CONTRASTE_ESCURO, TEXTO_CONTRASTE_CLARO,
   TEXTO_MUTADO_ESCURO, TEXTO_MUTADO_CLARO,
   BORDA_ESCURA, BORDA_CLARA,
+  ...AMBIENTES.map((ambiente) => tokensDeCores(
+    ambiente.regra.principal.hex,
+    ambiente.regra.secundaria.hex,
+    ambiente.regra.impacto.hex,
+    'claro',
+  ).impactoForte),
 ])];
 
 export interface ParContraste {
@@ -79,9 +86,10 @@ export function medirContrastesColorStudio(): RelatorioContrastes {
         ['texto/principal', tokens.texto, tokens.principal, 4.5],
         ['texto/secundaria', tokens.textoEmSecundaria, tokens.secundaria, 4.5],
         ['texto/impacto', tokens.textoEmImpacto, tokens.impacto, 4.5],
+        ['texto/impacto-forte', tokens.textoEmImpacto, tokens.impactoForte, 4.5],
         ['texto/info-soft', tokens.textoInfo, INFO_SOFT_FUNDO, 4.5],
-        ['texto-muted/principal', tokens.textoMuted, tokens.principal, 3],
-        ['texto-muted/secundaria', tokens.textoMutedEmSecundaria, tokens.secundaria, 3],
+        ['texto-muted/principal', tokens.textoMuted, tokens.principal, 4.5],
+        ['texto-muted/secundaria', tokens.textoMutedEmSecundaria, tokens.secundaria, 4.5],
         ['foco/principal', tokens.focoPrincipal, tokens.principal, 3],
         ['foco/secundaria', tokens.focoSecundaria, tokens.secundaria, 3],
         ['foco/impacto', tokens.focoImpacto, tokens.impacto, 3],
@@ -134,12 +142,16 @@ const REGRAS_LEITURA = [
   '}',
   '',
   '/* Superfícies --cm-surface mantêm o texto derivado da principal. */',
-  '[data-apc-ambiente] .cm-shell__header,',
-  '[data-apc-ambiente] .cm-shell__nav,',
   '[data-apc-ambiente] .cm-shell__footer,',
   '[data-apc-ambiente] .cm-card,',
   '[data-apc-ambiente] .cm-alert:not(.cm-alert--error) {',
   '  color: var(--cm-text);',
+  '}',
+  '',
+  '/* Cabeçalho e navegação vivem sobre a faixa profunda do shell. */',
+  '[data-apc-ambiente] .cm-shell__header,',
+  '[data-apc-ambiente] .cm-shell__nav {',
+  '  color: var(--cm-deep-text);',
   '}',
   '',
   '[data-apc-ambiente] .cm-badge:not(.cm-badge--success):not(.cm-badge--warning):not(.cm-badge--danger) {',
@@ -165,7 +177,10 @@ const REGRAS_LEITURA = [
   '',
   '/* O indicador de foco é medido contra o fundo de cada contexto. */',
   '[data-apc-ambiente] .cm-shell__header :focus-visible,',
-  '[data-apc-ambiente] .cm-shell__nav :focus-visible,',
+  '[data-apc-ambiente] .cm-shell__nav :focus-visible {',
+  '  outline-color: var(--cm-focus-on-deep);',
+  '}',
+  '',
   '[data-apc-ambiente] .cm-shell__footer :focus-visible,',
   '[data-apc-ambiente] .cm-card :focus-visible,',
   '[data-apc-ambiente] .cm-input:focus-visible,',
@@ -184,7 +199,7 @@ const REGRAS_LEITURA = [
   '}',
 ].join('\n');
 
-/** CSS completo e determinístico: 50 ambientes × 2 modos, sem repetição. */
+/** CSS completo e determinístico: 51 ambientes × 2 modos, sem repetição. */
 export function cssAmbientes(): string {
   const relatorio = medirContrastesColorStudio();
   if (relatorio.violacoes.length > 0) {
@@ -195,7 +210,8 @@ export function cssAmbientes(): string {
     (modo) => blocoCss(ambiente.id, tokensAmbiente(ambiente.id, modo)!),
   ));
   return [
-    '/* APLICOM COLOR STUDIO v1.0 — 50 ambientes, 8 categorias. Arquivo gerado; não editar. */',
+    `/* APLICOM COLOR STUDIO v${COLOR_STUDIO_VERSION} — ${AMBIENTES.length} ambientes, `
+    + `${CATEGORIAS.length} categorias. Arquivo gerado; não editar. */`,
     '',
     ...blocos.flatMap((texto, indice) => (indice === 0 ? [texto] : ['', texto])),
     '',

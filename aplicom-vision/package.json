@@ -25,7 +25,7 @@
   ],
   "sideEffects": false,
   "scripts": {
-    "build": "tsc -p tsconfig.json && node bin/gerar-color-studio-css.js",
+    "build": "tsc -p tsconfig.json && node bin/gerar-theme-tokens.js && node bin/gerar-color-studio-css.js",
     "test": "vitest run",
     "validar": "node bin/validar.js"
   },

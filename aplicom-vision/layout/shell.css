@@ -21,8 +21,9 @@
   justify-content: space-between;
   gap: var(--cm-space-md);
   padding: var(--cm-space-md) var(--cm-space-lg);
-  background: var(--cm-surface);
-  border-bottom: 1px solid var(--cm-border);
+  background: var(--cm-deep);
+  color: var(--cm-deep-text);
+  border-bottom: 1px solid var(--cm-deep);
 }
 
 .cm-shell__nav {
@@ -31,8 +32,32 @@
   flex-wrap: wrap;
   gap: var(--cm-space-xs);
   padding: var(--cm-space-sm) var(--cm-space-lg);
-  background: var(--cm-surface);
-  border-bottom: 1px solid var(--cm-border);
+  background: var(--cm-deep);
+  color: var(--cm-deep-text);
+  border-bottom: 1px solid var(--cm-deep);
+}
+
+.cm-shell__header a,
+.cm-shell__header button,
+.cm-shell__nav a,
+.cm-shell__nav button {
+  color: var(--cm-deep-text);
+}
+
+.cm-shell__nav [aria-current="page"] {
+  background: var(--cm-primary);
+  color: var(--cm-on-primary);
+  border-radius: var(--cm-radius-sm);
+}
+
+.cm-shell__header :focus-visible,
+.cm-shell__nav :focus-visible {
+  outline-color: var(--cm-focus-on-deep);
+}
+
+.cm-shell__header .cm-muted,
+.cm-shell__nav .cm-muted {
+  color: var(--cm-muted-on-deep);
 }
 
 .cm-shell__main {
@@ -117,7 +142,7 @@
 
   .cm-shell__nav {
     flex-direction: column;
-    border-right: 1px solid var(--cm-border);
+    border-right: 1px solid var(--cm-deep);
     border-bottom: 0;
   }
 }

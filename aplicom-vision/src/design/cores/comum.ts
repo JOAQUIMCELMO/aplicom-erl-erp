@@ -1,7 +1,8 @@
 /** Base compartilhada entre ambientes oficiais e paletas personalizadas. */
 import type { ModoAmbiente } from './ambientes.js';
 import {
-  contraste, corBorda, corFoco, corTextoContraste, corTextoMutedSeguro, varianteEscura,
+  contraste, corBorda, corFoco, corTextoContraste, corTextoMutedSeguro,
+  varianteEscura, varianteForte,
 } from './matematica.js';
 
 /** Mesmo fundo publicado como --cm-info-soft em design/theme.css. */
@@ -12,6 +13,7 @@ export interface TokensPaleta {
   principal: string;
   secundaria: string;
   impacto: string;
+  impactoForte: string;
   texto: string;
   textoMuted: string;
   textoEmSecundaria: string;
@@ -43,6 +45,7 @@ export function tokensDeCores(
     principal,
     secundaria,
     impacto,
+    impactoForte: varianteForte(impacto, corTextoContraste(impacto)),
     texto,
     textoMuted: corTextoMutedSeguro(principal),
     textoEmSecundaria: corTextoContraste(secundaria),
@@ -76,7 +79,7 @@ export function blocoCss(ambienteId: string, tokens: TokensPaleta): string {
     '  --cm-surface: var(--apc-principal);',
     '  --cm-surface-muted: var(--apc-secundaria);',
     '  --cm-primary: var(--apc-impacto);',
-    '  --cm-primary-strong: var(--apc-impacto);',
+    `  --cm-primary-strong: ${tokens.impactoForte};`,
     `  --cm-text: ${tokens.texto};`,
     `  --cm-text-muted: ${tokens.textoMuted};`,
     `  --cm-border: ${tokens.borda};`,

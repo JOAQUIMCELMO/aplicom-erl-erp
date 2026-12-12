@@ -3,6 +3,7 @@ export {
   designTokens, colors, spacing, typography, radius, elevation,
 } from './design/tokens.js';
 export { visual } from './design/visual.js';
+export { cssTokensRaiz } from './design/css.js';
 export { layout, breakpoints, shellRegions, densities } from './layout/grid.js';
 export {
   REGRAS, obterRegra, regrasPorCategoria,

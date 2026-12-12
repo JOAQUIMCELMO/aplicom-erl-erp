@@ -5,18 +5,18 @@ import {
   cssAmbientes, medirContrastesColorStudio, obterAmbiente, tokensAmbiente, validarUso,
 } from '../src/index.js';
 
-describe('COLOR STUDIO — catálogo homologado v1.0', () => {
-  it('publica 50 ambientes em 8 categorias com ids sequenciais', () => {
-    expect(COLOR_STUDIO_VERSION).toBe('1.0.0');
-    expect(AMBIENTES).toHaveLength(50);
+describe('COLOR STUDIO — catálogo homologado v1.1', () => {
+  it('publica 51 ambientes em 8 categorias com ids sequenciais', () => {
+    expect(COLOR_STUDIO_VERSION).toBe('1.1.0');
+    expect(AMBIENTES).toHaveLength(51);
     expect(CATEGORIAS).toHaveLength(8);
     expect(AMBIENTES.map((ambiente) => ambiente.id)).toEqual(
-      Array.from({ length: 50 }, (_, indice) => `APC-COLOR-${String(indice + 1).padStart(3, '0')}`),
+      Array.from({ length: 51 }, (_, indice) => `APC-COLOR-${String(indice + 1).padStart(3, '0')}`),
     );
     expect(Object.fromEntries(CATEGORIAS.map(
       (categoria) => [categoria, ambientesPorCategoria(categoria).length],
     ))).toEqual({
-      Clássico: 6,
+      Clássico: 7,
       Moderno: 7,
       Futurista: 7,
       Tecnológico: 7,
@@ -48,7 +48,8 @@ describe('COLOR STUDIO — catálogo homologado v1.0', () => {
   it('localiza ambientes por id e devolve undefined para id desconhecido', () => {
     expect(obterAmbiente('APC-COLOR-023')?.nome).toBe('Matrix');
     expect(obterAmbiente('APC-COLOR-050')?.nome).toBe('Success');
-    expect(obterAmbiente('APC-COLOR-051')).toBeUndefined();
+    expect(obterAmbiente('APC-COLOR-051')?.nome).toBe('Aplicom');
+    expect(obterAmbiente('APC-COLOR-052')).toBeUndefined();
   });
 });
 
@@ -82,7 +83,7 @@ describe('COLOR STUDIO — CSS publicado e fronteira do Vision', () => {
 
   it('publica um bloco determinístico por ambiente e por modo', () => {
     expect(css).toBe(cssAmbientes());
-    expect(css.match(/\[data-apc-ambiente=/g)).toHaveLength(100);
+    expect(css.match(/\[data-apc-ambiente=/g)).toHaveLength(102);
     for (const ambiente of AMBIENTES) {
       expect(css).toContain(`[data-apc-ambiente='${ambiente.id}'][data-apc-modo='claro']`);
       expect(css).toContain(`[data-apc-ambiente='${ambiente.id}'][data-apc-modo='escuro']`);
@@ -108,18 +109,29 @@ describe('COLOR STUDIO — CSS publicado e fronteira do Vision', () => {
 });
 
 describe('COLOR STUDIO — contraste dos pares renderizados', () => {
-  it('mede os 10 pares de cada um dos 100 ambientes e não admite violação', () => {
+  it('mede os 11 pares de cada um dos 102 blocos e não admite violação', () => {
     const relatorio = medirContrastesColorStudio();
-    expect(relatorio.pares).toHaveLength(1000);
+    expect(relatorio.pares).toHaveLength(1122);
     expect(relatorio.violacoes).toEqual([]);
     for (const par of relatorio.pares) {
       expect(par.razao).toBeGreaterThanOrEqual(par.minimo);
     }
   });
 
+  it('publica um estado de hover distinto e legível em todos os blocos', () => {
+    for (const ambiente of AMBIENTES) {
+      for (const modo of ambiente.modos) {
+        const tokens = tokensAmbiente(ambiente.id, modo)!;
+        expect(tokens.impactoForte).not.toBe(tokens.impacto);
+        expect(contraste(tokens.textoEmImpacto, tokens.impactoForte)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+    expect(cssAmbientes()).toContain('--cm-primary-strong: #');
+  });
+
   it('liga os tokens publicados aos contextos de leitura do shell', () => {
     const css = cssAmbientes();
-    expect(css.match(/\[data-apc-ambiente=/g)).toHaveLength(100);
+    expect(css.match(/\[data-apc-ambiente=/g)).toHaveLength(102);
     expect(css).toContain('--cm-focus: var(--apc-foco-secundaria);');
     expect(css).toContain('--cm-on-primary: var(--apc-texto-em-impacto);');
     expect(css).toContain('--cm-text-em-muted: var(--apc-texto-em-secundaria);');

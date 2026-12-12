@@ -1,4 +1,4 @@
-# APLICOM COLOR STUDIO — Especificação v1.0
+# APLICOM COLOR STUDIO — Especificação v1.1
 
 **Status:** homologado em 28/11/2026.
 **Localização:** serviço central publicado por `aplicom-vision/` (antigo CLASSIXMATRIX).
@@ -17,8 +17,9 @@ visual; não é medição de área em pixels.
 
 | Item | Decisão |
 |---|---|
-| Catálogo inicial | 50 ambientes, identificadores `APC-COLOR-001` a `APC-COLOR-050` |
-| Classificação | 8 categorias: Clássico (6), Moderno (7), Futurista (7), Tecnológico (7), Minimalista (6), Contemporâneo (7), Realista (5), Imperativo (5) |
+| Catálogo inicial | 51 ambientes, identificadores `APC-COLOR-001` a `APC-COLOR-051` |
+| Classificação | 8 categorias: Clássico (7), Moderno (7), Futurista (7), Tecnológico (7), Minimalista (6), Contemporâneo (7), Realista (5), Imperativo (5) |
+| Ambiente Aplicom | `APC-COLOR-051` concentra a paleta quente; o `theme.css` padrão continua azul |
 | Composição | 60 % principal, 30 % secundária, 10 % impacto, com HEX próprio |
 | Modos | claro e escuro, como variações determinísticas do mesmo ambiente |
 | Aplicação | universal; todos os aplicativos consomem o mesmo serviço |
@@ -40,7 +41,7 @@ serviço; nenhum aplicativo importa código de outro aplicativo.
 | Catálogo imutável, ids, regra 60/30/10 | `src/design/cores/ambientes.ts` | Implementado |
 | Contraste WCAG, variação escura, texto legível | `src/design/cores/matematica.ts` | Implementado |
 | Tokens por ambiente/modo, CSS publicado | `src/design/cores/tokens.ts` | Implementado |
-| CSS dos 50 ambientes × 2 modos | `design/color-studio.css` | Gerado no build |
+| CSS dos 51 ambientes × 2 modos | `design/color-studio.css` | Gerado no build |
 | Validação da paleta aceita | `src/design/regras.ts`, `bin/validar.js` | Implementado |
 | Paletas personalizadas | `src/design/cores/personalizadas.ts` | Implementado |
 | Persistência de preferência, favoritos e permissão | Aplicativo consumidor (já possui `tenant_id`) | Fora do Vision |
@@ -143,7 +144,7 @@ empresa.
 
 ## 8. Níveis de ambiente
 
-1. **Oficiais:** os 50 ambientes homologados nesta especificação.
+1. **Oficiais:** os 51 ambientes homologados nesta especificação.
 2. **Personalizados:** criação e edição pelo usuário, usando os tokens
    publicados; a persistência fica no aplicativo consumidor.
 3. **Identidade corporativa:** definida pelo administrador da empresa, com
@@ -161,16 +162,16 @@ Níveis 2 e 3 não criam state no Vision e não alteram o catálogo homologado.
   `aplicom-vision.config.json`; valores vazios permanecem **não verificáveis**,
   nunca aprovados por presunção.
 - O catálogo não depende da declaração: `medirContrastesColorStudio()` mede
-  texto/principal, texto/secundária, texto/impacto, texto/info-soft, os pares
-  secundários e o foco de cada superfície nos 100 ambientes. `cssAmbientes()`
-  e `npm run validar` reprovam qualquer par abaixo de 4,5:1 (texto normal) ou
-  3:1 (texto secundário e foco).
+  texto/principal, texto/secundária, texto/impacto, texto/impacto-forte,
+  texto/info-soft, os pares secundários e o foco de cada superfície nos 102
+  blocos. `cssAmbientes()` e `npm run validar` reprovam qualquer par abaixo de
+  4,5:1 (texto normal, texto secundário e hover da ação) ou 3:1 (foco).
 
 ## 10. Requisitos funcionais
 
 | ID | Requisito | Situação |
 |---|---|---|
-| RF-CS-001 | Catalogar 50 ambientes em 8 categorias | Implementado |
+| RF-CS-001 | Catalogar 51 ambientes em 8 categorias | Implementado |
 | RF-CS-002 | Aplicar regra 60/30/10 com HEX próprio | Implementado |
 | RF-CS-003 | Pré-visualizar e selecionar ambiente | Implementado nos 10 consumidores (seletor + `data-apc-*`) |
 | RF-CS-004 | Aplicar o mesmo ambiente em todos os aplicativos | Por consumidor, via id publicado; persistência de referência nos 10 apps |

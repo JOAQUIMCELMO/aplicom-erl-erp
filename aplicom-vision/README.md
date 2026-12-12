@@ -7,7 +7,7 @@ de design e layout. Ao criar um frontend, o SaaS declara qual padrão escolheu e
 a ferramenta informa se a implementação está dentro dele — regra específica para
 cada detalhe, sem conhecer negócio.
 
-O catálogo e o serviço APLICOM COLOR STUDIO v1.0 estão especificados em
+O catálogo e o serviço APLICOM COLOR STUDIO v1.1 estão especificados em
 [`COLOR_STUDIO_SPEC.md`](./COLOR_STUDIO_SPEC.md).
 
 ## O que existe aqui
@@ -19,13 +19,14 @@ O catálogo e o serviço APLICOM COLOR STUDIO v1.0 estão especificados em
 | `src/design/regras.ts` | Catálogo de regras por detalhe (cor, tipografia, layout, acessibilidade, fronteira) |
 | `src/design/padrao.ts` | Padrão pré-definido `APLICOM_V1`, versionado |
 | `src/design/validacao.ts` | `validarUso()`: conformidade do uso observado com o padrão |
-| `src/design/cores/ambientes.ts` | Catálogo homologado v1.0: 50 ambientes, 8 categorias, regra 60/30/10 |
+| `src/design/cores/ambientes.ts` | Catálogo homologado v1.1: 51 ambientes, 8 categorias, regra 60/30/10 |
 | `src/design/cores/matematica.ts` | Variação escura, contraste WCAG e escolha determinística de texto |
 | `src/design/cores/tokens.ts` | Motor: `tokensAmbiente()`, `cssAmbientes()` e cores publicadas |
 | `src/layout/grid.ts` | Breakpoints, regiões do shell, densidade |
 | `design/theme.css` | Variáveis CSS e aparência dos componentes |
-| `design/color-studio.css` | CSS publicado com 50 ambientes × 2 modos (gerado no build) |
+| `design/color-studio.css` | CSS publicado com 51 ambientes × 2 modos (gerado no build) |
 | `layout/shell.css` | Shell, colunas, contêiner e responsividade |
+| `bin/gerar-theme-tokens.js` | Sincroniza o bloco `:root` de `theme.css` com `designTokens` |
 | `bin/gerar-color-studio-css.js` | Gerador do CSS publicado a partir do catálogo compilado |
 | `bin/validar.js` | CLI `aplicom-vision-validar` — lê evidência do aplicativo e emite o relatório |
 
@@ -78,10 +79,10 @@ Violações de severidade `obrigatoria` encerram com código 1. Recomendações 
 informadas, mas não bloqueiam. Regras sem observação são listadas como
 **não verificáveis** — nunca são presumidas como aprovadas.
 
-## APLICOM COLOR STUDIO — v1.0
+## APLICOM COLOR STUDIO — v1.1
 
 O COLOR STUDIO é o **serviço central de identidade cromática publicado por este
-pacote**. Homologa 50 ambientes em 8 categorias, com composição 60 % principal /
+pacote**. Homologa 51 ambientes em 8 categorias, com composição 60 % principal /
 30 % secundária / 10 % impacto. Nenhum ambiente altera estrutura, componente ou
 funcionalidade: ele apenas troca variáveis CSS.
 

@@ -7,6 +7,7 @@
   --cm-text-muted: #5b6875;
   --cm-primary: #0b5fff;
   --cm-primary-strong: #0846c4;
+  --cm-on-primary: #ffffff;
   --cm-success: #16794b;
   --cm-success-soft: #e6f4ec;
   --cm-warning: #9a6700;
@@ -14,14 +15,20 @@
   --cm-danger: #b3261e;
   --cm-danger-soft: #fdecea;
   --cm-info-soft: #eef4ff;
+  --cm-info-text: #16202c;
   --cm-border: #d8dee7;
-  --cm-focus: #ffbf47;
+  --cm-focus: #b45309;
+  --cm-focus-on-deep: #ffbf47;
+  --cm-deep: #0b1b33;
+  --cm-deep-text: #ffffff;
+  --cm-muted-on-deep: #c4cfd9;
 
   --cm-space-xs: 4px;
   --cm-space-sm: 8px;
   --cm-space-md: 16px;
   --cm-space-lg: 24px;
   --cm-space-xl: 32px;
+  --cm-space-xxl: 48px;
 
   --cm-radius-sm: 4px;
   --cm-radius-md: 8px;
@@ -33,6 +40,7 @@
   --cm-size-md: 1rem;
   --cm-size-lg: 1.25rem;
   --cm-size-xl: 1.75rem;
+  --cm-shadow-none: none;
   --cm-shadow-low: 0 1px 2px rgba(22, 32, 44, 0.08);
   --cm-shadow-medium: 0 6px 18px rgba(22, 32, 44, 0.12);
 }
@@ -156,7 +164,7 @@ body {
 }
 
 .cm-button--primary {
-  color: var(--cm-surface);
+  color: var(--cm-on-primary);
   background: var(--cm-primary);
   border-color: var(--cm-primary);
 }
@@ -236,6 +244,7 @@ body {
 .cm-alert--info {
   border-color: var(--cm-primary);
   background: var(--cm-info-soft);
+  color: var(--cm-info-text);
 }
 
 .cm-alert--error {
