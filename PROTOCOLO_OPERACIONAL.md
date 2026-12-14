@@ -90,6 +90,7 @@ Autorização para um aplicativo **não** se estende aos demais. Autorização p
   - `aplicom/` — APLICOM: instruções e padrões;
   - `aplicom-core/` — Core: funções;
   - `aplicom-vision/` — Vision: design e layout;
+  - `aplicom-fiscaly/` — Fiscaly: norma fiscal, catálogos e validação;
   - `aplicom-back/` — Back: dados, esquemas, migrações, repositórios e RLS.
 - Nenhuma regra de domínio no Core nem na camada visual.
 - Nenhuma credencial de provedor no frontend.
@@ -106,6 +107,7 @@ Autorização para um aplicativo **não** se estende aos demais. Autorização p
 | `aplicom/` | `@aplicom/base` | Instruções, padrões, motor, perfis e catálogo de capacidades |
 | `aplicom-core/` | `@aplicom/core` | Funções, autenticação, catálogo global, outbox, execuções |
 | `aplicom-vision/` | `@aplicom/vision` | Design, layout, tokens e validação visual |
+| `aplicom-fiscaly/` | `@aplicom/fiscaly` | Norma fiscal: catálogos versionados, versões de estrutura e validação determinística |
 | `aplicom-back/` | `@aplicom/back` | Padrão de dados, migrações, repositórios e RLS |
 
 ### 4.2. Aplicativos consolidados
@@ -244,6 +246,8 @@ Uma entrega só é concluída quando:
 - Core: build e **84/84** testes (36 E2E).
 - Back: **6/6** testes e validador aprovado.
 - Vision: build, **30/30** testes e validador aprovado.
+- Fiscaly: **25/25** testes e catálogo válido (14 grupos, 113 campos, 9 domínios,
+  3 normalizações). Fica fora das 94 etapas: não tem banco, HTTP nem frontend.
 - Aplicativos consolidados:
   - RCAFácil **12/12 + 35/35**;
   - CLASSIXMAIL **57/57 + 44/44** (acervo IMAP multi-conta com dono e leitores; legado de campanha e envio removido na Etapa C);
@@ -352,6 +356,7 @@ Todo relatório deve conter: identificação, escopo, ambiente, ferramentas, lim
 
 Decisões já tomadas e que permanecem vigentes:
 
+- **D21 (14/12/2026)** — `aplicom-fiscaly/` (`@aplicom/fiscaly`) é o 5º orquestrador: norma fiscal somente leitura, sem tenant, credencial, transporte ou UI. Nenhum valor fiscal é publicado sem fonte e versão declaradas.
 - **D1–D20**, **A01–A08**, **M01–M18**, **M20–M22**, **B02–B09** — identificadores das decisões consolidadas nas sessões anteriores. Não foram revogadas por esta limpeza.
 - **C00–C81** — correções aplicadas durante as revisões e a auditoria final; detalhes no inventário de dívidas.
 - Nenhuma decisão nova foi criada por este arquivo. Ele apenas consolida as existentes.

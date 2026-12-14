@@ -1,0 +1,29 @@
+{
+  "name": "@aplicom/fiscaly",
+  "version": "0.1.0",
+  "description": "Norma fiscal: catálogos versionados, domínios e validação determinística. Não é aplicativo.",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./catalogo/*": "./catalogo/*"
+  },
+  "files": [
+    "src",
+    "catalogo",
+    "bin"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "test": "node --test",
+    "validar": "node bin/validar.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

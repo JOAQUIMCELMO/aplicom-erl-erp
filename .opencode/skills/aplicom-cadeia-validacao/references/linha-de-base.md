@@ -27,6 +27,10 @@ Valores registrados no `PROTOCOLO_OPERACIONAL.md` §7.2 após a revalidação P3
 
 Formato `backend + frontend`. Total declarado: **94 etapas, 0 falhas**.
 
+`@aplicom/fiscaly` não tem banco nem HTTP e fica fora dessa contagem: valida
+isolado com `node --test` (25/25) e `node bin/validar.js` (14 grupos, 113 campos,
+9 domínios, 3 normalizações) dentro de `aplicom-fiscaly/`.
+
 ## Ambiente
 
 ```powershell
@@ -98,6 +102,7 @@ contrato e não deve ser usado como expectativa atual.
 ## Comandos por pacote
 
 - Base, Back, Vision, Core: `node $npm run build` e `node $npm test`; Vision e Back têm `node $npm run validar`.
+- Fiscaly: sem build e sem `npm install`; `node --test` e `node bin/validar.js` dentro do pacote.
 - Aplicativos: sequência em `../SKILL.md` §4.
 
 `npm` = `C:\Users\joaqu\AppData\Local\Temp\opencode\npm-portable\package\bin\npm-cli.js`.

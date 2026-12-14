@@ -28,7 +28,7 @@ como metadado (código, nome oficial e dependências funcionais).
 
 ## Orquestradores
 
-Core, Vision e Back **não são aplicativos**. São organizações de instruções,
+Core, Vision, Fiscaly e Back **não são aplicativos**. São organizações de instruções,
 funções, design, layout e dados do ecossistema:
 
 | Orquestrador | Organiza |
@@ -36,6 +36,7 @@ funções, design, layout e dados do ecossistema:
 | APLICOM (esta base) | instruções e padrões universais |
 | APLICOM Core | funções |
 | APLICOM Vision | design e layout |
+| APLICOM Fiscaly | norma fiscal (catálogos e validação) |
 | APLICOM Back | dados |
 
 O registro público fica em `src/motor/orquestradores.ts`. Aplicativos consomem

@@ -31,6 +31,7 @@ Este guia cobre instalação, banco, migrações, testes e subida da API em uma 
 | `aplicom/` | `@aplicom/base`: contratos, motor de regras universais e catálogo de apps. Compilar primeiro. |
 | `aplicom-core/` | Funções: identidade, PDP, catálogo, conectores, execução e auditoria. Consome o motor da base. |
 | APLICOM Vision | Design e layout. Não participa da execução. |
+| `aplicom-fiscaly/` | APLICOM Fiscaly: norma fiscal, catálogos versionados e validação determinística. Não participa da execução nem da tela. |
 | `aplicom-back/` | APLICOM Back: padrão `APLICOM_DADOS_V1`, RLS e validador de migrações. Não é pré-requisito de execução do Core. |
 | 12 aplicativos | Consomem os orquestradores por API; não são orquestradores. Cada um consome fatias universais da base e mantém regras próprias no backend. |
 

@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "versao": "estrutura-1",
+  "homologado": false,
+  "observacao": "Domínios fechados observados no app fiscal. Rótulos preservam o sentido funcional; nenhum valor aqui é tabela oficial de CST/cClassTrib.",
+  "dominios": [
+    {
+      "id": "zfmTipoCredito",
+      "rotulo": "IBS ZFM — tipo de crédito",
+      "valores": [
+        { "codigo": "0", "rotulo": "Sem crédito presumido" },
+        { "codigo": "1", "rotulo": "Bens de consumo final (55%)" },
+        { "codigo": "2", "rotulo": "Bens de capital (75%)" },
+        { "codigo": "3", "rotulo": "Bens intermediários (90,25%)" },
+        { "codigo": "4", "rotulo": "Bens de informática e outros definidos em legislação (100%)" }
+      ]
+    },
+    {
+      "id": "creditoPresumido",
+      "rotulo": "Crédito presumido — classificação",
+      "valores": [
+        { "codigo": "1", "rotulo": "Aquisição de produtor rural não contribuinte" },
+        { "codigo": "2", "rotulo": "Tomador de serviço de transporte de TAC, pessoa física não contribuinte" },
+        { "codigo": "3", "rotulo": "Aquisição de pessoa física com destino a reciclagem" },
+        { "codigo": "4", "rotulo": "Aquisição de bens móveis de pessoa física não contribuinte para revenda" },
+        { "codigo": "5", "rotulo": "Regime opcional para cooperativa" }
+      ]
+    },
+    {
+      "id": "tipoEnte",
+      "rotulo": "Compra governamental — tipo de ente",
+      "valores": [
+        { "codigo": "1", "rotulo": "União" },
+        { "codigo": "2", "rotulo": "Estado" },
+        { "codigo": "3", "rotulo": "Distrito Federal" },
+        { "codigo": "4", "rotulo": "Município" }
+      ]
+    },
+    {
+      "id": "tipoOperacaoGovernamental",
+      "rotulo": "Compra governamental — tipo de operação",
+      "valores": [
+        { "codigo": "1", "rotulo": "Fornecimento" },
+        { "codigo": "2", "rotulo": "Recebimento do pagamento" },
+        { "codigo": "c", "rotulo": "Conforme fato gerador do IBS/CBS" }
+      ]
+    },
+    {
+      "id": "issExigibilidade",
+      "rotulo": "ISSQN — exigibilidade",
+      "valores": [
+        { "codigo": "1", "rotulo": "Exigível" },
+        { "codigo": "2", "rotulo": "Não incidência" },
+        { "codigo": "3", "rotulo": "Isenção" },
+        { "codigo": "4", "rotulo": "Exportação" },
+        { "codigo": "5", "rotulo": "Imunidade" },
+        { "codigo": "6", "rotulo": "Exigibilidade suspensa por decisão judicial" },
+        { "codigo": "7", "rotulo": "Exigibilidade suspensa por processo administrativo" }
+      ]
+    },
+    {
+      "id": "indicadorSimNao",
+      "rotulo": "Indicador 1/2 (sim/não)",
+      "valores": [
+        { "codigo": "1", "rotulo": "Sim" },
+        { "codigo": "2", "rotulo": "Não" }
+      ]
+    },
+    {
+      "id": "indicadorEscalaRelevante",
+      "rotulo": "Indicador de escala relevante",
+      "valores": [
+        { "codigo": "S", "rotulo": "Sim" },
+        { "codigo": "N", "rotulo": "Não" }
+      ]
+    },
+    {
+      "id": "entraTotal",
+      "rotulo": "Composição do total da NF-e",
+      "valores": [
+        { "codigo": "0", "rotulo": "Valor do item não compõe o total da NF-e" },
+        { "codigo": "1", "rotulo": "Valor do item compõe o total da NF-e" }
+      ]
+    },
+    {
+      "id": "indicadorBemMovelUsado",
+      "rotulo": "Indicador de bem móvel usado",
+      "valores": [
+        { "codigo": "1", "rotulo": "Bem móvel usado" }
+      ]
+    }
+  ]
+}

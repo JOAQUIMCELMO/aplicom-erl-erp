@@ -9,10 +9,11 @@ universais do ecossistema.
 | APLICOM (base e motor) | `aplicom/` | instruções e padrões universais (`@aplicom/base`) |
 | APLICOM Core | `aplicom-core/` | funções: identidade, política, execução, conectores, segredos, auditoria |
 | APLICOM Vision | `aplicom-vision/` | design e layout, somente. Nada mais. |
+| APLICOM Fiscaly | `aplicom-fiscaly/` | norma fiscal: catálogos, versões de estrutura e validação determinística |
 | APLICOM Back | `aplicom-back/` | dados: esquemas, migrações, repositórios e RLS por tenant |
 
 A base publica os contratos antes mantidos em `@aplicom/contracts`, que foi
-removido. A seta de dependência é sempre: aplicativo → base/Core/Back/Vision.
+removido. A seta de dependência é sempre: aplicativo → base/Core/Fiscaly/Back/Vision.
 
 ## Aplicativos do ecossistema
 
@@ -56,7 +57,8 @@ como registro de auditoria.
 ## Artigo 1
 
 Na base fica o que é padrão universal em todo o ecossistema. O Core executa as
-funções universais; o Vision organiza design/layout; o Back organiza os dados.
+funções universais; o Vision organiza design/layout; o Fiscaly publica a norma
+fiscal; o Back organiza os dados.
 Nenhum orquestrador participa como aplicativo de negócio, e o Vision não participa
 do caminho de execução.
 
@@ -324,6 +326,16 @@ por agregado e RLS fail-closed com `app.current_tenant`. Ele **não** contém ta
 de domínio dos apps: cada aplicativo mantém seu segundo backend e banco próprio.
 O validador `aplicom-back-validar` confere as migrações e distingue violações,
 recomendações e não verificáveis. Ver [`aplicom-back/README.md`](./aplicom-back/README.md).
+
+## APLICOM Fiscaly — norma fiscal
+
+O diretório `aplicom-fiscaly/` publica a norma fiscal comum: grupos de campos da
+reforma tributária, domínios fechados, aritmética em centavos (sem ponto
+flutuante) e validação determinística. O catálogo nasce `homologado: false`:
+estrutura sim, tabela oficial de CST/`cClassTrib`/CFOP/NCM/alíquota não. Não tem
+tenant, credencial, HTTP, banco nem tela. Ver
+[`aplicom-fiscaly/README.md`](./aplicom-fiscaly/README.md) e
+[`SPEC.md`](./aplicom-fiscaly/SPEC.md).
 
 ## APLICOM Vision — padrão pré-definido
 

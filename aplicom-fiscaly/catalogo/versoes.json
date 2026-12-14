@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "versao": "estrutura-1",
+  "atualizadoEm": "2026-12-14",
+  "origem": "inventario-interno",
+  "homologado": false,
+  "observacao": "Estrutura dos grupos da reforma tributária extraída do inventário do app fiscal. Não contém tabela oficial de CST, cClassTrib, CFOP, NCM nem alíquota vigente: esses valores dependem de NT/schema com fonte declarada.",
+  "versoes": [
+    {
+      "id": "estrutura-1",
+      "rotulo": "Estrutura inicial dos grupos da reforma tributária",
+      "status": "estrutural",
+      "homologado": false,
+      "vigencia": null,
+      "fonte": null,
+      "entrega": [
+        "grupos e campos por grupo",
+        "domínios fechados observados no app",
+        "normalizações de nome aplicadas"
+      ],
+      "foraDaEntrega": [
+        "tabela de CST",
+        "tabela de cClassTrib",
+        "tabela de CFOP",
+        "tabela de NCM",
+        "alíquotas vigentes",
+        "regras de transição por ano"
+      ]
+    }
+  ]
+}

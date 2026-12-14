@@ -1,13 +1,14 @@
 /**
  * Orquestradores não são aplicativos. Organizam instruções, funções, design,
- * layout, dados e padrões universais do ecossistema APLICOM.
+ * layout, dados, norma fiscal e padrões universais do ecossistema APLICOM.
  * Aplicativos consomem os orquestradores; nenhum orquestrador é um app.
  */
 export type TipoOrquestrador =
   | 'instrucoes_e_padrones'
   | 'funcoes'
   | 'design_e_layout'
-  | 'dados';
+  | 'dados'
+  | 'norma_fiscal';
 
 export interface Orquestrador {
   nome: string;
@@ -43,6 +44,14 @@ export const ORQUESTRADORES: readonly Orquestrador[] = [
     repositorio: 'aplicom-vision',
     finalidade: 'Design, layout, tokens e validação de padrão visual.',
     aliases: ['APLICOM Vision', 'vision'],
+  },
+  {
+    nome: 'APLICOM Fiscaly',
+    codigo: 'APLICOM_FISCALY',
+    tipo: 'norma_fiscal',
+    repositorio: 'aplicom-fiscaly',
+    finalidade: 'Norma fiscal: catálogos versionados, domínios e validação determinística, sem tenant, credencial ou transporte.',
+    aliases: ['fiscaly'],
   },
   {
     nome: 'APLICOM Back',

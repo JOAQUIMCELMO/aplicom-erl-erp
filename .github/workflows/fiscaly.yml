@@ -1,0 +1,28 @@
+name: fiscaly
+
+on:
+  push:
+    paths:
+      - 'aplicom-fiscaly/**'
+      - '.github/workflows/fiscaly.yml'
+  pull_request:
+    paths:
+      - 'aplicom-fiscaly/**'
+      - '.github/workflows/fiscaly.yml'
+
+jobs:
+  gate:
+    name: testes e catálogo
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: aplicom-fiscaly
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Testes
+        run: node --test
+      - name: Validar o catálogo
+        run: node bin/validar.js

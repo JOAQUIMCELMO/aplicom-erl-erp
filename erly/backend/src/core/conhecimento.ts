@@ -20,7 +20,7 @@ export const TOPICOS_MANUAL: readonly TopicoManual[] = [
     titulo: 'Visão geral do ecossistema APLICOM',
     app: 'APLICOM',
     palavras: ['ecossistema', 'geral', 'visao', 'sistema', 'arquitetura', 'como', 'funciona', 'aplicom'],
-    resumo: 'O ecossistema tem uma base única (@aplicom/base), um APLICOM Core comum, um padrão de layout (APLICOM Vision), um padrão de dados (APLICOM Back) e aplicativos com backend e banco próprios. O catálogo oficial reúne 12 aplicativos; nenhum provedor de IA, chave de modelo ou integração externa é acessado diretamente.',
+    resumo: 'O ecossistema tem uma base única (@aplicom/base), um APLICOM Core comum, um padrão de layout (APLICOM Vision), um padrão de dados (APLICOM Back), uma norma fiscal (APLICOM Fiscaly) e aplicativos com backend e banco próprios. O catálogo oficial reúne 12 aplicativos; nenhum provedor de IA, chave de modelo ou integração externa é acessado diretamente.',
     fonte: 'PROTOCOLO_OPERACIONAL.md',
   },
   {
@@ -54,6 +54,14 @@ export const TOPICOS_MANUAL: readonly TopicoManual[] = [
     palavras: ['back', 'dados', 'rls', 'migracao', 'tenant', 'schema', 'tabela', 'banco', 'repositorio'],
     resumo: 'O APLICOM Back publica APLICOM_DADOS_V1 (DB-001 a DB-012): tenant_id nas tabelas sob RLS, carimbo temporal, RLS ENABLE e FORCE com app.current_tenant, migrações versionadas, banco próprio por aplicativo e proibição de BYPASSRLS.',
     fonte: 'aplicom-back/README.md',
+  },
+  {
+    id: 'fiscaly',
+    titulo: 'APLICOM Fiscaly — norma fiscal',
+    app: 'APLICOM Fiscaly',
+    palavras: ['fiscal', 'fiscaly', 'tributario', 'ibs', 'cbs', 'imposto', 'cst', 'cfop', 'ncm', 'catalogo'],
+    resumo: 'O Fiscaly publica a norma fiscal comum: catálogos versionados, domínios fechados, aritmética em centavos e validação determinística. Não guarda tenant, credencial, certificado, HTTP ou tela, e não publica CST, cClassTrib, CFOP, NCM ou alíquota sem fonte e versão declaradas.',
+    fonte: 'aplicom-fiscaly/README.md',
   },
   {
     id: 'identidade',

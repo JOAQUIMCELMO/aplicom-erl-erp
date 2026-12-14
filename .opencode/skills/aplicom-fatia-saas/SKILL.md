@@ -20,7 +20,7 @@ Autorização para auditar não autoriza implementar. Autorização para impleme
 
 - `aplicom/` (`@aplicom/base`) é a base única. **A base nunca importa aplicativo.**
 - **Aplicativo nunca importa outro aplicativo.** Integração é capacidade via Core, nunca `import`.
-- Orquestradores não são apps: `aplicom-core/` (funções), `aplicom-vision/` (design), `aplicom-back/` (dados e RLS).
+- Orquestradores não são apps: `aplicom-core/` (funções), `aplicom-vision/` (design), `aplicom-fiscaly/` (norma fiscal), `aplicom-back/` (dados e RLS).
 - Nenhuma regra de domínio no Core nem na camada visual.
 - Nenhuma credencial de provedor no frontend. Sessão usa `sessionStorage`, apenas o token.
 - Segredo e criptografia vivem só no `secret-provider.ts` do Core. **Nunca Vault**, nunca `.env` versionado.

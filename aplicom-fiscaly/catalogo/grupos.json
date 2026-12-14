@@ -1,0 +1,218 @@
+{
+  "schema": 1,
+  "versao": "estrutura-1",
+  "homologado": false,
+  "grupos": [
+    {
+      "id": "ibsUf",
+      "rotulo": "IBS — UF",
+      "nivel": "item",
+      "campos": [
+        { "nome": "cst", "coluna": "cst", "rotulo": "CST", "tipo": "codigo" },
+        { "nome": "codigoClassificacaoTributaria", "coluna": "codigo_classificacao_tributaria", "rotulo": "Código de classificação tributária", "tipo": "codigo" },
+        { "nome": "valorBaseCalculo", "coluna": "valor_base_calculo", "rotulo": "Valor da base de cálculo", "tipo": "valor" },
+        { "nome": "aliquota", "coluna": "aliquota", "rotulo": "Alíquota", "tipo": "percentual" },
+        { "nome": "percentualDiferimento", "coluna": "percentual_diferimento", "rotulo": "Percentual de diferimento", "tipo": "percentual" },
+        { "nome": "valorDiferimento", "coluna": "valor_diferimento", "rotulo": "Valor do diferimento", "tipo": "valor" },
+        { "nome": "valorTributoDevolvido", "coluna": "valor_tributo_devolvido", "rotulo": "Valor do tributo devolvido", "tipo": "valor" },
+        { "nome": "percentualReducaoAliquota", "coluna": "percentual_reducao_aliquota", "rotulo": "Percentual de redução de alíquota", "tipo": "percentual" },
+        { "nome": "aliquotaEfetiva", "coluna": "aliquota_efetiva", "rotulo": "Alíquota efetiva", "tipo": "percentual" },
+        { "nome": "valor", "coluna": "valor", "rotulo": "Valor do IBS da UF", "tipo": "valor" }
+      ]
+    },
+    {
+      "id": "ibsMunicipio",
+      "rotulo": "IBS — Município",
+      "nivel": "item",
+      "campos": [
+        { "nome": "cst", "coluna": "cst", "rotulo": "CST", "tipo": "codigo" },
+        { "nome": "codigoClassificacaoTributaria", "coluna": "codigo_classificacao_tributaria", "rotulo": "Código de classificação tributária", "tipo": "codigo" },
+        { "nome": "valorBaseCalculo", "coluna": "valor_base_calculo", "rotulo": "Valor da base de cálculo", "tipo": "valor" },
+        { "nome": "aliquota", "coluna": "aliquota", "rotulo": "Alíquota", "tipo": "percentual" },
+        { "nome": "percentualDiferimento", "coluna": "percentual_diferimento", "rotulo": "Percentual de diferimento", "tipo": "percentual" },
+        { "nome": "valorDiferimento", "coluna": "valor_diferimento", "rotulo": "Valor do diferimento", "tipo": "valor" },
+        { "nome": "valorTributoDevolvido", "coluna": "valor_tributo_devolvido", "rotulo": "Valor do tributo devolvido", "tipo": "valor" },
+        { "nome": "percentualReducaoAliquota", "coluna": "percentual_reducao_aliquota", "rotulo": "Percentual de redução de alíquota", "tipo": "percentual" },
+        { "nome": "aliquotaEfetiva", "coluna": "aliquota_efetiva", "rotulo": "Alíquota efetiva", "tipo": "percentual" },
+        { "nome": "valor", "coluna": "valor", "rotulo": "Valor do IBS do município", "tipo": "valor" }
+      ]
+    },
+    {
+      "id": "cbs",
+      "rotulo": "CBS",
+      "nivel": "item",
+      "campos": [
+        { "nome": "cst", "coluna": "cst", "rotulo": "CST", "tipo": "codigo" },
+        { "nome": "codigoClassificacaoTributaria", "coluna": "codigo_classificacao_tributaria", "rotulo": "Código de classificação tributária", "tipo": "codigo" },
+        { "nome": "valorBaseCalculo", "coluna": "valor_base_calculo", "rotulo": "Valor da base de cálculo", "tipo": "valor" },
+        { "nome": "aliquota", "coluna": "aliquota", "rotulo": "Alíquota", "tipo": "percentual" },
+        { "nome": "percentualDiferimento", "coluna": "percentual_diferimento", "rotulo": "Percentual de diferimento", "tipo": "percentual" },
+        { "nome": "valorDiferimento", "coluna": "valor_diferimento", "rotulo": "Valor do diferimento", "tipo": "valor" },
+        { "nome": "valorTributoDevolvido", "coluna": "valor_tributo_devolvido", "rotulo": "Valor do tributo devolvido", "tipo": "valor" },
+        { "nome": "percentualReducaoAliquota", "coluna": "percentual_reducao_aliquota", "rotulo": "Percentual de redução de alíquota", "tipo": "percentual" },
+        { "nome": "aliquotaEfetiva", "coluna": "aliquota_efetiva", "rotulo": "Alíquota efetiva", "tipo": "percentual" },
+        { "nome": "valor", "coluna": "valor", "rotulo": "Valor da CBS", "tipo": "valor" }
+      ]
+    },
+    {
+      "id": "impostoSeletivo",
+      "rotulo": "Imposto Seletivo",
+      "nivel": "item",
+      "campos": [
+        { "nome": "cst", "coluna": "cst", "rotulo": "CST", "tipo": "codigo" },
+        { "nome": "codigoClassificacaoTributaria", "coluna": "codigo_classificacao_tributaria", "rotulo": "Código de classificação tributária", "tipo": "codigo" },
+        { "nome": "valorBaseCalculo", "coluna": "valor_base_calculo", "rotulo": "Valor da base de cálculo", "tipo": "valor" },
+        { "nome": "aliquota", "coluna": "aliquota", "rotulo": "Alíquota", "tipo": "percentual" },
+        { "nome": "aliquotaEspecifica", "coluna": "aliquota_especifica", "rotulo": "Alíquota específica", "tipo": "valor" },
+        { "nome": "unidadeTributavel", "coluna": "unidade_tributavel", "rotulo": "Unidade tributável", "tipo": "texto" },
+        { "nome": "quantidadeTributavel", "coluna": "quantidade_tributavel", "rotulo": "Quantidade tributável", "tipo": "quantidade" },
+        { "nome": "valor", "coluna": "valor", "rotulo": "Valor do Imposto Seletivo", "tipo": "valor" }
+      ]
+    },
+    {
+      "id": "monofasico",
+      "rotulo": "Imposto Monofásico (IBS/CBS)",
+      "nivel": "item",
+      "campos": [
+        { "nome": "quantidadeTributada", "coluna": "quantidade_tributada", "rotulo": "Quantidade tributada", "tipo": "quantidade" },
+        { "nome": "aliquotaIbs", "coluna": "aliquota_ibs", "rotulo": "Alíquota do IBS", "tipo": "percentual" },
+        { "nome": "aliquotaCbs", "coluna": "aliquota_cbs", "rotulo": "Alíquota da CBS", "tipo": "percentual" },
+        { "nome": "valorIbs", "coluna": "valor_ibs", "rotulo": "Valor do IBS", "tipo": "valor" },
+        { "nome": "valorCbs", "coluna": "valor_cbs", "rotulo": "Valor da CBS", "tipo": "valor" },
+        { "nome": "quantidadeTributadaRetencao", "coluna": "quantidade_tributada_retencao", "rotulo": "Quantidade tributada — retenção", "tipo": "quantidade" },
+        { "nome": "aliquotaIbsRetencao", "coluna": "aliquota_ibs_retencao", "rotulo": "Alíquota do IBS — retenção", "tipo": "percentual" },
+        { "nome": "valorIbsRetencao", "coluna": "valor_ibs_retencao", "rotulo": "Valor do IBS — retenção", "tipo": "valor" },
+        { "nome": "aliquotaCbsRetencao", "coluna": "aliquota_cbs_retencao", "rotulo": "Alíquota da CBS — retenção", "tipo": "percentual" },
+        { "nome": "valorCbsRetencao", "coluna": "valor_cbs_retencao", "rotulo": "Valor da CBS — retenção", "tipo": "valor" },
+        { "nome": "quantidadeTributadaRetido", "coluna": "quantidade_tributada_retido", "rotulo": "Quantidade tributada — retido", "tipo": "quantidade" },
+        { "nome": "aliquotaIbsRetido", "coluna": "aliquota_ibs_retido", "rotulo": "Alíquota do IBS — retido", "tipo": "percentual" },
+        { "nome": "valorIbsRetido", "coluna": "valor_ibs_retido", "rotulo": "Valor do IBS — retido", "tipo": "valor" },
+        { "nome": "aliquotaCbsRetido", "coluna": "aliquota_cbs_retido", "rotulo": "Alíquota da CBS — retido", "tipo": "percentual" },
+        { "nome": "valorCbsRetido", "coluna": "valor_cbs_retido", "rotulo": "Valor da CBS — retido", "tipo": "valor" },
+        { "nome": "percentualIbsDiferido", "coluna": "percentual_ibs_diferido", "rotulo": "Percentual do IBS diferido", "tipo": "percentual" },
+        { "nome": "valorIbsDiferido", "coluna": "valor_ibs_diferido", "rotulo": "Valor do IBS diferido", "tipo": "valor" },
+        { "nome": "percentualCbsDiferido", "coluna": "percentual_cbs_diferido", "rotulo": "Percentual da CBS diferido", "tipo": "percentual" },
+        { "nome": "valorCbsDiferido", "coluna": "valor_cbs_diferido", "rotulo": "Valor da CBS diferido", "tipo": "valor" },
+        { "nome": "totalIbs", "coluna": "total_ibs", "rotulo": "Total do IBS", "tipo": "valor" },
+        { "nome": "totalCbs", "coluna": "total_cbs", "rotulo": "Total da CBS", "tipo": "valor" }
+      ]
+    },
+    {
+      "id": "creditoPresumidoIbs",
+      "rotulo": "Crédito presumido — IBS",
+      "nivel": "item",
+      "campos": [
+        { "nome": "codigoClassificacao", "coluna": "codigo_classificacao", "rotulo": "Código de classificação", "tipo": "codigo", "dominio": "creditoPresumido" },
+        { "nome": "percentual", "coluna": "percentual", "rotulo": "Percentual", "tipo": "percentual" },
+        { "nome": "valor", "coluna": "valor", "rotulo": "Valor do crédito", "tipo": "valor" },
+        { "nome": "valorSuspensivo", "coluna": "valor_suspensivo", "rotulo": "Valor suspensivo", "tipo": "valor" }
+      ]
+    },
+    {
+      "id": "creditoPresumidoCbs",
+      "rotulo": "Crédito presumido — CBS",
+      "nivel": "item",
+      "campos": [
+        { "nome": "codigoClassificacao", "coluna": "codigo_classificacao", "rotulo": "Código de classificação", "tipo": "codigo", "dominio": "creditoPresumido" },
+        { "nome": "percentual", "coluna": "percentual", "rotulo": "Percentual", "tipo": "percentual" },
+        { "nome": "valor", "coluna": "valor", "rotulo": "Valor do crédito", "tipo": "valor" },
+        { "nome": "valorSuspensivo", "coluna": "valor_suspensivo", "rotulo": "Valor suspensivo", "tipo": "valor" }
+      ]
+    },
+    {
+      "id": "compraGovernamental",
+      "rotulo": "Compra governamental",
+      "nivel": "cabecalho",
+      "campos": [
+        { "nome": "tipoEnte", "coluna": "tipo_ente", "rotulo": "Tipo de ente", "tipo": "codigo", "dominio": "tipoEnte" },
+        { "nome": "percentualReducao", "coluna": "percentual_reducao", "rotulo": "Percentual de redução", "tipo": "percentual" },
+        { "nome": "tipoOperacao", "coluna": "tipo_operacao", "rotulo": "Tipo de operação", "tipo": "codigo", "dominio": "tipoOperacaoGovernamental" }
+      ]
+    },
+    {
+      "id": "compraGovernamentalItem",
+      "rotulo": "Compra governamental — item",
+      "nivel": "item",
+      "campos": [
+        { "nome": "aliquotaIbsUf", "coluna": "aliquota_ibs_uf", "rotulo": "Alíquota do IBS da UF", "tipo": "percentual" },
+        { "nome": "valorIbsUf", "coluna": "valor_ibs_uf", "rotulo": "Valor do IBS da UF", "tipo": "valor" },
+        { "nome": "aliquotaIbsMun", "coluna": "aliquota_ibs_mun", "rotulo": "Alíquota do IBS do município", "tipo": "percentual" },
+        { "nome": "valorIbsMun", "coluna": "valor_ibs_mun", "rotulo": "Valor do IBS do município", "tipo": "valor" },
+        { "nome": "aliquotaCbs", "coluna": "aliquota_cbs", "rotulo": "Alíquota da CBS", "tipo": "percentual" },
+        { "nome": "valorCbs", "coluna": "valor_cbs", "rotulo": "Valor da CBS", "tipo": "valor" }
+      ]
+    },
+    {
+      "id": "transferenciaCredito",
+      "rotulo": "Transferência de crédito",
+      "nivel": "item",
+      "campos": [
+        { "nome": "valorIbs", "coluna": "valor_ibs", "rotulo": "Valor do IBS", "tipo": "valor" },
+        { "nome": "valorCbs", "coluna": "valor_cbs", "rotulo": "Valor da CBS", "tipo": "valor" }
+      ]
+    },
+    {
+      "id": "ibsZfm",
+      "rotulo": "IBS — Zona Franca de Manaus",
+      "nivel": "item",
+      "campos": [
+        { "nome": "tipoCredito", "coluna": "tipo_credito", "rotulo": "Tipo de crédito", "tipo": "codigo", "dominio": "zfmTipoCredito" },
+        { "nome": "valorCredito", "coluna": "valor_credito", "rotulo": "Valor do crédito", "tipo": "valor" }
+      ]
+    },
+    {
+      "id": "tributoRegular",
+      "rotulo": "Tributação regular (IBS/CBS)",
+      "nivel": "item",
+      "campos": [
+        { "nome": "cst", "coluna": "cst", "rotulo": "CST", "tipo": "codigo" },
+        { "nome": "codigoClassificacaoTributaria", "coluna": "codigo_classificacao_tributaria", "rotulo": "Código de classificação tributária", "tipo": "codigo" },
+        { "nome": "aliquotaIbsUf", "coluna": "aliquota_ibs_uf", "rotulo": "Alíquota do IBS da UF", "tipo": "percentual" },
+        { "nome": "valorTributoIbsUf", "coluna": "valor_tributo_ibs_uf", "rotulo": "Valor do tributo — IBS UF", "tipo": "valor" },
+        { "nome": "aliquotaIbsMun", "coluna": "aliquota_ibs_mun", "rotulo": "Alíquota do IBS do município", "tipo": "percentual" },
+        { "nome": "valorTributoIbsMun", "coluna": "valor_tributo_ibs_mun", "rotulo": "Valor do tributo — IBS município", "tipo": "valor" },
+        { "nome": "aliquotaCbs", "coluna": "aliquota_cbs", "rotulo": "Alíquota da CBS", "tipo": "percentual" },
+        { "nome": "valorTributoCbs", "coluna": "valor_tributo_cbs", "rotulo": "Valor do tributo — CBS", "tipo": "valor" }
+      ]
+    },
+    {
+      "id": "icmsUfDestino",
+      "rotulo": "ICMS — UF destinatário",
+      "nivel": "item",
+      "campos": [
+        { "nome": "valorBcIcmsUfDestino", "coluna": "valor_bc_icms_uf_destino", "rotulo": "Base de cálculo do ICMS na UF de destino", "tipo": "valor" },
+        { "nome": "valorBcFcpUfDestino", "coluna": "valor_bc_fcp_uf_destino", "rotulo": "Base de cálculo do FCP na UF de destino", "tipo": "valor" },
+        { "nome": "percentualFcpUfDestino", "coluna": "percentual_fcp_uf_destino", "rotulo": "Percentual do FCP na UF de destino", "tipo": "percentual" },
+        { "nome": "aliquotaInternaUfDestino", "coluna": "aliquota_interna_uf_destino", "rotulo": "Alíquota interna da UF de destino", "tipo": "percentual" },
+        { "nome": "aliquotaInterestadualUfEnvolvidas", "coluna": "aliquota_interestadual_uf_envolvidas", "rotulo": "Alíquota interestadual das UFs envolvidas", "tipo": "percentual" },
+        { "nome": "percentualProvisorioPartilhaIcms", "coluna": "percentual_provisorio_partilha_icms", "rotulo": "Percentual provisório de partilha do ICMS", "tipo": "percentual" },
+        { "nome": "valorIcmsFcpUfDestino", "coluna": "valor_icms_fcp_uf_destino", "rotulo": "Valor do ICMS/FCP na UF de destino", "tipo": "valor" },
+        { "nome": "valorInterestadualUfDestino", "coluna": "valor_interestadual_uf_destino", "rotulo": "Valor interestadual — UF de destino", "tipo": "valor" },
+        { "nome": "valorInterestadualUfRemetente", "coluna": "valor_interestadual_uf_remetente", "rotulo": "Valor interestadual — UF de remetente", "tipo": "valor" }
+      ]
+    },
+    {
+      "id": "issqn",
+      "rotulo": "ISSQN",
+      "nivel": "item",
+      "campos": [
+        { "nome": "baseCalculoIssqn", "coluna": "base_calculo_issqn", "rotulo": "Base de cálculo do ISSQN", "tipo": "valor" },
+        { "nome": "aliquotaIssqn", "coluna": "aliquota_issqn", "rotulo": "Alíquota do ISSQN", "tipo": "percentual" },
+        { "nome": "valorIssqn", "coluna": "valor_issqn", "rotulo": "Valor do ISSQN", "tipo": "valor" },
+        { "nome": "municipioIssqn", "coluna": "municipio_issqn", "rotulo": "Município do ISSQN", "tipo": "inteiro" },
+        { "nome": "itemListaServicos", "coluna": "item_lista_servicos", "rotulo": "Item da lista de serviços", "tipo": "inteiro" },
+        { "nome": "valorDeducao", "coluna": "valor_deducao", "rotulo": "Valor de dedução", "tipo": "valor" },
+        { "nome": "valorOutrasRetencoes", "coluna": "valor_outras_retencoes", "rotulo": "Valor de outras retenções", "tipo": "valor" },
+        { "nome": "valorDescontoIncondicionado", "coluna": "valor_desconto_incondicionado", "rotulo": "Desconto incondicionado", "tipo": "valor" },
+        { "nome": "valorDescontoCondicionado", "coluna": "valor_desconto_condicionado", "rotulo": "Desconto condicionado", "tipo": "valor" },
+        { "nome": "valorRetencaoIss", "coluna": "valor_retencao_iss", "rotulo": "Valor retido do ISSQN", "tipo": "valor" },
+        { "nome": "indicadorExigibilidadeIss", "coluna": "indicador_exigibilidade_iss", "rotulo": "Indicador de exigibilidade do ISSQN", "tipo": "codigo", "dominio": "issExigibilidade" },
+        { "nome": "codigoServico", "coluna": "codigo_servico", "rotulo": "Código do serviço", "tipo": "texto" },
+        { "nome": "municipioIncidencia", "coluna": "municipio_incidencia", "rotulo": "Município de incidência", "tipo": "inteiro" },
+        { "nome": "paisServicoPrestado", "coluna": "pais_servico_prestado", "rotulo": "País do serviço prestado", "tipo": "inteiro" },
+        { "nome": "numeroProcesso", "coluna": "numero_processo", "rotulo": "Número do processo", "tipo": "texto" },
+        { "nome": "indicadorIncentivoFiscal", "coluna": "indicador_incentivo_fiscal", "rotulo": "Indicador de incentivo fiscal", "tipo": "codigo", "dominio": "indicadorSimNao" }
+      ]
+    }
+  ]
+}

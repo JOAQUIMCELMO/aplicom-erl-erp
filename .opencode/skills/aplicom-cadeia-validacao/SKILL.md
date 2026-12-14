@@ -48,6 +48,9 @@ aplicom/ (@aplicom/base)  →  aplicom-back/  →  aplicom-vision/
 
 Base primeiro. Se a base quebra, nada abaixo é conclusivo — pare ali.
 
+`aplicom-fiscaly/` não entra nesta cadeia enquanto nenhum aplicativo o consumir:
+valida-se isolado com `node --test` e `node bin/validar.js` dentro do próprio pacote.
+
 ## 3. Script oficial da cadeia
 
 O caminho documentado é:

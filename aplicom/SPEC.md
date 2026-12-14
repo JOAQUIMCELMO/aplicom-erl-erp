@@ -35,6 +35,7 @@ ecossistema. Registro canônico em `src/motor/orquestradores.ts`.
 | APLICOM | `instrucoes_e_padrones` | base e motor universal |
 | APLICOM Core | `funcoes` | runtime de identidade, política e execução |
 | APLICOM Vision | `design_e_layout` | tokens, componentes e validação visual |
+| APLICOM Fiscaly | `norma_fiscal` | catálogos fiscais versionados, domínios e validação |
 | APLICOM Back | `dados` | esquemas, migrações, repositórios e RLS |
 
 A classificação de aplicativo é distinta: `APLICOM_RCAFACIL`, `APLICOM_IAVENDAI` etc.

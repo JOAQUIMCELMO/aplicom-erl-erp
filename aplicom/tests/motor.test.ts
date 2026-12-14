@@ -302,9 +302,11 @@ describe('base APLICOM — regras universais', () => {
       'APLICOM',
       'APLICOM Core',
       'APLICOM Vision',
+      'APLICOM Fiscaly',
       'APLICOM Back',
     ]);
     expect(ehOrquestrador('APLICOM_CORE')).toBe(true);
+    expect(ehOrquestrador('APLICOM_FISCALY')).toBe(true);
     expect(ehOrquestrador('APLICOM_RCAFACIL')).toBe(false);
     expect(APLICATIVOS_OFICIAIS.some((app) => ehOrquestrador(app.codigo))).toBe(false);
   });

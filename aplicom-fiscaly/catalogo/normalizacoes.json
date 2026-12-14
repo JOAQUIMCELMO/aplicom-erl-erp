@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "versao": "estrutura-1",
+  "observacao": "Nomes canônicos do Fiscaly e o nome legado correspondente no app de origem. A normalização é aplicada uma vez, na adoção; o código novo não usa o nome legado.",
+  "normalizacoes": [
+    {
+      "grupo": "tributoRegular",
+      "de": "alquotaCbs",
+      "para": "aliquotaCbs",
+      "motivo": "erro de digitação no nome do campo"
+    },
+    {
+      "grupo": "icmsUfDestino",
+      "de": "aliquotaInteresdatualUfEnvolvidas",
+      "para": "aliquotaInterestadualUfEnvolvidas",
+      "motivo": "erro de digitação no nome do campo"
+    },
+    {
+      "grupo": "issqn",
+      "de": "paisSevicoPrestado",
+      "para": "paisServicoPrestado",
+      "motivo": "erro de digitação no nome do campo"
+    }
+  ]
+}

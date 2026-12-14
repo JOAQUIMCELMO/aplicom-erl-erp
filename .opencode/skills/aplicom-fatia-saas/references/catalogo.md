@@ -10,6 +10,7 @@ antes de usar; o catálogo pode evoluir sem esta skill ser atualizada.
 | `aplicom/` | `@aplicom/base` | Instruções, padrões, motor, perfis, catálogo de capacidades |
 | `aplicom-core/` | `@aplicom/core` | Funções, autenticação, catálogo global, outbox, execuções |
 | `aplicom-vision/` | `@aplicom/vision` | Design, layout, tokens, validação visual |
+| `aplicom-fiscaly/` | `@aplicom/fiscaly` | Catálogos fiscais versionados, domínios e validação |
 | `aplicom-back/` | `@aplicom/back` | Padrão de dados, migrações, repositórios, RLS |
 
 ## Aplicativos
