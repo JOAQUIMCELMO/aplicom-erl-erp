@@ -167,5 +167,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   for (const item of relatorio.naoVerificaveis) console.log(`[back] não verificável: ${item}`);
   for (const item of relatorio.recomendacoes) console.log(`[back] recomendação: ${item}`);
   console.log(relatorio.conforme ? '[back] DENTRO DO PADRÃO.' : '[back] FORA DO PADRÃO.');
-  process.exitCode = relatorio.violacoes.length > 0 ? 1 : 0;
+  process.exitCode = relatorio.conforme ? 0 : 1;
 }
