@@ -67,8 +67,19 @@ test('divisão arredonda metade para longe do zero', () => {
   assert.throws(() => dividirArredondando(1n, 0n), /divisão por zero/);
 });
 
-test('quantidade aceita até 4 casas', () => {
+test('quantidade aceita até 4 casas e devolve forma canônica', () => {
   assert.equal(normalizarQuantidade('1.2345'), '1.2345');
+  assert.equal(normalizarQuantidade('0001.2000'), '1.2');
+  assert.equal(normalizarQuantidade('0.5000'), '0.5');
+  assert.equal(normalizarQuantidade('1.0000'), '1');
   assert.throws(() => normalizarQuantidade('1.23456'), /quantidade inválida/);
   assert.throws(() => normalizarQuantidade('-1'), /quantidade inválida/);
+});
+
+test('divisão recusa número em vez de bigint', () => {
+  assert.throws(() => dividirArredondando(5, 2n), (erro) => {
+    assert.ok(erro instanceof ErroFiscal);
+    assert.equal(erro.codigo, 'VALOR_NAO_TEXTO');
+    return true;
+  });
 });

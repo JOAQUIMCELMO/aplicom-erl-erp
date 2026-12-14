@@ -135,7 +135,10 @@ export function normalizarQuantidade(quantidade) {
   if (typeof quantidade !== 'string' || !RE_QUANTIDADE.test(quantidade.trim())) {
     throw new ErroFiscal(CODIGOS_DE_ERRO.VALOR_INVALIDO, 'quantidade inválida', { quantidade });
   }
-  return quantidade.trim();
+  const [inteiro, fracao = ''] = quantidade.trim().split('.');
+  const inteiroCanonico = inteiro.replace(/^0+(?=\d)/, '');
+  const fracaoCanonica = fracao.replace(/0+$/, '');
+  return fracaoCanonica ? `${inteiroCanonico}.${fracaoCanonica}` : inteiroCanonico;
 }
 
 /**
@@ -145,6 +148,13 @@ export function normalizarQuantidade(quantidade) {
  * @returns {bigint}
  */
 export function dividirArredondando(numerador, denominador) {
+  if (typeof numerador !== 'bigint' || typeof denominador !== 'bigint') {
+    throw new ErroFiscal(
+      CODIGOS_DE_ERRO.VALOR_NAO_TEXTO,
+      'divisão exige bigint no numerador e no denominador',
+      { numerador: typeof numerador, denominador: typeof denominador }
+    );
+  }
   if (denominador === 0n) {
     throw new ErroFiscal(CODIGOS_DE_ERRO.VALOR_INVALIDO, 'divisão por zero');
   }

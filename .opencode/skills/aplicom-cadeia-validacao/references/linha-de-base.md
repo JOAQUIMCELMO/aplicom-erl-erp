@@ -28,7 +28,7 @@ Valores registrados no `PROTOCOLO_OPERACIONAL.md` §7.2 após a revalidação P3
 Formato `backend + frontend`. Total declarado: **94 etapas, 0 falhas**.
 
 `@aplicom/fiscaly` não tem banco nem HTTP e fica fora dessa contagem: valida
-isolado com `node --test` (25/25) e `node bin/validar.js` (14 grupos, 113 campos,
+isolado com `node --test` (28/28) e `node bin/validar.js` (14 grupos, 113 campos,
 9 domínios, 3 normalizações) dentro de `aplicom-fiscaly/`.
 
 ## Ambiente

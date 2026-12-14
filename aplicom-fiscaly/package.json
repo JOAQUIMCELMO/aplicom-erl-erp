@@ -16,7 +16,8 @@
   "files": [
     "src",
     "catalogo",
-    "bin"
+    "bin",
+    "SPEC.md"
   ],
   "sideEffects": false,
   "scripts": {

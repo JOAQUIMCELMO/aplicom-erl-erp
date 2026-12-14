@@ -58,3 +58,12 @@ test('compra governamental é grupo de cabeçalho', () => {
   assert.equal(obterGrupo('compraGovernamental').nivel, 'cabecalho');
   assert.equal(obterGrupo('compraGovernamentalItem').nivel, 'item');
 });
+
+test('catálogo em cache é imutável', () => {
+  const grupo = obterGrupo('ibsUf');
+  assert.ok(Object.isFrozen(grupo));
+  assert.ok(Object.isFrozen(grupo.campos));
+  assert.throws(() => {
+    grupo.campos.push({ nome: 'inventado' });
+  }, TypeError);
+});

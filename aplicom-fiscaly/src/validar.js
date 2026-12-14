@@ -83,10 +83,14 @@ export function validarValor(tipo, valor) {
         throw new ErroFiscal(CODIGOS_DE_ERRO.VALOR_INVALIDO, 'texto deve ser string');
       }
       return valor;
-    case 'inteiro':
-      if (typeof valor === 'string' && /^\d+$/.test(valor.trim())) return Number(valor.trim());
+    case 'inteiro': {
+      if (typeof valor === 'string' && /^\d+$/.test(valor.trim())) {
+        const numero = Number(valor.trim());
+        if (Number.isSafeInteger(numero)) return numero;
+      }
       if (typeof valor === 'number' && Number.isSafeInteger(valor) && valor >= 0) return valor;
       throw new ErroFiscal(CODIGOS_DE_ERRO.VALOR_INVALIDO, 'inteiro deve ser dígitos não negativos', { valor });
+    }
     case 'quantidade':
       return normalizarQuantidade(/** @type {string} */ (valor));
     case 'percentual':
@@ -179,6 +183,9 @@ export function validarCatalogo() {
   if (dominios.versao !== versoes.versao) {
     erros.push(`dominios.json declara versão ${dominios.versao}, mas versoes.json declara ${versoes.versao}`);
   }
+  if (normalizacoes.versao !== versoes.versao) {
+    erros.push(`normalizacoes.json declara versão ${normalizacoes.versao}, mas versoes.json declara ${versoes.versao}`);
+  }
 
   const idsDeGrupo = new Set();
   const idsDeDominio = new Set();
@@ -225,9 +232,6 @@ export function validarCatalogo() {
       }
       if (campo.dominio && !idsDeDominio.has(campo.dominio)) {
         erros.push(`campo ${grupo.id}.${campo.nome} referencia domínio inexistente: ${campo.dominio}`);
-      }
-      if (!campo.dominio && campo.tipo === 'codigo' && ['cst', 'codigoClassificacaoTributaria'].includes(campo.nome)) {
-        // esperado: tabela oficial ainda não embarcada
       }
     }
   }

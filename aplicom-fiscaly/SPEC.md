@@ -104,7 +104,8 @@ Rótulo é dado de apresentação; o contrato é o `codigo`.
 - `aplicarPercentual("100.00","18")` → `"18.00"`.
 - Arredondamento: `half-up`, metade para longe do zero, aplicado uma vez ao
   final do cálculo.
-- Percentual aceita até 4 casas; acima de 100 é `PERCENTUAL_FORA_DA_FAIXA`.
+- Percentual aceita até 4 casas; acima de 100 é `PERCENTUAL_FORA_DA_FAIXA` e
+  fora do formato é `VALOR_INVALIDO`.
 - Quantidade aceita até 4 casas e não é dinheiro: não é convertida em centavos.
 
 ## 6. Validação
@@ -154,9 +155,9 @@ sem NT/schema verificável não entra, mesmo que “pareça correto”.
 | Vision | Fiscaly não publica CSS nem componente | nenhum efeito no validador visual |
 
 Evidência de não regressão: `@aplicom/base` 26/26 e `tsc --noEmit` limpo;
-ERLy backend 7/7 e frontend 12/12 nos testes afetados; Fiscaly 25/25 e catálogo
+ERLy backend 7/7 e frontend 12/12 nos testes afetados; Fiscaly 28/28 e catálogo
 válido; validador do Back sem alteração.
 
 Reversão: remover `aplicom-fiscaly/` e `.github/workflows/fiscaly.yml`, reverter
-as entradas de registro nos 8 arquivos acima. Nenhum dado, migração ou contrato
+as entradas de registro nos arquivos acima. Nenhum dado, migração ou contrato
 público é afetado.

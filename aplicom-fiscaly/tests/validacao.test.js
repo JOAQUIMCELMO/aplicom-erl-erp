@@ -8,7 +8,9 @@ import {
   rotuloDoCodigo,
   validarCatalogo,
   validarCodigo,
-  validarGrupo
+  validarGrupo,
+  validarValor,
+  ErroFiscal
 } from '../src/index.js';
 
 test('catálogo estrutural está íntegro', () => {
@@ -85,4 +87,13 @@ test('percentual fora da faixa é rejeitado no grupo', () => {
   const resultado = validarGrupo('compraGovernamental', { percentualReducao: '110' });
   assert.equal(resultado.ok, false);
   assert.equal(resultado.erros[0].codigo, 'PERCENTUAL_FORA_DA_FAIXA');
+});
+
+test('inteiro recusa valor fora do intervalo seguro', () => {
+  assert.equal(validarValor('inteiro', '9007199254740991'), Number.MAX_SAFE_INTEGER);
+  assert.throws(() => validarValor('inteiro', '9007199254740993'), (erro) => {
+    assert.ok(erro instanceof ErroFiscal);
+    assert.equal(erro.codigo, 'VALOR_INVALIDO');
+    return true;
+  });
 });

@@ -8,7 +8,7 @@ credencial, transmissão à SEFAZ nem interface.
 | Pacote | `@aplicom/fiscaly` |
 | Papel | catálogos versionados, domínios fechados, aritmética fiscal e validação determinística |
 | Consome | `@aplicom/base` (opcional) |
-| É consumido por | aplicativos fiscais (NF-e, NFC-e, CT-e, relatórios fiscais) |
+| Destina-se a | aplicativos fiscais (NF-e, NFC-e, CT-e, relatórios fiscais) |
 
 ## Fronteira
 
@@ -92,7 +92,7 @@ Sem `npm install`: o pacote não tem dependências.
 
 ## Versionamento
 
-- `versao` do catálogo e `version` do pacote caminham juntos.
+- `versao` do catálogo e `version` do pacote são publicados juntos.
 - Adicionar grupo/campo/valor de domínio: minor.
 - Renomear ou remover: major, com entrada em `normalizacoes.json` quando vier
   de nome legado.

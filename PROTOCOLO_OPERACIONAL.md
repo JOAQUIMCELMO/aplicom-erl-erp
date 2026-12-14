@@ -246,7 +246,7 @@ Uma entrega só é concluída quando:
 - Core: build e **84/84** testes (36 E2E).
 - Back: **6/6** testes e validador aprovado.
 - Vision: build, **30/30** testes e validador aprovado.
-- Fiscaly: **25/25** testes e catálogo válido (14 grupos, 113 campos, 9 domínios,
+- Fiscaly: **28/28** testes e catálogo válido (14 grupos, 113 campos, 9 domínios,
   3 normalizações). Fica fora das 94 etapas: não tem banco, HTTP nem frontend.
 - Aplicativos consolidados:
   - RCAFácil **12/12 + 35/35**;

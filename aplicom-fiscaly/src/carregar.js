@@ -5,6 +5,18 @@ const RAIZ = new URL('../catalogo/', import.meta.url);
 const cache = new Map();
 
 /**
+ * @param {any} valor
+ * @returns {any}
+ */
+function congelar(valor) {
+  if (valor && typeof valor === 'object' && !Object.isFrozen(valor)) {
+    Object.freeze(valor);
+    for (const item of Object.values(valor)) congelar(item);
+  }
+  return valor;
+}
+
+/**
  * @param {string} arquivo
  * @returns {any}
  */
@@ -30,8 +42,8 @@ function ler(arquivo) {
       { causa: String(erro) }
     );
   }
-  cache.set(arquivo, dados);
-  return dados;
+  cache.set(arquivo, congelar(dados));
+  return cache.get(arquivo);
 }
 
 export function carregarGrupos() {
