@@ -52,9 +52,9 @@ com documentação oficial e autorização ERL (D17).
 
 | Capacidade | Uso | Situação |
 |---|---|---|
-| `payment.charge` | Autorização e captura de cobrança | A homologar com documentação oficial |
-| `payment.refund` | Reembolso total ou parcial | A homologar com documentação oficial |
-| `payment.webhook_ingest` | Confirmação e conciliação de eventos | A homologar com documentação oficial |
+| `payment.charge` | Autorização e captura de cobrança | A homologar com documentação oficial (catalogada na base) |
+| `payment.refund` | Reembolso total ou parcial | A homologar com documentação oficial (catalogada na base) |
+| `payment.webhook_ingest` | Confirmação e conciliação de eventos | A homologar com documentação oficial (não catalogada na base; bloqueio local fail-closed) |
 | `email.send` | Recibo e aviso de cobrança | Demo determinística do Core (echo), não é envio real |
 
 > Nenhuma capacidade marcada como "a homologar" é considerada real até que a
@@ -66,9 +66,11 @@ Fatia vertical implementada em `backend/` e `frontend`, com banco próprio
 `aplicom_classixpay`, role `classixpay_app` sem `BYPASSRLS` e RLS fail-closed por
 tenant. O backend registra cobranças `pending_homologacao`, assinaturas e seus
 eventos, reembolsos preparados, extratos, revisões de conciliação e disputas.
-`capacidadeExecutavel()` da base bloqueia `payment.charge`, `payment.refund` e
+`capacidadeExecutavel()`/gate local bloqueiam `payment.charge`, `payment.refund` e
 `payment.webhook_ingest`: a autorização devolve `403 CAPABILITY_NOT_PUBLISHED`
-sem chamar o Core, sem gravar `executions` e sem confirmar pagamento. Não há rota
+sem chamar o Core, sem gravar `executions` e sem confirmar pagamento. `payment.charge`
+e `payment.refund` estão catalogadas como `a_homologar` na base; `payment.webhook_ingest`
+não está catalogada na base (fail-closed por ausência e por gate local). Não há rota
 de webhook, dado de cartão ou segredo de gateway. Somente `email.send` é executado
 para avisos de cobrança pendente, com `execution_id` e `trace_id` gravados.
 

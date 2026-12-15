@@ -1,8 +1,9 @@
 /**
- * Catálogo universal de capacidades. Somente `email.send` tem implementação
- * operacional (conector demo determinístico/echo). As demais ficam marcadas
- * como "a homologar": sem documentação oficial e autorização ERL não entram
- * no catálogo executável do Core (D17).
+ * Catálogo universal de capacidades. `email.send` (demo determinístico/echo) e
+ * `email.inbox_sync` (conector imap_readonly, homologado pela ERL no catálogo)
+ * estão marcadas como implementadas. As demais ficam "a homologar": sem
+ * documentação oficial e autorização ERL não entram no catálogo executável do
+ * Core (D17). A publicação/execução real no ambiente depende do Core/admin.
  */
 export type StatusCapacidade = 'implementada' | 'a_homologar';
 

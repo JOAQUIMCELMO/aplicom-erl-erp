@@ -123,12 +123,13 @@ O frontend faz login e MFA pelo Core e usa somente componentes do APLICOM Vision
 O CLASSIXPAY completa a terceira fatia vertical e a última dependência do CONVENS.
 Seu backend organiza cobranças, assinaturas, reembolsos, extratos, conciliação e
 disputas em banco próprio `aplicom_classixpay`, com role `classixpay_app` sem
-`BYPASSRLS` e RLS por tenant. `payment.charge`, `payment.refund` e
-`payment.webhook_ingest` permanecem **a homologar**: a base marca essas capacidades
-como não executáveis e o backend devolve `403 CAPABILITY_NOT_PUBLISHED` sem chamar
-o Core, sem gravar `executions` e sem confirmar pagamento (D17). Não há rota de
-webhook nem dado de cartão. A única capacidade executada é `email.send`, para
-aviso de cobrança pendente. Ver [`classixpay/README.md`](./classixpay/README.md).
+`BYPASSRLS` e RLS por tenant. `payment.charge` e `payment.refund` constam no
+catálogo universal como `a_homologar`; `payment.webhook_ingest` não consta no
+catálogo universal. O CLASSIXPAY bloqueia as três localmente e devolve
+`403 CAPABILITY_NOT_PUBLISHED` sem chamar o Core, sem gravar `executions` e sem
+confirmar pagamento (D17). Não há rota de webhook nem dado de cartão. A única
+capacidade executada é `email.send`, para aviso de cobrança pendente. Ver
+[`classixpay/README.md`](./classixpay/README.md).
 
 O frontend exibe explicitamente o bloqueio de homologação, faz login e MFA pelo
 Core e usa somente o APLICOM Vision. Detalhes em

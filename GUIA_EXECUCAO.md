@@ -379,6 +379,21 @@ recomendação. Diretório sem SQL é marcado como não verificável, nunca como
 aprovado. O Back não cria tabelas de domínio dos aplicativos:
 cada app mantém seu segundo backend e banco próprio.
 
+O validador encerra com `exit 0` quando conforme e `exit 1` quando há violação ou
+quando a pasta não é verificável (sem SQL); diretório não verificável não é
+aprovado.
+
+## 13.1 APLICOM Fiscaly — validação do catálogo
+
+```powershell
+cd 'D:\Aplicom\APLICOM ERL\aplicom-fiscaly'
+npm test                                  # node --test
+npm run validar                           # node bin/validar.js
+```
+
+Resultado esperado (VERIFICADO em 2026-12-15): `npm test` => 28/28; `npm run validar`
+=> catálogo íntegro. O Fiscaly não participa da execução HTTP do Core.
+
 ## 14. APLICOM CLASSIXMAIL — backend e frontend
 
 Segunda fatia vertical. Banco `aplicom_classixmail`, role `classixmail_app` sem
@@ -448,10 +463,11 @@ Terceira fatia vertical e última dependência do CONVENS. Banco
 `classixpay_schema_migrations`. A credencial de máquina `classixpay.empresa-a`
 também é registrada no seed de teste do Core, com permissão e quota de `email.send`.
 
-`payment.charge`, `payment.refund` e `payment.webhook_ingest` **não** estão no
-catálogo executável da base. Antes de qualquer chamada, o backend verifica
-`capacidadeExecutavel()` e devolve `403 CAPABILITY_NOT_PUBLISHED` sem chamar o
-Core, sem gravar `executions` e sem alterar o status da cobrança. Não há rota de
+`payment.charge` e `payment.refund` constam no catálogo universal como
+`a_homologar`; `payment.webhook_ingest` não consta no catálogo universal.
+Antes de qualquer chamada, o backend verifica `capacidadeExecutavel()` e o gate
+local fail-closed, devolvendo `403 CAPABILITY_NOT_PUBLISHED` sem chamar o Core,
+sem gravar `executions` e sem alterar o status da cobrança. Não há rota de
 webhook, dado de cartão ou segredo de gateway.
 
 ```powershell

@@ -3,8 +3,8 @@ name: Publicação no GitHub
 description: Publicar mudanças do ecossistema APLICOM no GitHub com verificação pré-push, commit local por padrão e push somente sob autorização explícita. Use quando o pedido for publicar, enviar, sincronizar, revisar o remoto ou mudar a visibilidade do repositório.
 ---
 
-Publica por Git. **Não existe pipeline de deploy neste projeto** — sem CI, sem Docker, sem
-script de entrega. Se alguém pedir "deploy", confirme o que significa antes de inventar um.
+Publica por Git. **Não existe pipeline de deploy neste projeto** - sem Docker e sem
+script de entrega; há CI limitada em `.github/workflows/` (`vision.yml`, `fiscaly.yml`), não deploy. Se alguém pedir "deploy", confirme o que significa antes de inventar um.
 
 ## 1. Regras
 

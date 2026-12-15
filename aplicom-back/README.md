@@ -60,6 +60,7 @@ node bin/validar.js ..\aplicom-core\drizzle
 O comando informa arquivos, tabelas, recomendações e violações. Tabela sob RLS
 sem `tenant_id`, tabela sem carimbo temporal de criação e RLS fail-closed ausente
 reprovam. Diretório sem SQL é marcado como **não verificável**, nunca como
-aprovado. `updated_at` ausente em tabela append-only é recomendação, não
-violação. Resultado obtido em 26/11/2026: modelo e migrações do Core, do RCAFácil,
+aprovado. O processo encerra com `exit 0` quando conforme e `exit 1` quando há
+violação ou quando a pasta não é verificável. `updated_at` ausente em tabela
+append-only é recomendação, não violação. Resultado obtido em 26/11/2026: modelo e migrações do Core, do RCAFácil,
 do CLASSIXMAIL, do CLASSIXPAY e do CONVENS aprovados sem violações.

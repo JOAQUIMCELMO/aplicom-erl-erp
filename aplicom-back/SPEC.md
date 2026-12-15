@@ -54,5 +54,6 @@ com colunas universais e política `p_tenant` fail-closed.
 
 `node bin/validar.js <diretório>` verifica as regras verificáveis por SQL. O
 relatório distingue violações, recomendações e não verificáveis. Ausência de
-evidência nunca é aprovação. O validador não substitui testes de integração com
-PostgreSQL nem a auditoria do Core.
+evidência nunca é aprovação. O processo encerra com `exit 0` quando conforme e
+`exit 1` quando há violação ou quando a pasta não é verificável. O validador
+não substitui testes de integração com PostgreSQL nem a auditoria do Core.

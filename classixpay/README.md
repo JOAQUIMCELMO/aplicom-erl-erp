@@ -16,8 +16,9 @@ existe neste repositório ou no frontend.
 
 ## Fail-closed por homologação
 
-`payment.charge`, `payment.refund` e `payment.webhook_ingest` estão **a homologar**
-(D17). O backend usa `capacidadeExecutavel()` da base e recusa autorização com
+`payment.charge` e `payment.refund` constam no catálogo universal como
+`a_homologar`; `payment.webhook_ingest` não consta no catálogo universal. O
+backend bloqueia as três localmente (fail-closed, D17) e recusa autorização com
 `403 CAPABILITY_NOT_PUBLISHED` **sem chamar o Core, sem gravar `executions` e sem
 marcar cobrança como paga**. Não existe rota de webhook nem evento de pagamento
 simulado. A única capacidade executada de fato é `email.send`, usada para avisos

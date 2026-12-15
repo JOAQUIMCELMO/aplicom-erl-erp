@@ -20,7 +20,7 @@ como metadado (código, nome oficial e dependências funcionais).
 | Motor | `src/motor/politica.ts` | Decisão final das duas camadas: AND, divergência nega e registra |
 | Motor | `src/motor/execucao.ts` | Idempotência SHA-256, Ajv, timeout, versão publicada, outbox |
 | Motor | `src/motor/auditoria.ts` | Redação de segredos e retenção de cinco anos |
-| Motor | `src/motor/capacidades.ts` | Catálogo universal; só `email.send` é executável |
+| Motor | `src/motor/capacidades.ts` | Catálogo universal; `email.send` e `email.inbox_sync` executáveis no catálogo; demais `a_homologar` |
 | Motor | `src/motor/aplicativos.ts` | 12 apps oficiais e dependências app → app como metadado |
 | Motor | `src/motor/perfis.ts` | Fatias da base consumidas por cada app e particularidades isoladas |
 | Motor | `src/motor/regras.ts` | Registro normativo `UM-001` a `UM-024` |
