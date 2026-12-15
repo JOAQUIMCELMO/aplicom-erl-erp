@@ -161,12 +161,13 @@ describe('retenção do CLASSIXMAIL', () => {
 
   it('mantém as primitivas de autenticação, shell e apresentação no frontend', () => {
     const render = ler('classixmail/frontend/src/ui/render.ts');
+    // `escapar` e o seletor de campo vieram do kit do Vision; o app os reexporta/usa.
     for (const simbolo of [
-      'export function escapar',
+      'export { escapar }',
       'export function renderLogin',
       'export function renderMfa',
       'export function renderShell',
-      'function seletorVisual',
+      'selecao(',
     ]) {
       expect(render).toContain(simbolo);
     }
