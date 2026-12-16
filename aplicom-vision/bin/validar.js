@@ -45,16 +45,43 @@ function lerJson(caminho) {
     return JSON.parse(readFileSync(caminho, 'utf8'));
   } catch {
     console.error(`[vision] declaração inválida: ${caminho}`);
-    process.exitCode = 1;
-    return {};
+    process.exit(1);
+  }
+}
+function lerJsonObrigatorio(caminho, rotulo) {
+  if (!existsSync(caminho)) {
+    console.error(`[vision] ${rotulo} ausente: ${caminho}`);
+    process.exit(1);
+  }
+  try {
+    return JSON.parse(readFileSync(caminho, 'utf8'));
+  } catch {
+    console.error(`[vision] ${rotulo} inválido: ${caminho}`);
+    process.exit(1);
   }
 }
 
-const declarado = lerJson(join(alvo, 'aplicom-vision.config.json'));
-if (declarado.padrao && declarado.padrao !== PADRAO_APLICOM_V1.codigo) {
-  console.error(`[vision] padrão desconhecido: ${declarado.padrao}`);
+
+// Contrato padrão publicado pelo Vision (fonte única). O app pode declarar
+// apenas evidência/override explícito (ex.: coresPersonalizadas); os campos do
+// contrato vêm do Vision e não podem ser sobrescritos por app.
+const contratoPadrao = lerJsonObrigatorio(
+  join(raizPacote, 'padrao', 'padrao.json'),
+  'contrato do padrão (padrao/padrao.json)',
+);
+const declaradoApp = lerJson(join(alvo, 'aplicom-vision.config.json'));
+const padraoEscolhido = declaradoApp.padrao ?? contratoPadrao.padrao;
+if (padraoEscolhido !== PADRAO_APLICOM_V1.codigo) {
+  console.error(`[vision] padrão desconhecido: ${padraoEscolhido}`);
   process.exit(1);
 }
+const declarado = {
+  ...contratoPadrao,
+  padrao: PADRAO_APLICOM_V1.codigo,
+  ...(declaradoApp.coresPersonalizadas !== undefined
+    ? { coresPersonalizadas: declaradoApp.coresPersonalizadas }
+    : {}),
+};
 
 const diretorioFonte = join(alvo, 'src');
 const arquivosAplicativo = [

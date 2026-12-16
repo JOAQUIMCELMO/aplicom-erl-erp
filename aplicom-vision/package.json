@@ -25,11 +25,12 @@
     "dist",
     "design",
     "layout",
-    "bin"
+    "bin",
+    "padrao"
   ],
   "sideEffects": false,
   "scripts": {
-    "build": "tsc -p tsconfig.json && node bin/gerar-theme-tokens.js && node bin/gerar-color-studio-css.js",
+    "build": "tsc -p tsconfig.json && node bin/gerar-theme-tokens.js && node bin/gerar-color-studio-css.js && node bin/gerar-padrao.js",
     "lab": "node tools/gerar-lab.js",
     "auditar": "node tools/auditar.js --canal chrome --baseline",
     "auditar:ci": "node tools/auditar.js",
