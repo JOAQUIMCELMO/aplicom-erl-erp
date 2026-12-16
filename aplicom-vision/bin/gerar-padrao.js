@@ -45,6 +45,5 @@ const contrato = {
 };
 
 mkdirSync(dirname(destino), { recursive: true });
-writeFileSync(destino, JSON.stringify(contrato, null, 2) + '
-', 'utf8');
+writeFileSync(destino, JSON.stringify(contrato, null, 2) + '\n', 'utf8');
 console.log('[vision] padrao/padrao.json gerado a partir de PADRAO_APLICOM_V1');
