@@ -61,7 +61,6 @@ function lerJsonObrigatorio(caminho, rotulo) {
   }
 }
 
-
 // Contrato padrão publicado pelo Vision (fonte única). O app pode declarar
 // apenas evidência/override explícito (ex.: coresPersonalizadas); os campos do
 // contrato vêm do Vision e não podem ser sobrescritos por app.
