@@ -36,7 +36,7 @@ Nenhuma dívida aberta. Foram encontradas e corrigidas 4 divergências documenta
 Na classificação vigente, os 12 aplicativos seguem como catálogo canônico:
 os 11 implementados têm `README.md`, `SPEC.md` e diretórios `backend/` e
 `frontend/` preparados, e APLICOM CLINIC é o 12º app, registrado na pasta
-`Clinic/` ainda sem código, banco ou documentação de fatia. A AIDIA sai da
+`Clinic/` com código, banco e documentação de fatia (agenda e pacientes). A AIDIA sai da
 contagem e passa a constar como quinto serviço universal; o texto histórico
 deste relatório conserva a contagem da época da revisão. Oito fatias verticais estão implementadas:
 `rcafacil/` (representantes comerciais), `classixmail/` (caixas, domínios, templates

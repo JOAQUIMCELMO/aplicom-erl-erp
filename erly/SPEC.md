@@ -31,7 +31,7 @@ idempotência, auditoria, medição e segredos. O ERLy consulta o plano e a cota
 AIDIA apenas como metadado; nenhum código da AIDIA é importado ou copiado.
 
 **Hierarquia:** a AIDIA é o quinto serviço universal de governança de IA, não um
-aplicativo. O ERLy é o agente principal dos 12 aplicativos (APLICOM CLINIC registrado, sem implementação nesta fatia); o espelho em cada app
+aplicativo. O ERLy é o agente principal dos 12 aplicativos (APLICOM CLINIC com fatia implementada em agenda e pacientes); o espelho em cada app
 é perfil/escopo conversacional, nunca cópia, fork ou importação de código.
 
 **Fica no APLICOM Vision:** exclusivamente layout da conversa, do manual, do

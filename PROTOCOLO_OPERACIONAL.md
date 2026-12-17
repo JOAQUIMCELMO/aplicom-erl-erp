@@ -212,7 +212,7 @@ $env:JWT_AUDIENCE='aplicom-core'
 > Registro histórico: “doze backends” inclui a AIDIA, que naquela data ainda era
 > classificada como aplicativo, e não incluía Clinic. A classificação vigente
 > também tem 12 aplicativos, mas com AIDIA como quinto serviço universal e
-> APLICOM CLINIC como 12º app registrado, sem implementação nesta fatia.
+> APLICOM CLINIC como 12º app registrado, com fatia implementada (agenda e pacientes).
 
 - **P4 — outbox transacional síncrono:** cada um dos doze backends passou a ter
   `email_outbox` com RLS `ENABLE`/`FORCE`, policy `p_tenant`, `GRANT` somente à
@@ -244,7 +244,7 @@ $env:JWT_AUDIENCE='aplicom-core'
 > revalidações de 29/11/2026 e 12/12/2026, quando a AIDIA ainda era classificada
 > como aplicativo e Clinic não existia no catálogo. A classificação vigente também
 > tem 12 aplicativos, mas com AIDIA como quinto serviço universal e APLICOM CLINIC
-> como 12º app registrado, sem implementação nesta fatia.
+> como 12º app registrado, com fatia implementada (agenda e pacientes).
 
 ### 7.1. Critérios de fechamento
 

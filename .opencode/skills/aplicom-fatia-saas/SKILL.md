@@ -98,7 +98,7 @@ Para rodar a cadeia completa depois da mudança, use a skill `aplicom-cadeia-val
 - Criar integração fictícia (pagamento, frete, rastreio, IA) só para o teste passar.
 - Esquecer `FORCE` na RLS: `ENABLE` sozinho não protege o dono da tabela.
 - Copiar arquivo de outro app. AIDIA e ERLy foram escritos do zero; o padrão é esse.
-- Aplicar migração de `email_outbox` pulando algum dos 11 bancos de aplicativo implementados ou o banco do serviço AIDIA (APLICOM CLINIC ainda não tem banco observado).
+- Aplicar migração de `email_outbox` pulando algum dos 12 bancos de aplicativo (11 implementados + Clinic) ou o banco do serviço AIDIA. APLICOM CLINIC tem banco `aplicom_clinic` com role `clinic_app` sem `BYPASSRLS` e RLS `ENABLE`/`FORCE` por tenant.
 - Deixar `TODO/FIXME/XXX/HACK`, `catch` vazio, cache `.vite` ou log temporário.
 
 ## 8. Evidência

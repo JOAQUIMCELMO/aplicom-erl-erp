@@ -284,15 +284,16 @@ export const PERFIS_APLICATIVOS: readonly PerfilAplicativo[] = [
     bancoProprio: true,
   },
   /**
-   * Clinic é o 12º aplicativo do catálogo, mas a pasta Clinic/ ainda não tem
-   * código, banco, contrato nem especificação de público. Categoria e nome
-   * oficial são inferidos do diretório, não declarados em documento de fatia.
-   * Os marcadores descrevem o estado observado: nenhum segundo backend é
-   * atribuído até existir a fatia (UM-006/UM-010).
+   * Clinic é o 12º aplicativo do catálogo. A fatia implementada foca em
+   * agenda e pacientes: cadastro de pacientes e agendamento/cancelamento de
+   * consultas. A pasta Clinic/ já contém código, banco e contrato. Categoria
+   * e nome oficial são declarados no perfil e no SPEC. Os marcadores descrevem
+   * o estado observado após a fatia: segundo backend próprio, banco próprio,
+   * role próprio e capacidades homologadas.
    */
   {
     codigo: 'APLICOM_CLINIC',
-    publico: 'A definir — aplicativo registrado, sem especificação publicada',
+    publico: 'Médicos individuais, clínicas, redes de clínicas e hospitais',
     fatiasBase: [
       'identidade',
       'tenant',

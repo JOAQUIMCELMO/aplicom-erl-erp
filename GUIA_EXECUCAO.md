@@ -978,7 +978,7 @@ Detalhes em [`entregas/README.md`](./entregas/README.md),
 > 24–27/11/2026 e das revalidações de 29/11/2026, quando a AIDIA ainda era
 > aplicativo e Clinic não estava no catálogo. A classificação vigente também tem
 > 12 aplicativos, mas com AIDIA como quinto serviço universal e APLICOM CLINIC
-> como 12º app registrado, sem implementação nesta fatia.
+> como 12º app registrado, com fatia implementada (agenda e pacientes).
 
 Antes dos dois passos críticos (AIDIA e ERLy), o workspace passou por varredura
 file-a-file, auditoria de dependências, conformidade de catálogo, checagem de
