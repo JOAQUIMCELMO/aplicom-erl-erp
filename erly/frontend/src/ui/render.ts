@@ -242,7 +242,7 @@ export function renderManual(): string {
         <li>aplicom-vision/README.md — layout APLICOM_V1</li>
         <li>aplicom-fiscaly/README.md — norma fiscal: catálogos e validação</li>
         <li>aplicom-back/README.md — padrão APLICOM_DADOS_V1</li>
-        <li>aidia/README.md — planos, cotas e custo não informado pelo Core</li>
+        <li>aplicom-aidia/README.md — planos, cotas e custo não informado pelo Core</li>
       </ul>`)}
     ${blocoHomologacao()}`;
 }

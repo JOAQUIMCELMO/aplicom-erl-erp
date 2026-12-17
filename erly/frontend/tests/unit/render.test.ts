@@ -63,7 +63,7 @@ describe('renderização APLICOM_V1 do ERLy', () => {
       resposta: {
         conversa_id: 'c1', mensagem_id: 'm1',
         resposta: {
-          mensagem_id: 'm1', texto: 'Texto oficial', fontes: ['aidia/README.md'],
+          mensagem_id: 'm1', texto: 'Texto oficial', fontes: ['aplicom-aidia/README.md'],
           modo: 'consulta_oficial', situacao: 'fundamentado',
           capacidade_ia: 'ai.completion', situacao_ia: 'a_homologar',
         },
@@ -73,7 +73,7 @@ describe('renderização APLICOM_V1 do ERLy', () => {
     });
     expect(tela).not.toContain('<b>resposta</b>');
     expect(tela).toContain('&lt;b&gt;resposta&lt;/b&gt;');
-    expect(tela).toContain('Fontes: aidia/README.md');
+    expect(tela).toContain('Fontes: aplicom-aidia/README.md');
     expect(tela).toContain('consulta_oficial');
   });
 
@@ -123,7 +123,7 @@ describe('renderização APLICOM_V1 do ERLy', () => {
     expect(tela).toContain('m-bloqueada');
     expect(tela).toContain('bloqueado_pela_politica');
     expect(tela).toContain('nenhuma — saída bloqueada antes da exibição');
-    expect(tela).not.toContain('aidia/README.md');
+    expect(tela).not.toContain('aplicom-aidia/README.md');
   });
 
   it('oferece seleção de documentos do tenant na pergunta', () => {

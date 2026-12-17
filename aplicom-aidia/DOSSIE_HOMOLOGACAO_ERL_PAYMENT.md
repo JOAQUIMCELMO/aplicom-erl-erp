@@ -35,7 +35,7 @@ meio de pagamento devem ser definidos pela Admin ERL, sem alteração do contrat
 - Sem `stream`, `workflow_id` ou `budget_mode` enviados ao Core. Idempotência obrigatória para
   evitar cobrança duplicada.
 - Sem ledger paralelo, trigger local de custo ou tabela que duplique o catálogo do Core.
-- Bloqueio fail-closed coberto por teste em `aidia/backend/tests/unit/fail-closed.test.ts` e
+- Bloqueio fail-closed coberto por teste em `aplicom-aidia/backend/tests/unit/fail-closed.test.ts` e
   pela rota genérica `POST /api/v1/aidia/capacidades/:codigo/executar`, que nega em `onRequest`.
 - A habilitação é por app e por tenant (`app_capabilities`, `service_permissions` e
   `tenant_integrations`); esta solicitação cobre o uso pelo AIDIA. Outros aplicativos devem

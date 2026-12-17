@@ -4,7 +4,7 @@
 **Conector:** `imap_readonly` versão `1.0.0`  
 **Aplicativo consumidor:** APLICOM CLASSIXMAIL (`APLICOM_CLASSIXMAIL`)  
 **Referência:** UM-008 (D8) — promoção pela Admin ERL  
-**Runbook geral:** [`aidia/HOMOLOGACAO_RUNBOOK.md`](../aidia/HOMOLOGACAO_RUNBOOK.md)  
+**Runbook geral:** [`aplicom-aidia/HOMOLOGACAO_RUNBOOK.md`](../aplicom-aidia/HOMOLOGACAO_RUNBOOK.md)
 **Dossiê:** [`DOSSIE_HOMOLOGACAO_INBOX_SYNC.md`](./DOSSIE_HOMOLOGACAO_INBOX_SYNC.md)
 
 Este checklist **não promove nada**. Ele operacionaliza a decisão da ERL e separa

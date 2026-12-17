@@ -25,7 +25,7 @@ e nenhum segredo sai do `secret-provider.ts` do Core.
 
 | Item | Evidência mínima | Onde fica |
 |---|---|---|
-| Dossiê aprovado | documento da capacidade com uso, fronteiras e fail-closed | `aidia/DOSSIE_HOMOLOGACAO_ERL*.md`, `erly/DOSSIE_HOMOLOGACAO_ERL_MODERATION.md` |
+| Dossiê aprovado | documento da capacidade com uso, fronteiras e fail-closed | `aplicom-aidia/DOSSIE_HOMOLOGACAO_ERL*.md`, `erly/DOSSIE_HOMOLOGACAO_ERL_MODERATION.md` |
 | Conector implementado | classe `Connector` real, sem segredo embutido | `aplicom-core/src/modules/connectors/` |
 | Conector registrado | inclusão no registry de bootstrap, código imutável | `aplicom-core/src/modules/connectors/runtime.ts` |
 | Segredo protegido | ciphertext do `secret-provider.ts`, chave mestra só no Core | `SECRETS_ENCRYPTION_KEY` + `connector_configurations.secret_refs` |

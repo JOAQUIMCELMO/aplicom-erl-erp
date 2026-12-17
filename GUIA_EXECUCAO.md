@@ -1013,7 +1013,7 @@ falhas**, `SPEC.md` e `README.md` revisados para descrever o agente e seu manual
 de uso, consulta determinística com fonte declarada, `ai.completion`,
 `embedding.create` e `moderation.check` bloqueados em `onRequest`, e nenhum
 arquivo da AIDIA copiado, clonado ou renomeado. Detalhes em
-[`aidia/README.md`](./aidia/README.md) e [`erly/README.md`](./erly/README.md).
+[`aplicom-aidia/README.md`](./aplicom-aidia/README.md) e [`erly/README.md`](./erly/README.md).
 
 Revalidação da fatia P2 em 29/11/2026: cadeia v9 de **94 etapas, 0 falhas**, com
 base 23/23, Vision 29/29, doze frontends com `APLICOM_V1` aprovado e doze

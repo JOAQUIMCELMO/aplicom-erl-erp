@@ -34,7 +34,7 @@ definidos pela Admin ERL, sem alteração do contrato OpenAPI do Core.
 - Idempotência, timeout, retry e limites de payload definidos no catálogo do Core. O AIDIA não
   duplica essas regras nem mantém catálogo paralelo.
 - RLS com `ENABLE` + `FORCE` e policy `p_tenant` nas tabelas do tenant; nenhuma leitura cruzada.
-- Bloqueio fail-closed coberto por teste em `aidia/backend/tests/unit/fail-closed.test.ts` e
+- Bloqueio fail-closed coberto por teste em `aplicom-aidia/backend/tests/unit/fail-closed.test.ts` e
   pela rota genérica `POST /api/v1/aidia/capacidades/:codigo/executar`, que nega em `onRequest`.
 
 ## 3. Validação atual

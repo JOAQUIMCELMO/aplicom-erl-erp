@@ -15,7 +15,7 @@ Diretório: `D:\Aplicom\Aplicom ERL\aplicom`
 - `npm test` — `vitest run`.
 
 ## 4. Armadilhas conhecidas
-- `src/motor/capacidades.ts` registra `email.inbox_sync` como `implementada` (VERIFICADO no código), mas README/SPEC/GUIA tratam publicação como pendente; fonte de verdade em conflito (DESCONHECIDO qual prevalece). Não alterar sem decisão.
+- `email.inbox_sync`: catálogo base (`src/motor/capacidades.ts`) marca como `implementada` no catálogo (VERIFICADO). Decisão registrada nesta sessão: usar catálogo base como fonte de verdade. A execução real no ambiente depende de publicação/configuração no Core/admin (estado de DB/runtime = DESCONHECIDO). Alinhar docs externas ao catálogo base quando autorizado; não afirmar publicação em produção sem evidência.
 - `payment.webhook_ingest` não consta em `CAPACIDADES_UNIVERSAIS` (VERIFICADO); `capacidadeExecutavel()` retorna `false` por ausência.
 - Consumidores importam de `dist/`; rodar `npm run build` após mudar contratos/motor.
 

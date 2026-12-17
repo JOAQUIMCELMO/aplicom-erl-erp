@@ -188,7 +188,7 @@ describe('APLICOM ERLy — agente com Core real', () => {
       };
     };
     expect(corpo.resposta.texto).toContain('AIDIA');
-    expect(corpo.resposta.fontes).toContain('aidia/README.md');
+    expect(corpo.resposta.fontes).toContain('aplicom-aidia/README.md');
     expect(corpo.resposta.modo).toBe('consulta_oficial');
     expect(corpo.resposta.situacao).toBe('fundamentado');
     expect(corpo.resposta.capacidade_ia).toBe('ai.completion');

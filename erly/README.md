@@ -30,7 +30,7 @@ do Core, com `execution_id` e `trace_id` registrados.
 O pedido de homologação de `moderation.check` está em
 [`DOSSIE_HOMOLOGACAO_ERL_MODERATION.md`](./DOSSIE_HOMOLOGACAO_ERL_MODERATION.md);
 o procedimento da Admin ERL está em
-[`../aidia/HOMOLOGACAO_RUNBOOK.md`](../aidia/HOMOLOGACAO_RUNBOOK.md).
+[`../aplicom-aidia/HOMOLOGACAO_RUNBOOK.md`](../aplicom-aidia/HOMOLOGACAO_RUNBOOK.md).
 
 O plano e a cota da AIDIA são tratados como metadado, observáveis em
 `GET /api/v1/erly/metadado/plano-cota` com valores `null` e fonte declarada;

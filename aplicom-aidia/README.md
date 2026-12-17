@@ -4,7 +4,7 @@
 - **Família:** Serviços CLASSIX
 - **Finalidade:** Gestão de planos de IA
 - **Código de aplicativo:** `APLICOM_AIDIA`
-- **Repositório:** `aidia/`
+- **Repositório:** `aplicom-aidia/`
 
 Especificação completa: [`SPEC.md`](./SPEC.md).
 

@@ -54,7 +54,7 @@ comportamento fail-closed até a publicação.
 
 A liberação na ERLy depende também da atualização autorizada do catálogo universal
 (`aplicom/src/motor/capacidades.ts`) e do gate local, conforme
-[`../aidia/HOMOLOGACAO_RUNBOOK.md`](../aidia/HOMOLOGACAO_RUNBOOK.md).
+[`../aplicom-aidia/HOMOLOGACAO_RUNBOOK.md`](../aplicom-aidia/HOMOLOGACAO_RUNBOOK.md).
 
 Atenciosamente,  
 Time ERLy / APLICOM

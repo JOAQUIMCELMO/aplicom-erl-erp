@@ -27,7 +27,7 @@ antes de usar; o catálogo pode evoluir sem esta skill ser atualizada.
 | 8 | APLICOM IAVENDAI | `APLICOM_IAVENDAI` | `iavendai/` | `aplicom_iavendai` | `iavendai_app` | conferir `SPEC.md` |
 | 9 | WEBNETSHOP | `WEBNETSHOP` | `webnetshop/` | `aplicom_webnetshop` | `webnetshop_app` | conferir `SPEC.md` |
 | 10 | APLICOM ENTREGAS | `APLICOM_ENTREGAS` | `entregas/` | `aplicom_entregas` | `entregas_app` | `/api/v1/entregas` |
-| 11 | APLICOM AIDIA | `APLICOM_AIDIA` | `aidia/` | `aplicom_aidia` | `aidia_app` | `/api/v1/aidia` |
+| 11 | APLICOM AIDIA | `APLICOM_AIDIA` | `aplicom-aidia/` | `aplicom_aidia` | `aidia_app` | `/api/v1/aidia` |
 | 12 | APLICOM ERLy | `APLICOM_ERLY` | `erly/` | `aplicom_erly` | `erly_app` | `/api/v1/erly` |
 
 Todos os apps usam `npm run validar` no frontend (17 regras `APLICOM_V1`).

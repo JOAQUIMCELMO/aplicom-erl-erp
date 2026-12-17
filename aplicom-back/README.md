@@ -42,19 +42,22 @@ carimbo de criação declarados no padrão: `revoked_jti.revoked_at` e
 ## Validador
 
 ```powershell
-cd 'D:\Aplicom\APLICOM ERL\aplicom-back'
+cd 'D:\Aplicom\Aplicom ERL\aplicom-back'
 npm test                       # 6 testes do padrão, sem dependências externas
 npm run validar                # confere o modelo publicado em padrao/
+node bin/validar.js ..\aplicom-core\drizzle
 node bin/validar.js ..\rcafacil\backend\drizzle
 node bin/validar.js ..\classixmail\backend\drizzle
 node bin/validar.js ..\classixpay\backend\drizzle
-node bin/validar.js ..\convens\backend\drizzle
-node bin/validar.js ..\classixquesty\backend\drizzle
 node bin/validar.js ..\classixpresto\backend\drizzle
-node bin/validar.js ..\oficina\backend\drizzle
+node bin/validar.js ..\classixquesty\backend\drizzle
+node bin/validar.js ..\convens\backend\drizzle
+node bin/validar.js ..\entregas\backend\drizzle
+node bin/validar.js ..\erly\backend\drizzle
 node bin/validar.js ..\iavendai\backend\drizzle
+node bin/validar.js ..\oficina\backend\drizzle
 node bin/validar.js ..\webnetshop\backend\drizzle
-node bin/validar.js ..\aplicom-core\drizzle
+node bin/validar.js ..\aplicom-aidia\backend\drizzle
 ```
 
 O comando informa arquivos, tabelas, recomendações e violações. Tabela sob RLS

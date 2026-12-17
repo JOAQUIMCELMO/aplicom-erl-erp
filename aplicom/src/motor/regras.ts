@@ -19,7 +19,7 @@ export const REGRAS_UNIVERSAIS: readonly RegraUniversal[] = [
   { id: 'UM-007', decisao: 'D7', titulo: 'Divergência nega', descricao: 'Se as camadas da política divergirem, a operação é negada e a divergência registrada.', severidade: 'obrigatoria' },
   { id: 'UM-008', decisao: 'D8', titulo: 'Promoção pela E R L', descricao: 'Somente Admin ERL promove capacidade e versão de conector no catálogo.', severidade: 'obrigatoria' },
   { id: 'UM-009', decisao: 'D9', titulo: 'Pessoas e máquinas', descricao: 'O mesmo Core serve login de pessoa e credencial de aplicativo.', severidade: 'obrigatoria' },
-  { id: 'UM-010', decisao: 'D11', titulo: 'Repositórios irmãos', descricao: 'Base, Core, apps e camada visual são repositórios separados; a base não importa apps.', severidade: 'obrigatoria' },
+  { id: 'UM-010', decisao: 'D11', titulo: 'Repositórios irmãos', descricao: 'Base, Core, Vision, Fiscaly, Back e apps são repositórios separados; a base não importa apps.', severidade: 'obrigatoria' },
   { id: 'UM-011', decisao: 'D12', titulo: 'Fatia vertical', descricao: 'A Fase 1 exige aplicativo autenticado e conector demo determinístico.', severidade: 'obrigatoria' },
   { id: 'UM-012', decisao: 'D13', titulo: 'Login com MFA', descricao: 'Login local e SSO respeitam MFA do provedor antes de emitir escopo completo.', severidade: 'obrigatoria' },
   { id: 'UM-013', decisao: 'D14', titulo: 'Catálogo no PostgreSQL', descricao: 'Catálogo de capacidades e conectores fica no mesmo banco transacional do Core.', severidade: 'obrigatoria' },

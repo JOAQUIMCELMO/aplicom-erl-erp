@@ -118,7 +118,7 @@ describe('frontend sobre Core e ERLy reais', () => {
       conteudo: 'Como funciona a AIDIA?',
     });
     expect(resposta.resposta.texto).toContain('AIDIA');
-    expect(resposta.resposta.fontes).toContain('aidia/README.md');
+    expect(resposta.resposta.fontes).toContain('aplicom-aidia/README.md');
     expect(resposta.resposta.modo).toBe('consulta_oficial');
     expect(resposta.resposta.situacao).toBe('fundamentado');
     expect(resposta.resposta.capacidade_ia).toBe('ai.completion');

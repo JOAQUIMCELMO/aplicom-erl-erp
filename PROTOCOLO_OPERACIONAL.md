@@ -124,10 +124,10 @@ Autorização para um aplicativo **não** se estende aos demais. Autorização p
 | 8 | APLICOM IAVENDAI | `APLICOM_IAVENDAI` | `iavendai/` | `@aplicom/iavendai-backend`, `@aplicom/iavendai-frontend` | `aplicom_iavendai` | `iavendai_app` |
 | 9 | WEBNETSHOP | `WEBNETSHOP` | `webnetshop/` | `@aplicom/webnetshop-backend`, `@aplicom/webnetshop-frontend` | `aplicom_webnetshop` | `webnetshop_app` |
 | 10 | APLICOM ENTREGAS | `APLICOM_ENTREGAS` | `entregas/` | `@aplicom/entregas-backend`, `@aplicom/entregas-frontend` | `aplicom_entregas` | `entregas_app` |
-| 11 | APLICOM AIDIA | `APLICOM_AIDIA` | `aidia/` | `@aplicom/aidia-backend`, `@aplicom/aidia-frontend` (AIDIA-1 implementada) | `aplicom_aidia` | `aidia_app` |
+| 11 | APLICOM AIDIA | `APLICOM_AIDIA` | `aplicom-aidia/` | `@aplicom/aidia-backend`, `@aplicom/aidia-frontend` (AIDIA-1 implementada) | `aplicom_aidia` | `aidia_app` |
 | 12 | APLICOM ERLy | `APLICOM_ERLY` | `erly/` | `@aplicom/erly-backend`, `@aplicom/erly-frontend` (ERLy-1 implementada) | `aplicom_erly` | `erly_app` |
 
-**AIDIA e ERLy eram os dois passos críticos finais; ambos foram concluídos.** A AIDIA-1 foi implementada e validada em `aidia/backend/` e `aidia/frontend/`, com `SPEC.md` preservado. A ERLy-1 foi escrita do zero em `erly/backend/` e `erly/frontend/`: agente do ecossistema e manual de uso, sem copiar, clonar ou renomear qualquer arquivo da AIDIA. `SPEC.md` e `README.md` foram revisados para descrever o agente e seu uso.
+**AIDIA e ERLy eram os dois passos críticos finais; ambos foram concluídos.** A AIDIA-1 foi implementada e validada em `aplicom-aidia/backend/` e `aplicom-aidia/frontend/`, com `SPEC.md` preservado. A ERLy-1 foi escrita do zero em `erly/backend/` e `erly/frontend/`: agente do ecossistema e manual de uso, sem copiar, clonar ou renomear qualquer arquivo da AIDIA. `SPEC.md` e `README.md` foram revisados para descrever o agente e seu uso.
 
 ### 4.3. Aliases e nomes preservados
 
@@ -347,7 +347,7 @@ Todo relatório deve conter: identificação, escopo, ambiente, ferramentas, lim
   - lockfile criado para `aplicom-back`.
 - Auditorias de segurança complementares: roles/RLS conferidos, nenhum import proibido entre apps, nenhum segredo de provedor no frontend, nenhum teste com `skip/only/todo`.
 - **PMEU 1.2:** candidato à validação cruzada, **não homologado**. Pacote criado, mas aguardando remoção de parágrafo editorial antes da distribuição. Nenhum revisor recebeu o pacote até aqui.
-- **AIDIA:** fatia AIDIA-1 concluída e validada em `aidia/backend/` e `aidia/frontend/`; `SPEC.md` preservado. Capacidades `ai.completion`, `embedding.create` e `payment.charge` seguem bloqueadas com `403 CAPABILITY_NOT_PUBLISHED`, e o custo financeiro só aparece se o Core o devolver — hoje não o expõe; portanto, permanece `null`.
+- **AIDIA:** fatia AIDIA-1 concluída e validada em `aplicom-aidia/backend/` e `aplicom-aidia/frontend/`; `SPEC.md` preservado. Capacidades `ai.completion`, `embedding.create` e `payment.charge` seguem bloqueadas com `403 CAPABILITY_NOT_PUBLISHED`, e o custo financeiro só aparece se o Core o devolver — hoje não o expõe; portanto, permanece `null`.
 - **ERLy:** ERLy-1 escrita do zero em `erly/backend/` e `erly/frontend/`; agente e manual de uso por consulta determinística com fonte declarada. `ai.completion`, `embedding.create` e `moderation.check` bloqueados com `403 CAPABILITY_NOT_PUBLISHED` em `onRequest`, antes de corpo, Core, execução ou estado. Nenhum arquivo da AIDIA foi copiado, clonado ou renomeado.
 
 ---
@@ -369,7 +369,7 @@ Somente com autorização explícita:
 
 1. **Distribuição do PMEU 1.2** após a limpeza editorial, sem acessar os 12 aplicativos. O pacote segue não homologado e nenhum revisor o recebeu até aqui.
 2. **Pendências da AIDIA além das fatias entregues** — A1–A7, o adaptador OpenAI→Core, os controles A4/A5/A6 e os cinco protocolos de controle (`OBDC` → `EEEE`, em `STANDBY_FIRST`) já estão implementados e validados (commits locais `623eb01` e `779e132`). Continuam em aberto, por dependência externa ou novo escopo:
-   - execução de `ai.completion` e `embedding.create` e cobrança via `payment.charge` dependem de homologação ERL no Core; o pedido de `ai.completion` está em `aidia/DOSSIE_HOMOLOGACAO_ERL.md`;
+   - execução de `ai.completion` e `embedding.create` e cobrança via `payment.charge` dependem de homologação ERL no Core; o pedido de `ai.completion` está em `aplicom-aidia/DOSSIE_HOMOLOGACAO_ERL.md`;
    - expor custo ao aplicativo exige alteração no Core e no OpenAPI; até lá o AIDIA mantém `null`/“não informado pelo Core”, sem estimativa local;
    - provisionamento de produção pela Admin ERL (catálogo, conector homologado, credenciais de usuário e variáveis de runtime), sem segredos versionados.
 3. **ERLy além da ERLy-1** — a fatia entregue já cobre agente, manual de uso vivo e consulta determinística com fonte declarada (`erly/README.md`). Evoluir para conversas com modelo, prompts e avaliação depende de `ai.completion` e `moderation.check` homologados; modelos e chaves permanecem no Core. A inclusão dos cinco códigos de controle na AIDIA não altera essa fronteira.

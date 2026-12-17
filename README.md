@@ -31,7 +31,7 @@ Nomes oficiais mantidos exatamente como informados pela E R L.
 | Serviços CLASSIX | APLICOM CLASSIXPAY | `APLICOM_CLASSIXPAY` | `classixpay/` — backend e frontend implementados |
 | Serviços CLASSIX | APLICOM CLASSIXPRESTO | `APLICOM_CLASSIXPRESTO` | `classixpresto/` — backend e frontend implementados |
 | Serviços CLASSIX | APLICOM CLASSIXQUESTY | `APLICOM_CLASSIXQUESTY` | `classixquesty/` — backend e frontend implementados |
-| Serviços CLASSIX | APLICOM AIDIA | `APLICOM_AIDIA` | `aidia/` — backend e frontend implementados (AIDIA-1) |
+| Serviços CLASSIX | APLICOM AIDIA | `APLICOM_AIDIA` | `aplicom-aidia/` — backend e frontend implementados (AIDIA-1) |
 | Inteligência artificial | APLICOM ERLy | `APLICOM_ERLY` | `erly/` — backend e frontend implementados (ERLy-1) |
 | Relacionamento com o cliente | APLICOM CONVENS | `APLICOM_CONVENS` | `convens/` — backend e frontend implementados |
 
@@ -289,9 +289,9 @@ usa somente o APLICOM Vision. Detalhes em
 
 ## APLICOM AIDIA — planos e cotas de IA
 
-Décima primeira fatia vertical, entregue como AIDIA-1. O backend mantém planos por tenant, assinaturas com upgrade imediato e downgrade no ciclo, cotas com rateio determinístico por projeto, consumo idempotente e relatório de uso em banco próprio `aplicom_aidia`, com role `aidia_app` sem `BYPASSRLS` e RLS forçado por tenant. `ai.completion`, `embedding.create` e `payment.charge` permanecem **a homologar** (D17): o gate fail-closed devolve `403 CAPABILITY_NOT_PUBLISHED` antes de validar corpo, chamar o Core, gravar `executions` ou alterar estado. Nenhum modelo é publicado sem documentação oficial e homologação ERL; `email.send` segue como demo determinística do Core. O custo financeiro nunca é estimado localmente: o Core ainda não o expõe em sua API, por isso o relatório mostra “não informado pelo Core”. A `SPEC.md` foi preservada integralmente como alvo normativo; a implementação atual é parcial por decisão de governança. Ver [`aidia/README.md`](./aidia/README.md).
+Décima primeira fatia vertical, entregue como AIDIA-1. O backend mantém planos por tenant, assinaturas com upgrade imediato e downgrade no ciclo, cotas com rateio determinístico por projeto, consumo idempotente e relatório de uso em banco próprio `aplicom_aidia`, com role `aidia_app` sem `BYPASSRLS` e RLS forçado por tenant. `ai.completion`, `embedding.create` e `payment.charge` permanecem **a homologar** (D17): o gate fail-closed devolve `403 CAPABILITY_NOT_PUBLISHED` antes de validar corpo, chamar o Core, gravar `executions` ou alterar estado. Nenhum modelo é publicado sem documentação oficial e homologação ERL; `email.send` segue como demo determinística do Core. O custo financeiro nunca é estimado localmente: o Core ainda não o expõe em sua API, por isso o relatório mostra “não informado pelo Core”. A `SPEC.md` foi preservada integralmente como alvo normativo; a implementação atual é parcial por decisão de governança. Ver [`aplicom-aidia/README.md`](./aplicom-aidia/README.md).
 
-O frontend faz login e MFA pelo Core, usa somente o APLICOM Vision e apresenta catálogo de planos, painel de consumo e painel de homologação, sem segredos nem chamadas externas. Detalhes em [`aidia/frontend/README.md`](./aidia/frontend/README.md).
+O frontend faz login e MFA pelo Core, usa somente o APLICOM Vision e apresenta catálogo de planos, painel de consumo e painel de homologação, sem segredos nem chamadas externas. Detalhes em [`aplicom-aidia/frontend/README.md`](./aplicom-aidia/frontend/README.md).
 
 ## APLICOM ERLy — agente e manual de uso
 

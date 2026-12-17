@@ -125,7 +125,7 @@ export const TOPICOS_MANUAL: readonly TopicoManual[] = [
     app: 'APLICOM AIDIA',
     palavras: ['custo', 'preco', 'financeiro', 'ledger', 'centavos', 'valor', 'cobranca'],
     resumo: 'A API do Core ainda não expõe o custo financeiro do ledger. Por isso nenhum aplicativo estima valor localmente: o relatório mostra “não informado pelo Core”.',
-    fonte: 'aidia/README.md',
+    fonte: 'aplicom-aidia/README.md',
   },
   {
     id: 'aidia',
@@ -133,7 +133,7 @@ export const TOPICOS_MANUAL: readonly TopicoManual[] = [
     app: 'APLICOM AIDIA',
     palavras: ['aidia', 'plano', 'cota', 'assinatura', 'rateio', 'consumo', 'ia', 'upgrade', 'downgrade'],
     resumo: 'A AIDIA governa planos por tenant, assinaturas com upgrade imediato e downgrade no ciclo, cotas com rateio determinístico por projeto e consumo idempotente. Usa o banco aplicom_aidia e a role aidia_app sem BYPASSRLS.',
-    fonte: 'aidia/README.md',
+    fonte: 'aplicom-aidia/README.md',
   },
   {
     id: 'erly',
@@ -263,7 +263,7 @@ export const METADADO_PLANO_COTA = {
   plano: null,
   cota: null,
   situacao: 'nao_publicado_nesta_fatia',
-  fontes: ['PROTOCOLO_OPERACIONAL.md', 'aidia/README.md'],
+  fontes: ['PROTOCOLO_OPERACIONAL.md', 'aplicom-aidia/README.md'],
   motivo: 'O ERLy reconhece a AIDIA como fonte de plano e cota do tenant, mas não lê '
     + 'tabela, código ou banco da AIDIA e não informa valores sem publicação oficial.',
 } as const;

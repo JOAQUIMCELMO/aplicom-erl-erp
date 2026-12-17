@@ -8,7 +8,7 @@
 | Família / categoria | Serviços CLASSIX |
 | Finalidade | Gestão de planos de IA |
 | Código de aplicativo | `APLICOM_AIDIA` |
-| Repositório | `aidia/` |
+| Repositório | `aplicom-aidia/` |
 | Camada | Aplicativo — fora do APLICOM Core |
 | Dependências | `@aplicom/base`, `@aplicom/vision` |
 

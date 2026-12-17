@@ -30,7 +30,7 @@ export const APLICATIVOS_OFICIAIS: readonly AplicativoOficial[] = [
   { codigo: 'APLICOM_CLASSIXPAY', nomeOficial: 'APLICOM CLASSIXPAY', categoria: 'servicos_classix', repositorio: 'classixpay' },
   { codigo: 'APLICOM_CLASSIXPRESTO', nomeOficial: 'APLICOM CLASSIXPRESTO', categoria: 'servicos_classix', repositorio: 'classixpresto' },
   { codigo: 'APLICOM_CLASSIXQUESTY', nomeOficial: 'APLICOM CLASSIXQUESTY', categoria: 'servicos_classix', repositorio: 'classixquesty' },
-  { codigo: 'APLICOM_AIDIA', nomeOficial: 'APLICOM AIDIA', categoria: 'servicos_classix', repositorio: 'aidia' },
+  { codigo: 'APLICOM_AIDIA', nomeOficial: 'APLICOM AIDIA', categoria: 'servicos_classix', repositorio: 'aplicom-aidia' },
   { codigo: 'APLICOM_ERLY', nomeOficial: 'APLICOM ERLy', categoria: 'inteligencia_artificial', repositorio: 'erly' },
   { codigo: 'APLICOM_CONVENS', nomeOficial: 'APLICOM CONVENS', categoria: 'relacionamento_cliente', repositorio: 'convens' },
 ] as const;

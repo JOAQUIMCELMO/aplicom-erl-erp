@@ -23,8 +23,8 @@ Diretório: `D:\Aplicom\Aplicom ERL\aplicom-core`
 - Estado do catálogo executável no DB real é DESCONHECIDO neste ambiente.
 
 ## 5. Estado atual
-- VERIFICADO (2026-12-15, nesta sessão): `npm run build` passou na validação consolidada anterior.
-- VERIFICADO (2026-12-15, nesta sessão): `npm test` (unit) passou na validação consolidada anterior: 52/52.
-- DESCONHECIDO: E2E não executado nesta sessão (depende de PostgreSQL/roles/migrações).
+- VERIFICADO (2026-12-17, nesta sessão): `npm run build` passou.
+- VERIFICADO (2026-12-17, nesta sessão): `npm test` passou (14 arquivos, 52 testes; inclui e2e/fase1.test.ts na suíte executada).
+- DESCONHECIDO: estado do catálogo executável/publicação no DB de ambiente real.
 
-Revisado em: 2026-12-15
+Revisado em: 2026-12-17
