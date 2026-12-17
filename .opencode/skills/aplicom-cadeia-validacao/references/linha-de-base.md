@@ -24,6 +24,7 @@ Valores registrados no `PROTOCOLO_OPERACIONAL.md` §7.2 após a revalidação P3
 | ENTREGAS | 12/12 + 52/52 |
 | AIDIA | 8/8 + 10/10 |
 | ERLy | 30/30 + 34/34 |
+| APLICOM CLINIC | sem suíte nesta fatia (12º app registrado, sem implementação) |
 
 Formato `backend + frontend`. Total declarado: **94 etapas, 0 falhas**.
 

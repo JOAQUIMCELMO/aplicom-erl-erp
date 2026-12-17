@@ -9,14 +9,14 @@ describe('ERLy — manual de uso do ecossistema', () => {
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
     const esperados = [
       'rcafacil', 'classixmail', 'classixpay', 'convens', 'classixquesty',
-      'classixpresto', 'oficina', 'iavendai', 'webnetshop', 'entregas', 'erly',
+      'classixpresto', 'oficina', 'iavendai', 'webnetshop', 'entregas', 'erly', 'clinic',
     ];
     for (const app of esperados) {
       expect(apps.some((valor) => valor.includes(app))).toBe(true);
     }
     const hierarquia = TOPICOS_MANUAL.find((topico) => topico.id === 'hierarquia');
     expect(hierarquia?.resumo).toContain('cinco serviços universais');
-    expect(hierarquia?.resumo).toContain('11 aplicativos');
+    expect(hierarquia?.resumo).toContain('12 aplicativos');
     const aidia = TOPICOS_MANUAL.find((topico) => topico.id === 'aidia');
     expect(aidia?.resumo).toContain('serviço universal de governança de IA');
     expect(TOPICOS_MANUAL.every((topico) => topico.fonte.length > 0)).toBe(true);

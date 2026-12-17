@@ -62,7 +62,7 @@ Especificação da Parte 2. Nenhum código de domínio foi implementado ainda.
 
 ## 7. Alvo normativo — núcleo de FinOps e governança de IA (registrado em 29/11/2026)
 
-> Esta seção registra o **alvo autorizado**. Em 29/11/2026, A1–A7 foram implementados: migrações `0002_finops.sql`, `0003_task_policies.sql` e `0004_eval_e_limites.sql`, guard local em `POST /api/v1/aidia/guard`, painel em `GET /api/v1/aidia/finops/semanal`, aba FinOps no frontend, adaptador OpenAI em `POST /api/v1/aidia/openai/chat/completions`, evals em `GET /api/v1/aidia/evals` e teto mensal em `GET/PUT /api/v1/aidia/limites`. As seções 1–6 permanecem integrais. Nada aqui altera o OpenAPI do Core (`3E86111548B18559D8F545E962F17E1A7928422A1905FC9B5C24`), o COLOR STUDIO (ambiente de cores do Vision) ou as fronteiras das seções 2 e 4. O AIDIA é o plano de controle de IA dos 11 aplicativos; o Core continua sendo o único executor de capacidade, guardião dos segredos e fonte do custo; o ERLy continua sendo o agente principal de linha de frente.
+> Esta seção registra o **alvo autorizado**. Em 29/11/2026, A1–A7 foram implementados: migrações `0002_finops.sql`, `0003_task_policies.sql` e `0004_eval_e_limites.sql`, guard local em `POST /api/v1/aidia/guard`, painel em `GET /api/v1/aidia/finops/semanal`, aba FinOps no frontend, adaptador OpenAI em `POST /api/v1/aidia/openai/chat/completions`, evals em `GET /api/v1/aidia/evals` e teto mensal em `GET/PUT /api/v1/aidia/limites`. As seções 1–6 permanecem integrais. Nada aqui altera o OpenAPI do Core (`3E86111548B18559D8F545E962F17E1A7928422A1905FC9B5C24`), o COLOR STUDIO (ambiente de cores do Vision) ou as fronteiras das seções 2 e 4. O AIDIA é o plano de controle de IA dos 12 aplicativos do catálogo (11 implementados e APLICOM CLINIC registrado, sem consumo observado); o Core continua sendo o único executor de capacidade, guardião dos segredos e fonte do custo; o ERLy continua sendo o agente principal de linha de frente.
 
 ### 7.1 Ordem de entrega
 
@@ -76,13 +76,13 @@ Especificação da Parte 2. Nenhum código de domínio foi implementado ainda.
 
 ### 7.2 Painel Gerencial do AIDIA (alvo)
 
-> Basta consultar `SELECT * FROM mv_aidia_weekly_finops ORDER BY weekly_cost_brl DESC;` para visualizar o ranking de gasto dos 11 aplicativos, o custo unitário por fluxo do ERLy e quais apps correm risco de estourar o orçamento antes do fim do mês.
+> Basta consultar `SELECT * FROM mv_aidia_weekly_finops ORDER BY weekly_cost_brl DESC;` para visualizar o ranking de gasto dos 12 aplicativos do catálogo, o custo unitário por fluxo do ERLy e quais apps correm risco de estourar o orçamento antes do fim do mês.
 
 Condições normativas da consulta acima:
 
 - `weekly_cost_brl` e `mtd_cost_brl` derivam exclusivamente de `cost_internal_cents`/`charge_allocated_cents` devolvidos pelo Core. A AIDIA não calcula preço de modelo nem arredonda valor contábil localmente.
 - `projected_month_end_brl` é **projeção de run-rate**, explícita como estimativa gerencial, nunca como custo lançado.
-- O ranking dos 11 aplicativos usa `origin_app_code` persistido (A1); quando ausente, o painel cai para `project_id` dentro do mesmo tenant.
+- O ranking dos 12 aplicativos usa `origin_app_code` persistido (A1); quando ausente, o painel cai para `project_id` dentro do mesmo tenant.
 - A view materializada não aplica RLS por si só: o endpoint filtra explicitamente por `tenant_id` e a role de runtime recebe somente `SELECT`. As tabelas de origem mantêm RLS `ENABLE` + `FORCE`, policy `p_tenant` e `GRANT`. A consulta bruta não é pública e o acesso de governança é controlado.
 - O refresh é feito por job do AIDIA (`REFRESH MATERIALIZED VIEW mv_aidia_weekly_finops`); nunca por `pg_cron`. Até o job existir, a view é atualizada pelo comando explícito.
 - Quando o Core não informar custo, a coluna permanece `null` e a interface exibe "não informado pelo Core".

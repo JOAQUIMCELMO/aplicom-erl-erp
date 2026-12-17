@@ -20,7 +20,7 @@ export const TOPICOS_MANUAL: readonly TopicoManual[] = [
     titulo: 'Visão geral do ecossistema APLICOM',
     app: 'APLICOM',
     palavras: ['ecossistema', 'geral', 'visao', 'sistema', 'arquitetura', 'como', 'funciona', 'aplicom'],
-    resumo: 'O ecossistema tem uma base única (@aplicom/base), cinco serviços universais — APLICOM Core (execução, segredos e custo), APLICOM Back (dados), APLICOM Vision (layout), APLICOM Fiscaly (norma fiscal) e APLICOM AIDIA (governança de IA) — e, acima deles, 11 aplicativos com backend e banco próprios. O ERLy é o agente principal; cada app consome somente sua parte conversacional, como espelho de configuração, sem copiar código. Nenhum provedor de IA, chave de modelo ou integração externa é acessado diretamente.',
+    resumo: 'O ecossistema tem uma base única (@aplicom/base), cinco serviços universais — APLICOM Core (execução, segredos e custo), APLICOM Back (dados), APLICOM Vision (layout), APLICOM Fiscaly (norma fiscal) e APLICOM AIDIA (governança de IA) — e, acima deles, 12 aplicativos, dos quais 11 com backend e banco próprios; APLICOM CLINIC está registrado no catálogo e ainda não tem implementação. O ERLy é o agente principal; cada app consome somente sua parte conversacional, como espelho de configuração, sem copiar código. Nenhum provedor de IA, chave de modelo ou integração externa é acessado diretamente.',
     fonte: 'PROTOCOLO_OPERACIONAL.md',
   },
   {
@@ -28,7 +28,7 @@ export const TOPICOS_MANUAL: readonly TopicoManual[] = [
     titulo: 'Hierarquia canônica: base, serviços e aplicativos',
     app: 'APLICOM',
     palavras: ['hierarquia', 'servico', 'servicos', 'universal', 'universais', 'base', 'aplicativos', 'estrutura', 'camada'],
-    resumo: 'A hierarquia canônica tem três níveis: a base APLICOM no topo; cinco serviços universais logo abaixo (Core, Back, Vision, Fiscaly e AIDIA); os 11 aplicativos por fim, incluindo o ERLy como agente principal. A AIDIA governa IA sem guardar segredos e sem executar capacidades: o Core continua sendo o executor, guardião de segredos e fonte de custo. Estado global convive com estado escopado por tenant, aplicativo e projeto.',
+    resumo: 'A hierarquia canônica tem três níveis: a base APLICOM no topo; cinco serviços universais logo abaixo (Core, Back, Vision, Fiscaly e AIDIA); os 12 aplicativos por fim, incluindo o ERLy como agente principal e APLICOM CLINIC como aplicativo registrado, sem implementação nesta fatia. A AIDIA governa IA sem guardar segredos e sem executar capacidades: o Core continua sendo o executor, guardião de segredos e fonte de custo. Estado global convive com estado escopado por tenant, aplicativo e projeto.',
     fonte: 'PROTOCOLO_OPERACIONAL.md',
   },
   {
@@ -229,6 +229,14 @@ export const TOPICOS_MANUAL: readonly TopicoManual[] = [
     app: 'APLICOM ENTREGAS',
     palavras: ['entregas', 'entrega', 'rota', 'pedido', 'transportadora', 'logistica'],
     resumo: 'A APLICOM ENTREGAS acompanha entregas e rotas por tenant. O frontend exibe aviso permanente de homologação e usa somente o APLICOM Vision para layout.',
+    fonte: 'README.md',
+  },
+  {
+    id: 'clinic',
+    titulo: 'APLICOM CLINIC — aplicativo registrado',
+    app: 'APLICOM CLINIC',
+    palavras: ['clinic', 'clinica', 'saude', 'aplicativo', 'registrado'],
+    resumo: 'APLICOM CLINIC é o 12º aplicativo do catálogo canônico. A pasta Clinic/ está registrada, mas ainda não tem código, banco, contrato nem dossiê de homologação; público e regras de domínio são DESCONHECIDOS até existir especificação de fatia. Nenhuma funcionalidade clínica é apresentada como implementada.',
     fonte: 'README.md',
   },
 ];

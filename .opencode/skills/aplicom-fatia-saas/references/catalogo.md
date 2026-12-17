@@ -33,11 +33,12 @@ de segredos e fonte de custo.
 | 9 | WEBNETSHOP | `WEBNETSHOP` | `webnetshop/` | `aplicom_webnetshop` | `webnetshop_app` | conferir `SPEC.md` |
 | 10 | APLICOM ENTREGAS | `APLICOM_ENTREGAS` | `entregas/` | `aplicom_entregas` | `entregas_app` | `/api/v1/entregas` |
 | 11 | APLICOM ERLy | `APLICOM_ERLY` | `erly/` | `aplicom_erly` | `erly_app` | `/api/v1/erly` |
+| 12 | APLICOM CLINIC | `APLICOM_CLINIC` | `Clinic/` | sem banco observado | sem role observada | sem contrato publicado |
 
 A AIDIA não é app: está na tabela de serviços acima. Identificadores de contrato
 (`APLICOM_AIDIA`, `/api/v1/aidia/*`, `aplicom_aidia`, `aidia_app`) permanecem.
 
-Todos os apps usam `npm run validar` no frontend (17 regras `APLICOM_V1`).
+Os 11 apps implementados usam `npm run validar` no frontend (17 regras `APLICOM_V1`); APLICOM CLINIC não tem frontend nesta fatia.
 
 ## Aliases e exceções
 
@@ -52,4 +53,5 @@ Todos os apps usam `npm run validar` no frontend (17 regras `APLICOM_V1`).
 
 Se o diretório não existir, ou se o banco/role observado divergir da tabela, **pare e reporte**
 como `DESCONHECIDO` — não deduza pelo nome do pacote e não crie estrutura nova para "fechar"
-a diferença.
+a diferença. APLICOM CLINIC é exceção registrada: o diretório `Clinic/` existe e está vazio;
+banco, role, pacotes e contrato seguem `DESCONHECIDO` até a fatia ser implementada.

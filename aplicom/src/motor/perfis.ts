@@ -283,6 +283,30 @@ export const PERFIS_APLICATIVOS: readonly PerfilAplicativo[] = [
     backendProprio: true,
     bancoProprio: true,
   },
+  /**
+   * Clinic é o 12º aplicativo do catálogo, mas a pasta Clinic/ ainda não tem
+   * código, banco, contrato nem especificação de público. Categoria e nome
+   * oficial são inferidos do diretório, não declarados em documento de fatia.
+   * Os marcadores descrevem o estado observado: nenhum segundo backend é
+   * atribuído até existir a fatia (UM-006/UM-010).
+   */
+  {
+    codigo: 'APLICOM_CLINIC',
+    publico: 'A definir — aplicativo registrado, sem especificação publicada',
+    fatiasBase: [
+      'identidade',
+      'tenant',
+      'politica',
+      'execucao',
+      'capacidades',
+      'auditoria',
+      'catalogo_aplicativos',
+      'regras_universais',
+    ],
+    particularidades: [],
+    backendProprio: false,
+    bancoProprio: false,
+  },
 ] as const;
 
 /** Perfil dos serviços universais; a AIDIA governa IA sem guardar segredo nem executar. */

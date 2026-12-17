@@ -4,9 +4,11 @@
 - **Escopo:** revisão file-a-file de 12 sessões do APLICOM Core, contratos e 12 aplicativos
 - **Critério:** pontos não corrigidos são dívida explícita, nunca defeito escondido
 
-> A contagem “12 aplicativos” é a da revisão de 24–27/11/2026. A classificação
-> vigente é 11 aplicativos mais a AIDIA como quinto serviço universal; C76 registra
-> a inclusão da APLICOM ENTREGAS, evento distinto da reclassificação atual.
+> A contagem “12 aplicativos” é a da revisão de 24–27/11/2026: incluía a AIDIA
+> como aplicativo e não incluía Clinic. A classificação vigente também tem 12
+> aplicativos, mas com AIDIA como quinto serviço universal e APLICOM CLINIC como
+> 12º app registrado, sem implementação nesta fatia. C76 registra a inclusão da
+> APLICOM ENTREGAS, evento distinto da reclassificação atual.
 
 ## Correções aplicadas durante a revisão
 

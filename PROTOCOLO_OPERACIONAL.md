@@ -129,6 +129,7 @@ Vision, Fiscaly e AIDIA); os aplicativos abaixo. Nenhum serviço é aplicativo.
 | 9 | WEBNETSHOP | `WEBNETSHOP` | `webnetshop/` | `@aplicom/webnetshop-backend`, `@aplicom/webnetshop-frontend` | `aplicom_webnetshop` | `webnetshop_app` |
 | 10 | APLICOM ENTREGAS | `APLICOM_ENTREGAS` | `entregas/` | `@aplicom/entregas-backend`, `@aplicom/entregas-frontend` | `aplicom_entregas` | `entregas_app` |
 | 11 | APLICOM ERLy | `APLICOM_ERLY` | `erly/` | `@aplicom/erly-backend`, `@aplicom/erly-frontend` (ERLy-1 implementada) | `aplicom_erly` | `erly_app` |
+| 12 | APLICOM CLINIC | `APLICOM_CLINIC` | `Clinic/` | nenhum pacote implementado nesta fatia | nenhum banco observado | nenhuma role observada |
 
 A AIDIA não é aplicativo: está em §4.1 como quinto serviço universal. Seus
 identificadores de contrato (`APLICOM_AIDIA`, `/api/v1/aidia/*`, `aplicom_aidia`,
@@ -209,8 +210,9 @@ $env:JWT_AUDIENCE='aplicom-core'
 ### 6.4. Registro das fatias P4, P5 e P6 (29/11/2026)
 
 > Registro histórico: “doze backends” inclui a AIDIA, que naquela data ainda era
-> classificada como aplicativo. A classificação vigente é 11 aplicativos mais a
-> AIDIA como quinto serviço universal.
+> classificada como aplicativo, e não incluía Clinic. A classificação vigente
+> também tem 12 aplicativos, mas com AIDIA como quinto serviço universal e
+> APLICOM CLINIC como 12º app registrado, sem implementação nesta fatia.
 
 - **P4 — outbox transacional síncrono:** cada um dos doze backends passou a ter
   `email_outbox` com RLS `ENABLE`/`FORCE`, policy `p_tenant`, `GRANT` somente à
@@ -240,8 +242,9 @@ $env:JWT_AUDIENCE='aplicom-core'
 
 > Registro histórico: as contagens “doze apps/frontends/backends” abaixo vêm das
 > revalidações de 29/11/2026 e 12/12/2026, quando a AIDIA ainda era classificada
-> como aplicativo. A classificação vigente é 11 aplicativos mais a AIDIA como
-> quinto serviço universal.
+> como aplicativo e Clinic não existia no catálogo. A classificação vigente também
+> tem 12 aplicativos, mas com AIDIA como quinto serviço universal e APLICOM CLINIC
+> como 12º app registrado, sem implementação nesta fatia.
 
 ### 7.1. Critérios de fechamento
 

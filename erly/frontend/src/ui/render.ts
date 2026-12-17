@@ -232,7 +232,7 @@ export function renderManual(): string {
     ${cartao('Manual de uso vivo', `
       <p class="${visual.muted}">O ERLy conhece o ecossistema e responde por consulta determinística à documentação oficial local. Toda resposta traz a fonte. Se não há fundamento, o agente diz que não encontrou — nunca inventa.</p>
       <ul class="${visual.list}">${sugestoes}</ul>
-      <p class="${visual.muted}">Abra a seção Conversa para perguntar. A base de conhecimento cobre a base única, os cinco serviços universais (Core, Back, Vision, Fiscaly e AIDIA), os onze aplicativos do catálogo, homologação, LGPD e validação encadeada.</p>`)}
+      <p class="${visual.muted}">Abra a seção Conversa para perguntar. A base de conhecimento cobre a base única, os cinco serviços universais (Core, Back, Vision, Fiscaly e AIDIA), os 12 aplicativos do catálogo, homologação, LGPD e validação encadeada.</p>`)}
     ${cartao('Fontes oficiais', `
       <ul class="${visual.list}">
         <li>PROTOCOLO_OPERACIONAL.md — orientação operacional vigente</li>

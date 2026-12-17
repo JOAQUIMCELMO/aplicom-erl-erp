@@ -36,8 +36,8 @@ import {
 } from '../src/index.js';
 
 describe('base APLICOM — regras universais', () => {
-  it('publica os 11 aplicativos oficiais com nomes exatos', () => {
-    expect(APLICATIVOS_OFICIAIS).toHaveLength(11);
+  it('publica os 12 aplicativos oficiais com nomes exatos', () => {
+    expect(APLICATIVOS_OFICIAIS).toHaveLength(12);
     expect(obterAplicativo('APLICOM_ERLY')?.nomeOficial).toBe('APLICOM ERLy');
     expect(obterAplicativo('WEBNETSHOP')?.codigo).toBe('WEBNETSHOP');
     expect(obterAplicativo('APLICOM_CONVENS')?.nomeOficial).toBe('APLICOM CONVENS');
@@ -45,6 +45,16 @@ describe('base APLICOM — regras universais', () => {
     expect(obterAplicativo('APLICOM_RCAFACIL')?.repositorio).toBe('rcafacil');
     expect(obterAplicativo('APLICOM_RCA')?.nomeOficial).toBe('APLICOM RCAFácil');
     expect(codigoCanonicoAplicativo('APLICOM_RCA')).toBe('APLICOM_RCAFACIL');
+  });
+
+  it('registra Clinic como aplicativo sem atribuir backend ou banco inexistentes', () => {
+    expect(obterAplicativo('APLICOM_CLINIC')?.nomeOficial).toBe('APLICOM CLINIC');
+    expect(obterAplicativo('APLICOM_CLINIC')?.repositorio).toBe('Clinic');
+    expect(obterAplicativo('APLICOM_CLINIC')?.categoria).toBe('saude');
+    expect(obterPerfil('APLICOM_CLINIC')?.backendProprio).toBe(false);
+    expect(obterPerfil('APLICOM_CLINIC')?.bancoProprio).toBe(false);
+    expect(particularidadesIsoladas('APLICOM_CLINIC')).toBe(true);
+    expect(usaSegundoBackend('APLICOM_CLINIC')).toBe(false);
   });
 
   it('isola as particularidades do RCAFácil no backend próprio', () => {

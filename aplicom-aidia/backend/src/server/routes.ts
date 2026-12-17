@@ -331,7 +331,7 @@ export async function rotasAidia(app: FastifyInstance): Promise<void> {
     }));
   });
 
-  /** Guard local para os 11 aplicativos consultarem antes de acionar o Core. */
+  /** Guard local para os 12 aplicativos consultarem antes de acionar o Core. */
   app.post(`${PREFIXO}/guard`, async (request) => {
     const entrada = guardCorpo.parse(request.body);
     conferirTenant(request, entrada.tenant_id);

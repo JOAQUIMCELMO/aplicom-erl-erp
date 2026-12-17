@@ -5,9 +5,10 @@ Repositórios irmãos (decisão D11). **Hierarquia canônica em três níveis**:
 1. **Base:** APLICOM (`aplicom/`) — contratos, motor, regras e classificação.
 2. **Serviços universais:** Core, Back, Vision, Fiscaly e AIDIA. Orquestram
    funções, dados, aparência, norma fiscal e governança de IA; nenhum é app.
-3. **Aplicativos:** 11 apps finais, com ERLy como agente principal. Cada app
-   consome somente a parte conversacional do ERLy como espelho/escopo, sem copiar
-   código.
+3. **Aplicativos:** 12 apps finais, com ERLy como agente principal e APLICOM
+   CLINIC registrado como 12º app (pasta `Clinic/` sem implementação nesta fatia).
+   Cada app consome somente a parte conversacional do ERLy como espelho/escopo,
+   sem copiar código.
 
 | Nível | Orquestrador / serviço | Repositório | Organiza |
 |---|---|---|---|
@@ -24,7 +25,9 @@ A AIDIA governa; o Core executa, guarda segredos e é a fonte de custo.
 
 ## Aplicativos do ecossistema
 
-Todos são externos ao Core (D6). Cada um tem `README.md` e `SPEC.md` completos.
+Todos são externos ao Core (D6). Os 11 aplicativos implementados têm `README.md`
+e `SPEC.md` completos; APLICOM CLINIC está registrado no catálogo, mas a pasta
+`Clinic/` ainda não contém código, banco, contrato ou documentação de fatia.
 Nomes oficiais mantidos exatamente como informados pela E R L.
 
 | Família / categoria | Nome oficial | Código interno | Repositório |
@@ -39,12 +42,13 @@ Nomes oficiais mantidos exatamente como informados pela E R L.
 | Serviços CLASSIX | APLICOM CLASSIXPRESTO | `APLICOM_CLASSIXPRESTO` | `classixpresto/` — backend e frontend implementados |
 | Serviços CLASSIX | APLICOM CLASSIXQUESTY | `APLICOM_CLASSIXQUESTY` | `classixquesty/` — backend e frontend implementados |
 | Inteligência artificial | APLICOM ERLy | `APLICOM_ERLY` | `erly/` — backend e frontend implementados (ERLy-1) |
+| Relacionamento com o cliente | APLICOM CONVENS | `APLICOM_CONVENS` | `convens/` — backend e frontend implementados |
+| Saúde | APLICOM CLINIC | `APLICOM_CLINIC` | `Clinic/` — registrada, sem implementação nesta fatia |
 
 A AIDIA não aparece nesta tabela: é o quinto serviço universal, registrado em
 `ORQUESTRADORES` com o tipo `governanca_ia`. O código `APLICOM_AIDIA`, as rotas
 `/api/v1/aidia/*`, o banco `aplicom_aidia` e a role `aidia_app` permanecem como
 identificadores de contrato.
-| Relacionamento com o cliente | APLICOM CONVENS | `APLICOM_CONVENS` | `convens/` — backend e frontend implementados |
 
 **Serviços CLASSIX não é APLICOM Vision.** Os aplicativos marcados como
 implementados acima têm backend próprio e consomem apenas os componentes visuais
@@ -364,9 +368,10 @@ verificáveis. Nada de negócio, tenant, API ou credencial entra no pacote. Ver
 
 > Os registros históricos desta seção e das revalidações abaixo usam “12
 > aplicativos” ou “doze backends/frontends” porque a AIDIA ainda era classificada
-> como aplicativo naquela data. A classificação vigente é 11 aplicativos mais a
-> AIDIA como quinto serviço universal; os números antigos permanecem como
-> evidência da cadeia executada, não como catálogo atual.
+> como aplicativo naquela data — esse “12” não incluía Clinic. A classificação
+> vigente também tem 12 aplicativos, mas a AIDIA é o quinto serviço universal e
+> APLICOM CLINIC é o 12º app, registrado e ainda sem implementação. Os números
+> antigos permanecem como evidência da cadeia executada, não como catálogo atual.
 
 Relatório com a conferência dos 12 aplicativos e do APLICOM Vision:
 [`REVISAO_FASE2.md`](./REVISAO_FASE2.md).

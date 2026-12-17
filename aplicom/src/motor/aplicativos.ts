@@ -12,7 +12,8 @@ export type CategoriaAplicativo =
   | 'logistica'
   | 'servicos_classix'
   | 'inteligencia_artificial'
-  | 'relacionamento_cliente';
+  | 'relacionamento_cliente'
+  | 'saude';
 
 export interface AplicativoOficial {
   codigo: string;
@@ -33,6 +34,7 @@ export const APLICATIVOS_OFICIAIS: readonly AplicativoOficial[] = [
   { codigo: 'APLICOM_CLASSIXQUESTY', nomeOficial: 'APLICOM CLASSIXQUESTY', categoria: 'servicos_classix', repositorio: 'classixquesty' },
   { codigo: 'APLICOM_ERLY', nomeOficial: 'APLICOM ERLy', categoria: 'inteligencia_artificial', repositorio: 'erly' },
   { codigo: 'APLICOM_CONVENS', nomeOficial: 'APLICOM CONVENS', categoria: 'relacionamento_cliente', repositorio: 'convens' },
+  { codigo: 'APLICOM_CLINIC', nomeOficial: 'APLICOM CLINIC', categoria: 'saude', repositorio: 'Clinic' },
 ] as const;
 
 export type TipoDependencia = 'requisito' | 'capacidade' | 'dominio';

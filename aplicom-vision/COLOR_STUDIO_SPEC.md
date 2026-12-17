@@ -339,8 +339,9 @@ domínio por compatibilidade, mas a gravação efetiva ocorre apenas no escopo
 ## 19. Fatia P3 — pule para conteúdo e dicas de preenchimento
 
 > Registro histórico: “doze frontends/backends” nas fatias P2–P4 inclui a AIDIA
-> como aplicativo da época. Hoje são 11 aplicativos e a AIDIA é o quinto serviço
-> universal.
+> como aplicativo da época e não incluía Clinic. Hoje o catálogo também tem 12
+> aplicativos, mas com AIDIA como quinto serviço universal e APLICOM CLINIC como
+> 12º app registrado, sem implementação nesta fatia.
 
 - **Navegação:** os dez frontends autorizados passaram a expor, como primeiro
   elemento do shell, o link “Pular para o conteúdo”, com destino `id="conteudo"`
