@@ -338,6 +338,10 @@ domínio por compatibilidade, mas a gravação efetiva ocorre apenas no escopo
 
 ## 19. Fatia P3 — pule para conteúdo e dicas de preenchimento
 
+> Registro histórico: “doze frontends/backends” nas fatias P2–P4 inclui a AIDIA
+> como aplicativo da época. Hoje são 11 aplicativos e a AIDIA é o quinto serviço
+> universal.
+
 - **Navegação:** os dez frontends autorizados passaram a expor, como primeiro
   elemento do shell, o link “Pular para o conteúdo”, com destino `id="conteudo"`
   no `<main>`. A classe `cm-skip-link` foi publicada pelo APLICOM Vision em

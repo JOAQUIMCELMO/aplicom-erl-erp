@@ -32,6 +32,12 @@ O pedido de homologação de `moderation.check` está em
 o procedimento da Admin ERL está em
 [`../aplicom-aidia/HOMOLOGACAO_RUNBOOK.md`](../aplicom-aidia/HOMOLOGACAO_RUNBOOK.md).
 
+O ERLy é o agente principal dos 11 aplicativos. Em cada app, o espelho
+conversacional é perfil/escopo configurado: o app consome somente a fatia
+conversacional do ERLy, sem copiar, clonar, renomear ou importar código.
+A AIDIA é o serviço universal de governança de IA, não um aplicativo; o Core
+continua sendo o executor, guardião de segredos e fonte de custo.
+
 O plano e a cota da AIDIA são tratados como metadado, observáveis em
 `GET /api/v1/erly/metadado/plano-cota` com valores `null` e fonte declarada;
 nenhum arquivo, módulo, rota ou dado da AIDIA é copiado, clonado, renomeado ou

@@ -20,7 +20,15 @@ export const TOPICOS_MANUAL: readonly TopicoManual[] = [
     titulo: 'Visão geral do ecossistema APLICOM',
     app: 'APLICOM',
     palavras: ['ecossistema', 'geral', 'visao', 'sistema', 'arquitetura', 'como', 'funciona', 'aplicom'],
-    resumo: 'O ecossistema tem uma base única (@aplicom/base), um APLICOM Core comum, um padrão de layout (APLICOM Vision), um padrão de dados (APLICOM Back), uma norma fiscal (APLICOM Fiscaly) e aplicativos com backend e banco próprios. O catálogo oficial reúne 12 aplicativos; nenhum provedor de IA, chave de modelo ou integração externa é acessado diretamente.',
+    resumo: 'O ecossistema tem uma base única (@aplicom/base), cinco serviços universais — APLICOM Core (execução, segredos e custo), APLICOM Back (dados), APLICOM Vision (layout), APLICOM Fiscaly (norma fiscal) e APLICOM AIDIA (governança de IA) — e, acima deles, 11 aplicativos com backend e banco próprios. O ERLy é o agente principal; cada app consome somente sua parte conversacional, como espelho de configuração, sem copiar código. Nenhum provedor de IA, chave de modelo ou integração externa é acessado diretamente.',
+    fonte: 'PROTOCOLO_OPERACIONAL.md',
+  },
+  {
+    id: 'hierarquia',
+    titulo: 'Hierarquia canônica: base, serviços e aplicativos',
+    app: 'APLICOM',
+    palavras: ['hierarquia', 'servico', 'servicos', 'universal', 'universais', 'base', 'aplicativos', 'estrutura', 'camada'],
+    resumo: 'A hierarquia canônica tem três níveis: a base APLICOM no topo; cinco serviços universais logo abaixo (Core, Back, Vision, Fiscaly e AIDIA); os 11 aplicativos por fim, incluindo o ERLy como agente principal. A AIDIA governa IA sem guardar segredos e sem executar capacidades: o Core continua sendo o executor, guardião de segredos e fonte de custo. Estado global convive com estado escopado por tenant, aplicativo e projeto.',
     fonte: 'PROTOCOLO_OPERACIONAL.md',
   },
   {
@@ -132,7 +140,7 @@ export const TOPICOS_MANUAL: readonly TopicoManual[] = [
     titulo: 'APLICOM AIDIA — planos, cotas e assinaturas',
     app: 'APLICOM AIDIA',
     palavras: ['aidia', 'plano', 'cota', 'assinatura', 'rateio', 'consumo', 'ia', 'upgrade', 'downgrade'],
-    resumo: 'A AIDIA governa planos por tenant, assinaturas com upgrade imediato e downgrade no ciclo, cotas com rateio determinístico por projeto e consumo idempotente. Usa o banco aplicom_aidia e a role aidia_app sem BYPASSRLS.',
+    resumo: 'A AIDIA é o serviço universal de governança de IA: planos por tenant, assinaturas com upgrade imediato e downgrade no ciclo, cotas com rateio determinístico por projeto e consumo idempotente. Não guarda segredo de provedor, não escolhe modelo, não executa capacidade e não estima custo; o Core é o executor, guardião de segredos e fonte de custo. Usa o banco aplicom_aidia e a role aidia_app sem BYPASSRLS, com estado escopado por tenant, app e projeto.',
     fonte: 'aplicom-aidia/README.md',
   },
   {
@@ -140,7 +148,7 @@ export const TOPICOS_MANUAL: readonly TopicoManual[] = [
     titulo: 'APLICOM ERLy — agente e manual de uso',
     app: 'APLICOM ERLy',
     palavras: ['erly', 'agente', 'manual', 'conversa', 'ajuda', 'duvida', 'pergunta', 'resposta', 'documentacao'],
-    resumo: 'O ERLy é o agente do ecossistema: conversa com o usuário, conhece o sistema e serve como manual de uso vivo. Hoje responde por consulta determinística à documentação oficial, com fonte declarada. Geração por ai.completion, busca por embedding.create e moderação externa permanecem a homologar. O plano e a cota da AIDIA são reconhecidos como metadado, sem leitura direta e sem valores publicados nesta fatia.',
+    resumo: 'O ERLy é o agente principal do ecossistema: conversa com o usuário, conhece o sistema e serve como manual de uso vivo. Hoje responde por consulta determinística à documentação oficial, com fonte declarada. Geração por ai.completion, busca por embedding.create e moderação externa permanecem a homologar. Nos demais aplicativos, o espelho conversacional é perfil/escopo, não cópia de código. O plano e a cota da AIDIA são reconhecidos como metadado, sem leitura direta e sem valores publicados nesta fatia.',
     fonte: 'erly/SPEC.md',
   },
   {

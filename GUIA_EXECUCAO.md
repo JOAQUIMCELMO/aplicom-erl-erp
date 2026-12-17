@@ -33,7 +33,8 @@ Este guia cobre instalação, banco, migrações, testes e subida da API em uma 
 | APLICOM Vision | Design e layout. Não participa da execução. |
 | `aplicom-fiscaly/` | APLICOM Fiscaly: norma fiscal, catálogos versionados e validação determinística. Não participa da execução nem da tela. |
 | `aplicom-back/` | APLICOM Back: padrão `APLICOM_DADOS_V1`, RLS e validador de migrações. Não é pré-requisito de execução do Core. |
-| 12 aplicativos | Consomem os orquestradores por API; não são orquestradores. Cada um consome fatias universais da base e mantém regras próprias no backend. |
+| `aplicom-aidia/` | APLICOM AIDIA: quinto serviço universal, governança de IA. Não guarda segredo, não executa capacidade e não é aplicativo. |
+| 11 aplicativos | Consomem a base e os serviços universais por API; não são orquestradores. ERLy é o agente principal; os demais consomem só a fatia conversacional como espelho/escopo, sem cópia de código. |
 
 No código de produção, os aplicativos consomem o Core por API e não importam o runtime do
 Core. Os contratos publicados por `@aplicom/base` são a única interface compartilhada. Suítes
@@ -971,6 +972,12 @@ Detalhes em [`entregas/README.md`](./entregas/README.md),
 [`entregas/frontend/README.md`](./entregas/frontend/README.md).
 
 ## 23. Varredura, auditoria e vistoria finais
+
+> Registro histórico: as contagens “12 aplicativos” e “doze
+> frontends/backends” desta seção refletem a classificação da varredura de
+> 24–27/11/2026 e das revalidações de 29/11/2026, quando a AIDIA ainda era
+> aplicativo. A classificação vigente é 11 aplicativos mais a AIDIA como quinto
+> serviço universal.
 
 Antes dos dois passos críticos (AIDIA e ERLy), o workspace passou por varredura
 file-a-file, auditoria de dependências, conformidade de catálogo, checagem de

@@ -30,6 +30,10 @@ oficial local e o gate fail-closed das capacidades a homologar.
 idempotência, auditoria, medição e segredos. O ERLy consulta o plano e a cota da
 AIDIA apenas como metadado; nenhum código da AIDIA é importado ou copiado.
 
+**Hierarquia:** a AIDIA é o quinto serviço universal de governança de IA, não um
+aplicativo. O ERLy é o agente principal dos 11 aplicativos; o espelho em cada app
+é perfil/escopo conversacional, nunca cópia, fork ou importação de código.
+
 **Fica no APLICOM Vision:** exclusivamente layout da conversa, do manual, do
 editor de prompt, do contexto e do painel de homologação, no padrão
 `APLICOM_V1`.

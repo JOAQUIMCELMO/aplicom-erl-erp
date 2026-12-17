@@ -33,8 +33,10 @@ Nenhuma dívida aberta. Foram encontradas e corrigidas 4 divergências documenta
 
 ## Estado dos artefatos
 
-Os 12 aplicativos seguem como fundação documentada: `README.md`, `SPEC.md` e diretórios
-`backend/` e `frontend/` preparados. Oito fatias verticais estão implementadas:
+Na classificação vigente, os 11 aplicativos seguem como fundação documentada:
+`README.md`, `SPEC.md` e diretórios `backend/` e `frontend/` preparados. A AIDIA
+sai desta contagem e passa a constar como quinto serviço universal; o texto
+histórico deste relatório conserva a contagem da época da revisão. Oito fatias verticais estão implementadas:
 `rcafacil/` (representantes comerciais), `classixmail/` (caixas, domínios, templates
 e campanhas), `classixpay/` (cobranças, assinaturas, reembolsos e conciliação),
 `convens/` (contatos, conversas, catálogo e pedidos com LGPD), `classixquesty/`

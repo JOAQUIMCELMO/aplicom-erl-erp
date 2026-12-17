@@ -1,6 +1,6 @@
 ---
 name: Cadeia de validação APLICOM
-description: Executar e interpretar a validação do ecossistema APLICOM (base, Core, Back, Vision e os 12 SaaS) com npm portátil e PostgreSQL isolado. Use antes de commit, push, fechamento de fatia, ou quando precisar confirmar contagens de teste e integridade do OpenAPI.
+description: Executar e interpretar a validação do ecossistema APLICOM (base, cinco serviços universais e os 11 aplicativos) com npm portátil e PostgreSQL isolado. Use antes de commit, push, fechamento de fatia, ou quando precisar confirmar contagens de teste e integridade do OpenAPI.
 ---
 
 Valida o ecossistema inteiro em ordem de dependência. Só faz sentido depois de uma
@@ -43,7 +43,7 @@ A cadeia respeita a dependência entre pacotes. Não paralelize; a ordem é a ga
 
 ```text
 aplicom/ (@aplicom/base)  →  aplicom-back/  →  aplicom-vision/
-        →  aplicom-core/  →  12 aplicativos (backend, depois frontend)
+        →  aplicom-core/  →  11 aplicativos (backend, depois frontend) + serviço AIDIA
 ```
 
 Base primeiro. Se a base quebra, nada abaixo é conclusivo — pare ali.

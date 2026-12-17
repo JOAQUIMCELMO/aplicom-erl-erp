@@ -1,6 +1,6 @@
 ---
 name: Fatia vertical de SaaS APLICOM
-description: Planejar, implementar e fechar uma fatia vertical em um dos 12 aplicativos APLICOM, respeitando fronteiras entre pacotes, RLS por tenant, padrão de dados, nomenclatura e critérios de fechamento. Use ao criar, alterar ou revisar um app do ecossistema.
+description: Planejar, implementar e fechar uma fatia vertical em um dos 11 aplicativos APLICOM, respeitando fronteiras entre pacotes, RLS por tenant, padrão de dados, nomenclatura e critérios de fechamento. Use ao criar, alterar ou revisar um app do ecossistema. A AIDIA é serviço universal de governança de IA, não aplicativo.
 ---
 
 Uma fatia por vez, um app por vez. O escopo não informado **não existe**.
@@ -98,7 +98,7 @@ Para rodar a cadeia completa depois da mudança, use a skill `aplicom-cadeia-val
 - Criar integração fictícia (pagamento, frete, rastreio, IA) só para o teste passar.
 - Esquecer `FORCE` na RLS: `ENABLE` sozinho não protege o dono da tabela.
 - Copiar arquivo de outro app. AIDIA e ERLy foram escritos do zero; o padrão é esse.
-- Aplicar migração de `email_outbox` pulando algum dos doze bancos.
+- Aplicar migração de `email_outbox` pulando algum dos 11 bancos de aplicativo ou o banco do serviço AIDIA.
 - Deixar `TODO/FIXME/XXX/HACK`, `catch` vazio, cache `.vite` ou log temporário.
 
 ## 8. Evidência

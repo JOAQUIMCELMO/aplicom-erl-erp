@@ -100,7 +100,7 @@ têm `tenant_id`; `tenants` usa `id`; `revoked_jti` usa `revoked_at`; `webhook_e
 - Imutáveis após aplicação. Corrija com uma **nova** migração numerada, nunca editando a antiga.
 - Ordem numérica, execução em transação.
 - Antes de rodar a suíte E2E, aplique as migrações com `npm run db:migrate` e a URL de administração do app. As suítes **não** aplicam migração.
-- Se o padrão de `email_outbox` mudar, aplique nos **doze** bancos de app, não só no que você está mexendo.
+- Se o padrão de `email_outbox` mudar, aplique nos **11 bancos de aplicativo e no banco do serviço AIDIA** (12 bancos que usam o padrão), não só no que você está mexendo.
 
 ## 5. Outbox
 

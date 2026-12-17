@@ -21,15 +21,16 @@ como metadado (código, nome oficial e dependências funcionais).
 | Motor | `src/motor/execucao.ts` | Idempotência SHA-256, Ajv, timeout, versão publicada, outbox |
 | Motor | `src/motor/auditoria.ts` | Redação de segredos e retenção de cinco anos |
 | Motor | `src/motor/capacidades.ts` | Catálogo universal; `email.send` e `email.inbox_sync` executáveis no catálogo; demais `a_homologar` |
-| Motor | `src/motor/aplicativos.ts` | 12 apps oficiais e dependências app → app como metadado |
+| Motor | `src/motor/aplicativos.ts` | 11 apps oficiais e dependências app → serviço como metadado |
 | Motor | `src/motor/perfis.ts` | Fatias da base consumidas por cada app e particularidades isoladas |
 | Motor | `src/motor/regras.ts` | Registro normativo `UM-001` a `UM-024` |
 | API | `openapi/applicom-core.v2.yaml` | Cópia canônica do contrato HTTP do Core |
 
 ## Orquestradores
 
-Core, Vision, Fiscaly e Back **não são aplicativos**. São organizações de instruções,
-funções, design, layout e dados do ecossistema:
+Core, Vision, Fiscaly, Back e AIDIA **não são aplicativos**. São organizações de
+instruções, funções, design, layout, norma, dados e governança de IA do
+ecossistema:
 
 | Orquestrador | Organiza |
 |---|---|
@@ -38,6 +39,7 @@ funções, design, layout e dados do ecossistema:
 | APLICOM Vision | design e layout |
 | APLICOM Fiscaly | norma fiscal (catálogos e validação) |
 | APLICOM Back | dados |
+| APLICOM AIDIA | governança de IA (orquestração, política e custo) |
 
 O registro público fica em `src/motor/orquestradores.ts`. Aplicativos consomem
 os orquestradores; nenhum orquestrador é um aplicativo e nenhum aplicativo é

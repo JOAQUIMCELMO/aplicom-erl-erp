@@ -13,12 +13,18 @@ import {
   MESSAGES_PT_BR,
   obterAplicativo,
   obterCapacidade,
+  obterOrquestrador,
   obterPerfil,
+  obterPerfilServico,
+  dependenciasServicoDe,
   RETRYABLE,
   ORQUESTRADORES,
+  SERVICOS_UNIVERSAIS,
+  servicoRespeitaFronteiras,
   particularidadesIsoladas,
   usaSegundoBackend,
   ehOrquestrador,
+  ehServicoUniversal,
   prazoAuditoriaMs,
   redactParameters,
   regrasObrigatorias,
@@ -30,8 +36,8 @@ import {
 } from '../src/index.js';
 
 describe('base APLICOM — regras universais', () => {
-  it('publica os 12 aplicativos oficiais com nomes exatos', () => {
-    expect(APLICATIVOS_OFICIAIS).toHaveLength(12);
+  it('publica os 11 aplicativos oficiais com nomes exatos', () => {
+    expect(APLICATIVOS_OFICIAIS).toHaveLength(11);
     expect(obterAplicativo('APLICOM_ERLY')?.nomeOficial).toBe('APLICOM ERLy');
     expect(obterAplicativo('WEBNETSHOP')?.codigo).toBe('WEBNETSHOP');
     expect(obterAplicativo('APLICOM_CONVENS')?.nomeOficial).toBe('APLICOM CONVENS');
@@ -191,24 +197,31 @@ describe('base APLICOM — regras universais', () => {
       item.destino === 'APLICOM_CLASSIXQUESTY' && item.via === 'core')).toBe(true);
   });
 
-  it('mantém a AIDIA fail-closed e isolada até a homologação de capacidades de IA', () => {
-    const perfil = obterPerfil('APLICOM_AIDIA');
-    expect(perfil?.publico).toContain('planos e cotas de IA');
-    expect(perfil?.fatiasBase).toContain('auditoria');
-    expect(perfil?.particularidades.map((item) => item.nome)).toEqual([
-      'Planos e catálogo',
-      'Assinaturas e ciclos',
-      'Cotas e rateio por projeto',
-      'Consumo e relatórios',
-      'Gate de capacidades a homologar',
-    ]);
-    expect(particularidadesIsoladas('APLICOM_AIDIA')).toBe(true);
-    expect(usaSegundoBackend('APLICOM_AIDIA')).toBe(true);
+  it('registra a AIDIA como serviço universal de governança de IA', () => {
+    const orquestrador = obterOrquestrador('APLICOM_AIDIA');
+    expect(orquestrador?.tipo).toBe('governanca_ia');
+    expect(orquestrador?.repositorio).toBe('aplicom-aidia');
+    expect(ehOrquestrador('APLICOM_AIDIA')).toBe(true);
+    expect(ehServicoUniversal('APLICOM_AIDIA')).toBe(true);
+    expect(obterAplicativo('APLICOM_AIDIA')).toBeUndefined();
+    expect(APLICATIVOS_OFICIAIS.some((app) => app.codigo === 'APLICOM_AIDIA')).toBe(false);
+
+    const perfil = obterPerfilServico('APLICOM_AIDIA');
+    expect(perfil?.publico).toContain('governança de IA');
+    expect(perfil?.responsabilidades).toContain('Avaliar, medir e limitar o consumo por aplicativo e projeto');
+    expect(perfil?.guardaSegredos).toBe(false);
+    expect(perfil?.executaCapacidades).toBe(false);
+    expect(perfil?.escopoEstado).toBe('tenant_app_projeto');
+    expect(servicoRespeitaFronteiras('APLICOM_AIDIA')).toBe(true);
+
     expect(capacidadeExecutavel('ai.completion')).toBe(false);
     expect(capacidadeExecutavel('embedding.create')).toBe(false);
     expect(capacidadeExecutavel('payment.charge')).toBe(false);
     expect(capacidadeExecutavel('email.send')).toBe(true);
-    const dependencias = dependenciasDe('APLICOM_AIDIA');
+
+    const dependencias = dependenciasServicoDe('APLICOM_AIDIA');
+    expect(dependencias.some((item) =>
+      item.destino === 'APLICOM_CORE' && item.via === 'core')).toBe(true);
     expect(dependencias.some((item) =>
       item.destino === 'APLICOM_CLASSIXPAY' && item.via === 'core')).toBe(true);
     expect(dependencias.some((item) =>
@@ -228,6 +241,7 @@ describe('base APLICOM — regras universais', () => {
       'Contexto por tenant',
       'Avaliação e moderação local',
       'Privacidade e relatórios',
+      'Espelho conversacional por aplicativo',
     ]);
     expect(particularidadesIsoladas('APLICOM_ERLY')).toBe(true);
     expect(usaSegundoBackend('APLICOM_ERLY')).toBe(true);
@@ -235,9 +249,8 @@ describe('base APLICOM — regras universais', () => {
     expect(capacidadeExecutavel('embedding.create')).toBe(false);
     expect(capacidadeExecutavel('moderation.check')).toBe(false);
     expect(capacidadeExecutavel('email.send')).toBe(true);
-    const perfilAidia = obterPerfil('APLICOM_AIDIA');
-    expect(perfilAidia?.particularidades.every((item) =>
-      item.isolamento === 'backend_do_aplicativo')).toBe(true);
+    expect(dependenciasDe('APLICOM_ERLY').some((item) =>
+      item.destino === 'APLICOM_AIDIA' && item.via === 'metadado')).toBe(true);
   });
 
   it('mantém o CONVENS fail-closed e isolado até a homologação do WhatsApp', () => {
@@ -297,16 +310,22 @@ describe('base APLICOM — regras universais', () => {
     expect(capacidadeExecutavel('email.send')).toBe(true);
   });
 
-  it('separa orquestradores de aplicativos', () => {
+  it('separa a base, cinco serviços universais e os aplicativos', () => {
     expect(ORQUESTRADORES.map((item) => item.nome)).toEqual([
       'APLICOM',
       'APLICOM Core',
       'APLICOM Vision',
       'APLICOM Fiscaly',
       'APLICOM Back',
+      'APLICOM AIDIA',
     ]);
+    expect(SERVICOS_UNIVERSAIS).toHaveLength(5);
+    expect(SERVICOS_UNIVERSAIS.every((item) => item.codigo !== 'APLICOM_BASE')).toBe(true);
     expect(ehOrquestrador('APLICOM_CORE')).toBe(true);
     expect(ehOrquestrador('APLICOM_FISCALY')).toBe(true);
+    expect(ehOrquestrador('APLICOM_AIDIA')).toBe(true);
+    expect(ehServicoUniversal('APLICOM_AIDIA')).toBe(true);
+    expect(ehServicoUniversal('APLICOM_BASE')).toBe(false);
     expect(ehOrquestrador('APLICOM_RCAFACIL')).toBe(false);
     expect(APLICATIVOS_OFICIAIS.some((app) => ehOrquestrador(app.codigo))).toBe(false);
   });

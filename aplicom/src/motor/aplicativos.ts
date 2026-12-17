@@ -1,7 +1,8 @@
 /**
  * Classificação universal dos aplicativos oficiais. A base conhece os códigos,
  * nomes e relações funcionais, mas não importa backend nem frontend de app (D11).
- * A seta de dependência é sempre: aplicativo → base/Core.
+ * A seta de dependência é sempre: aplicativo → base/serviços universais; a AIDIA
+ * é serviço de governança (ORQUESTRADORES), não aplicativo de negócio.
  */
 export type CategoriaAplicativo =
   | 'gestao_empresarial'
@@ -30,7 +31,6 @@ export const APLICATIVOS_OFICIAIS: readonly AplicativoOficial[] = [
   { codigo: 'APLICOM_CLASSIXPAY', nomeOficial: 'APLICOM CLASSIXPAY', categoria: 'servicos_classix', repositorio: 'classixpay' },
   { codigo: 'APLICOM_CLASSIXPRESTO', nomeOficial: 'APLICOM CLASSIXPRESTO', categoria: 'servicos_classix', repositorio: 'classixpresto' },
   { codigo: 'APLICOM_CLASSIXQUESTY', nomeOficial: 'APLICOM CLASSIXQUESTY', categoria: 'servicos_classix', repositorio: 'classixquesty' },
-  { codigo: 'APLICOM_AIDIA', nomeOficial: 'APLICOM AIDIA', categoria: 'servicos_classix', repositorio: 'aplicom-aidia' },
   { codigo: 'APLICOM_ERLY', nomeOficial: 'APLICOM ERLy', categoria: 'inteligencia_artificial', repositorio: 'erly' },
   { codigo: 'APLICOM_CONVENS', nomeOficial: 'APLICOM CONVENS', categoria: 'relacionamento_cliente', repositorio: 'convens' },
 ] as const;
@@ -56,16 +56,31 @@ export const DEPENDENCIAS_APLICATIVOS: readonly DependenciaAplicativo[] = [
   { origem: 'WEBNETSHOP', destino: 'APLICOM_CLASSIXPAY', tipo: 'capacidade', via: 'core', descricao: 'cobrança e estorno no checkout' },
   { origem: 'WEBNETSHOP', destino: 'APLICOM_ENTREGAS', tipo: 'capacidade', via: 'core', descricao: 'cotação de frete e pedido de entrega' },
   { origem: 'APLICOM_CLASSIXPRESTO', destino: 'APLICOM_CLASSIXPAY', tipo: 'capacidade', via: 'core', descricao: 'reembolso aprovado' },
-  { origem: 'APLICOM_AIDIA', destino: 'APLICOM_CLASSIXPAY', tipo: 'capacidade', via: 'core', descricao: 'cobrança de assinatura e excesso' },
   { origem: 'APLICOM_IAVENDAI', destino: 'APLICOM_CLASSIXPAY', tipo: 'capacidade', via: 'core', descricao: 'recebimentos conciliados' },
   { origem: 'APLICOM_OFICINA', destino: 'APLICOM_IAVENDAI', tipo: 'dominio', via: 'metadado', descricao: 'estoque de peças, centro de custo e faturamento' },
   { origem: 'APLICOM_CLASSIXPAY', destino: 'WEBNETSHOP', tipo: 'dominio', via: 'metadado', descricao: 'pedido relacionado na conciliação' },
   { origem: 'APLICOM_CLASSIXPAY', destino: 'APLICOM_IAVENDAI', tipo: 'dominio', via: 'metadado', descricao: 'conciliação contábil' },
-  { origem: 'APLICOM_AIDIA', destino: 'APLICOM_ERLY', tipo: 'dominio', via: 'metadado', descricao: 'plano e cota governam o consumo de IA' },
+  { origem: 'APLICOM_ERLY', destino: 'APLICOM_AIDIA', tipo: 'dominio', via: 'metadado', descricao: 'plano e cota da AIDIA como metadado que governa o consumo de IA' },
   { origem: 'APLICOM_CONVENS', destino: 'APLICOM_RCAFACIL', tipo: 'dominio', via: 'metadado', descricao: 'contatos do CRM ligados às oportunidades do representante' },
   { origem: 'APLICOM_CONVENS', destino: 'APLICOM_CLASSIXPAY', tipo: 'capacidade', via: 'core', descricao: 'cobrança de pedidos da conversa' },
   { origem: 'WEBNETSHOP', destino: 'APLICOM_CONVENS', tipo: 'capacidade', via: 'core', descricao: 'atendimento e compra via conversa' },
 ] as const;
+
+/**
+ * Dependências dos serviços universais. A AIDIA governa, mas não executa:
+ * segredos, catálogo, custo e efeitos externos ficam no Core.
+ */
+export type DependenciaServico = DependenciaAplicativo;
+
+export const DEPENDENCIAS_SERVICOS: readonly DependenciaServico[] = [
+  { origem: 'APLICOM_AIDIA', destino: 'APLICOM_CORE', tipo: 'requisito', via: 'core', descricao: 'execução, segredos, catálogo e custo real ficam no Core' },
+  { origem: 'APLICOM_AIDIA', destino: 'APLICOM_CLASSIXPAY', tipo: 'capacidade', via: 'core', descricao: 'cobrança de assinatura e excesso' },
+  { origem: 'APLICOM_AIDIA', destino: 'APLICOM_ERLY', tipo: 'dominio', via: 'metadado', descricao: 'plano e cota governam o consumo de IA' },
+] as const;
+
+export function dependenciasServicoDe(codigo: string): readonly DependenciaServico[] {
+  return DEPENDENCIAS_SERVICOS.filter((dependencia) => dependencia.origem === codigo);
+}
 
 /** Alias mantido apenas para registros e tokens emitidos antes do rename. */
 export const ALIASES_APLICATIVOS: Readonly<Record<string, string>> = {

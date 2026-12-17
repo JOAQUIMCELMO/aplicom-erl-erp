@@ -4,17 +4,21 @@ import {
 } from '../../src/core/conhecimento.js';
 
 describe('ERLy — manual de uso do ecossistema', () => {
-  it('cobre os 12 aplicativos do catálogo oficial', () => {
+  it('cobre a hierarquia canônica e os aplicativos do catálogo oficial', () => {
     const apps = TOPICOS_MANUAL.map((topico) => topico.app
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
     const esperados = [
       'rcafacil', 'classixmail', 'classixpay', 'convens', 'classixquesty',
-      'classixpresto', 'oficina', 'iavendai', 'webnetshop', 'entregas',
-      'aidia', 'erly',
+      'classixpresto', 'oficina', 'iavendai', 'webnetshop', 'entregas', 'erly',
     ];
     for (const app of esperados) {
       expect(apps.some((valor) => valor.includes(app))).toBe(true);
     }
+    const hierarquia = TOPICOS_MANUAL.find((topico) => topico.id === 'hierarquia');
+    expect(hierarquia?.resumo).toContain('cinco serviços universais');
+    expect(hierarquia?.resumo).toContain('11 aplicativos');
+    const aidia = TOPICOS_MANUAL.find((topico) => topico.id === 'aidia');
+    expect(aidia?.resumo).toContain('serviço universal de governança de IA');
     expect(TOPICOS_MANUAL.every((topico) => topico.fonte.length > 0)).toBe(true);
   });
 

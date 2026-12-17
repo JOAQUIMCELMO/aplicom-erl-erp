@@ -1,6 +1,6 @@
 /**
  * Orquestradores não são aplicativos. Organizam instruções, funções, design,
- * layout, dados, norma fiscal e padrões universais do ecossistema APLICOM.
+ * layout, dados, norma fiscal, governança de IA e padrões universais do ecossistema APLICOM.
  * Aplicativos consomem os orquestradores; nenhum orquestrador é um app.
  */
 export type TipoOrquestrador =
@@ -8,7 +8,8 @@ export type TipoOrquestrador =
   | 'funcoes'
   | 'design_e_layout'
   | 'dados'
-  | 'norma_fiscal';
+  | 'norma_fiscal'
+  | 'governanca_ia';
 
 export interface Orquestrador {
   nome: string;
@@ -61,7 +62,19 @@ export const ORQUESTRADORES: readonly Orquestrador[] = [
     finalidade: 'Organização dos dados: esquemas, migrações, repositórios e RLS por tenant.',
     aliases: [],
   },
+  {
+    nome: 'APLICOM AIDIA',
+    codigo: 'APLICOM_AIDIA',
+    tipo: 'governanca_ia',
+    repositorio: 'aplicom-aidia',
+    finalidade: 'Governança de IA: políticas, cotas, avaliação e controle de consumo. Não guarda segredos, não escolhe provedor e não executa capacidades; o Core permanece executor, guardião de segredos e fonte de custo.',
+    aliases: ['AIDIA'],
+  },
 ] as const;
+
+/** A base mais cinco serviços universais; nenhum aplicativo entra nesta lista. */
+export const SERVICOS_UNIVERSAIS: readonly Orquestrador[] = ORQUESTRADORES
+  .filter((orquestrador) => orquestrador.codigo !== 'APLICOM_BASE');
 
 export function obterOrquestrador(codigo: string): Orquestrador | undefined {
   return ORQUESTRADORES.find((orquestrador) => orquestrador.codigo === codigo);
@@ -70,4 +83,9 @@ export function obterOrquestrador(codigo: string): Orquestrador | undefined {
 /** Um código de aplicativo nunca pode ser confundido com um orquestrador. */
 export function ehOrquestrador(codigo: string): boolean {
   return obterOrquestrador(codigo) !== undefined;
+}
+
+/** AIDIA é orquestrador de governança, não aplicativo de negócio. */
+export function ehServicoUniversal(codigo: string): boolean {
+  return ehOrquestrador(codigo) && codigo !== 'APLICOM_BASE';
 }

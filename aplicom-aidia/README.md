@@ -1,14 +1,21 @@
 # APLICOM AIDIA
 
 - **Nome oficial:** APLICOM AIDIA
-- **Família:** Serviços CLASSIX
-- **Finalidade:** Gestão de planos de IA
-- **Código de aplicativo:** `APLICOM_AIDIA`
+- **Categoria:** Serviço universal de governança de IA
+- **Finalidade:** Planos, cotas, avaliação e controle de consumo de IA
+- **Código de contrato:** `APLICOM_AIDIA`
 - **Repositório:** `aplicom-aidia/`
 
 Especificação completa: [`SPEC.md`](./SPEC.md).
 
-Este é um **aplicativo**. Não confundir com `aplicom-vision/`, que contém somente design e layout. A gestão de planos, cotas e assinaturas fica em `backend/`; o uso de modelos de IA é capacidade do APLICOM Core, com segredos guardados apenas no Core.
+Este é o **quinto serviço universal**, não um aplicativo. A base registra a AIDIA
+em `ORQUESTRADORES` com o tipo `governanca_ia`; os aplicativos ficam abaixo dela
+na hierarquia. Não confundir com `aplicom-vision/` (somente design e layout) nem
+com o `aplicom-core/` (execução, segredos e custo). A gestão de planos, cotas e
+assinaturas fica em `backend/`; o uso de modelos de IA é capacidade do APLICOM
+Core, com segredos guardados apenas no Core. Catálogos e políticas são globais;
+consumo e decisões são escopados por `tenant + app + projeto`. A AIDIA não escolhe
+provedor, não faz fallback local, não executa capacidade e não estima custo.
 
 Nenhuma chave de modelo de IA existe neste repositório ou no frontend.
 

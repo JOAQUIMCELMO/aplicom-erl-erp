@@ -3,15 +3,20 @@
 Fonte: `PROTOCOLO_OPERACIONAL.md` §4 (estado de 29/11/2026). Confirme no diretório do app
 antes de usar; o catálogo pode evoluir sem esta skill ser atualizada.
 
-## Orquestradores
+## Base e serviços universais
 
-| Diretório | Pacote | Papel |
-|---|---|---|
-| `aplicom/` | `@aplicom/base` | Instruções, padrões, motor, perfis, catálogo de capacidades |
-| `aplicom-core/` | `@aplicom/core` | Funções, autenticação, catálogo global, outbox, execuções |
-| `aplicom-vision/` | `@aplicom/vision` | Design, layout, tokens, validação visual |
-| `aplicom-fiscaly/` | `@aplicom/fiscaly` | Catálogos fiscais versionados, domínios e validação |
-| `aplicom-back/` | `@aplicom/back` | Padrão de dados, migrações, repositórios, RLS |
+Hierarquia canônica: base → cinco serviços universais → aplicativos. A AIDIA é
+serviço de governança de IA, não aplicativo; o Core continua executor, guardião
+de segredos e fonte de custo.
+
+| Nível | Diretório | Pacote | Papel |
+|---|---|---|---|
+| Base | `aplicom/` | `@aplicom/base` | Instruções, padrões, motor, perfis, catálogo de capacidades |
+| Serviço | `aplicom-core/` | `@aplicom/core` | Funções, autenticação, catálogo global, outbox, execuções, segredos e custo |
+| Serviço | `aplicom-back/` | `@aplicom/back` | Padrão de dados, migrações, repositórios, RLS |
+| Serviço | `aplicom-vision/` | `@aplicom/vision` | Design, layout, tokens, validação visual |
+| Serviço | `aplicom-fiscaly/` | `@aplicom/fiscaly` | Catálogos fiscais versionados, domínios e validação |
+| Serviço | `aplicom-aidia/` | `@aplicom/aidia-backend`, `@aplicom/aidia-frontend` | Governança de IA: políticas, cotas, eval e controle; sem segredo e sem execução |
 
 ## Aplicativos
 
@@ -27,8 +32,10 @@ antes de usar; o catálogo pode evoluir sem esta skill ser atualizada.
 | 8 | APLICOM IAVENDAI | `APLICOM_IAVENDAI` | `iavendai/` | `aplicom_iavendai` | `iavendai_app` | conferir `SPEC.md` |
 | 9 | WEBNETSHOP | `WEBNETSHOP` | `webnetshop/` | `aplicom_webnetshop` | `webnetshop_app` | conferir `SPEC.md` |
 | 10 | APLICOM ENTREGAS | `APLICOM_ENTREGAS` | `entregas/` | `aplicom_entregas` | `entregas_app` | `/api/v1/entregas` |
-| 11 | APLICOM AIDIA | `APLICOM_AIDIA` | `aplicom-aidia/` | `aplicom_aidia` | `aidia_app` | `/api/v1/aidia` |
-| 12 | APLICOM ERLy | `APLICOM_ERLY` | `erly/` | `aplicom_erly` | `erly_app` | `/api/v1/erly` |
+| 11 | APLICOM ERLy | `APLICOM_ERLY` | `erly/` | `aplicom_erly` | `erly_app` | `/api/v1/erly` |
+
+A AIDIA não é app: está na tabela de serviços acima. Identificadores de contrato
+(`APLICOM_AIDIA`, `/api/v1/aidia/*`, `aplicom_aidia`, `aidia_app`) permanecem.
 
 Todos os apps usam `npm run validar` no frontend (17 regras `APLICOM_V1`).
 

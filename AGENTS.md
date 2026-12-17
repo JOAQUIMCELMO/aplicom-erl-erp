@@ -2,6 +2,8 @@
 
 Este arquivo vale para o OpenAI Codex/OpenCode executando dentro do workspace APLICOM. O AIDIA é o plano de controle; o APLICOM Core é o único executor de capacidade, guardião de segredos e fonte de custo.
 
+**Hierarquia canônica:** base APLICOM → cinco serviços universais (Core, Back, Vision, Fiscaly e AIDIA) → 11 aplicativos, com ERLy como agente principal. A AIDIA não é aplicativo: não guarda segredo, não escolhe provedor, não executa capacidade e não duplica a parte conversacional dos apps. Catálogos e políticas são globais; estado de consumo é escopado por `tenant + app + projeto`. O espelho do ERLy em cada app é perfil/escopo, não cópia de código.
+
 ## 1. Economia de contexto (OODA)
 
 - Nunca leia arquivos com mais de 500 linhas inteiros: filtre por intervalo de linhas ou busque o símbolo desejado primeiro.

@@ -100,15 +100,19 @@ Autorização para um aplicativo **não** se estende aos demais. Autorização p
 
 ## 4. Catálogo oficial e identificadores
 
-### 4.1. Orquestradores
+### 4.1. Base e serviços universais
 
-| Diretório | Pacote | Papel |
-|---|---|---|
-| `aplicom/` | `@aplicom/base` | Instruções, padrões, motor, perfis e catálogo de capacidades |
-| `aplicom-core/` | `@aplicom/core` | Funções, autenticação, catálogo global, outbox, execuções |
-| `aplicom-vision/` | `@aplicom/vision` | Design, layout, tokens e validação visual |
-| `aplicom-fiscaly/` | `@aplicom/fiscaly` | Norma fiscal: catálogos versionados, versões de estrutura e validação determinística |
-| `aplicom-back/` | `@aplicom/back` | Padrão de dados, migrações, repositórios e RLS |
+Hierarquia canônica: a base no topo; cinco serviços universais (Core, Back,
+Vision, Fiscaly e AIDIA); os aplicativos abaixo. Nenhum serviço é aplicativo.
+
+| Nível | Diretório | Pacote | Papel |
+|---|---|---|---|
+| Base | `aplicom/` | `@aplicom/base` | Instruções, padrões, motor, perfis e catálogo de capacidades |
+| Serviço | `aplicom-core/` | `@aplicom/core` | Funções, autenticação, catálogo global, outbox, execuções, segredos e custo |
+| Serviço | `aplicom-back/` | `@aplicom/back` | Padrão de dados, migrações, repositórios e RLS |
+| Serviço | `aplicom-vision/` | `@aplicom/vision` | Design, layout, tokens e validação visual |
+| Serviço | `aplicom-fiscaly/` | `@aplicom/fiscaly` | Norma fiscal: catálogos versionados, versões de estrutura e validação determinística |
+| Serviço | `aplicom-aidia/` | `@aplicom/aidia-backend`, `@aplicom/aidia-frontend` | Governança de IA: políticas, cotas, eval e controle; sem segredo e sem execução |
 
 ### 4.2. Aplicativos consolidados
 
@@ -124,8 +128,11 @@ Autorização para um aplicativo **não** se estende aos demais. Autorização p
 | 8 | APLICOM IAVENDAI | `APLICOM_IAVENDAI` | `iavendai/` | `@aplicom/iavendai-backend`, `@aplicom/iavendai-frontend` | `aplicom_iavendai` | `iavendai_app` |
 | 9 | WEBNETSHOP | `WEBNETSHOP` | `webnetshop/` | `@aplicom/webnetshop-backend`, `@aplicom/webnetshop-frontend` | `aplicom_webnetshop` | `webnetshop_app` |
 | 10 | APLICOM ENTREGAS | `APLICOM_ENTREGAS` | `entregas/` | `@aplicom/entregas-backend`, `@aplicom/entregas-frontend` | `aplicom_entregas` | `entregas_app` |
-| 11 | APLICOM AIDIA | `APLICOM_AIDIA` | `aplicom-aidia/` | `@aplicom/aidia-backend`, `@aplicom/aidia-frontend` (AIDIA-1 implementada) | `aplicom_aidia` | `aidia_app` |
-| 12 | APLICOM ERLy | `APLICOM_ERLY` | `erly/` | `@aplicom/erly-backend`, `@aplicom/erly-frontend` (ERLy-1 implementada) | `aplicom_erly` | `erly_app` |
+| 11 | APLICOM ERLy | `APLICOM_ERLY` | `erly/` | `@aplicom/erly-backend`, `@aplicom/erly-frontend` (ERLy-1 implementada) | `aplicom_erly` | `erly_app` |
+
+A AIDIA não é aplicativo: está em §4.1 como quinto serviço universal. Seus
+identificadores de contrato (`APLICOM_AIDIA`, `/api/v1/aidia/*`, `aplicom_aidia`,
+`aidia_app`, `@aplicom/aidia-*`) permanecem inalterados.
 
 **AIDIA e ERLy eram os dois passos críticos finais; ambos foram concluídos.** A AIDIA-1 foi implementada e validada em `aplicom-aidia/backend/` e `aplicom-aidia/frontend/`, com `SPEC.md` preservado. A ERLy-1 foi escrita do zero em `erly/backend/` e `erly/frontend/`: agente do ecossistema e manual de uso, sem copiar, clonar ou renomear qualquer arquivo da AIDIA. `SPEC.md` e `README.md` foram revisados para descrever o agente e seu uso.
 
@@ -201,6 +208,10 @@ $env:JWT_AUDIENCE='aplicom-core'
 
 ### 6.4. Registro das fatias P4, P5 e P6 (29/11/2026)
 
+> Registro histórico: “doze backends” inclui a AIDIA, que naquela data ainda era
+> classificada como aplicativo. A classificação vigente é 11 aplicativos mais a
+> AIDIA como quinto serviço universal.
+
 - **P4 — outbox transacional síncrono:** cada um dos doze backends passou a ter
   `email_outbox` com RLS `ENABLE`/`FORCE`, policy `p_tenant`, `GRANT` somente à
   role de runtime e índice único em `(tenant_id, idempotency_key)`. O evento é
@@ -226,6 +237,11 @@ $env:JWT_AUDIENCE='aplicom-core'
 ---
 
 ## 7. Qualidade e validação
+
+> Registro histórico: as contagens “doze apps/frontends/backends” abaixo vêm das
+> revalidações de 29/11/2026 e 12/12/2026, quando a AIDIA ainda era classificada
+> como aplicativo. A classificação vigente é 11 aplicativos mais a AIDIA como
+> quinto serviço universal.
 
 ### 7.1. Critérios de fechamento
 
@@ -367,7 +383,7 @@ Decisões já tomadas e que permanecem vigentes:
 
 Somente com autorização explícita:
 
-1. **Distribuição do PMEU 1.2** após a limpeza editorial, sem acessar os 12 aplicativos. O pacote segue não homologado e nenhum revisor o recebeu até aqui.
+1. **Distribuição do PMEU 1.2** após a limpeza editorial, sem acessar os 11 aplicativos. O pacote segue não homologado e nenhum revisor o recebeu até aqui.
 2. **Pendências da AIDIA além das fatias entregues** — A1–A7, o adaptador OpenAI→Core, os controles A4/A5/A6 e os cinco protocolos de controle (`OBDC` → `EEEE`, em `STANDBY_FIRST`) já estão implementados e validados (commits locais `623eb01` e `779e132`). Continuam em aberto, por dependência externa ou novo escopo:
    - execução de `ai.completion` e `embedding.create` e cobrança via `payment.charge` dependem de homologação ERL no Core; o pedido de `ai.completion` está em `aplicom-aidia/DOSSIE_HOMOLOGACAO_ERL.md`;
    - expor custo ao aplicativo exige alteração no Core e no OpenAPI; até lá o AIDIA mantém `null`/“não informado pelo Core”, sem estimativa local;
