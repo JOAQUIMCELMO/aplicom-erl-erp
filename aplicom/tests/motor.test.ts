@@ -51,8 +51,8 @@ describe('base APLICOM — regras universais', () => {
     expect(obterAplicativo('APLICOM_CLINIC')?.nomeOficial).toBe('APLICOM CLINIC');
     expect(obterAplicativo('APLICOM_CLINIC')?.repositorio).toBe('Clinic');
     expect(obterAplicativo('APLICOM_CLINIC')?.categoria).toBe('saude');
-    expect(obterPerfil('APLICOM_CLINIC')?.backendProprio).toBe(false);
-    expect(obterPerfil('APLICOM_CLINIC')?.bancoProprio).toBe(false);
+    expect(obterPerfil('APLICOM_CLINIC')?.backendProprio).toBe(true);
+    expect(obterPerfil('APLICOM_CLINIC')?.bancoProprio).toBe(true);
     expect(particularidadesIsoladas('APLICOM_CLINIC')).toBe(true);
     expect(usaSegundoBackend('APLICOM_CLINIC')).toBe(false);
   });

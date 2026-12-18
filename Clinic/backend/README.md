@@ -25,4 +25,30 @@ npm run db:migrate
 npm run dev
 ```
 
+## Especialidades suportadas
+
+Este módulo inicial foca em **agenda e pacientes**. As seguintes especialidades
+são suportadas na fatia clínica (com RLS por tenant):
+
+- Clínica Geral
+- Pediatria
+- Cardiologia
+- Ortopedia
+- Dermatologia
+- Ginecologia
+- Urologia
+- Neurologia
+- Oncologia
+- Oftalmologia
+- Otorrinolaringologia
+- Radiologia
+- Geriatria
+- Medicina do Trabalho
+- Medicina Preventiva
+
+> **Nota:** Novas especialidades podem ser adicionadas nas versões seguintes. Cada
+> especialidade opera dentro do seu tenant isolado; dados de um tenant não vaziam
+> para outro. Capacidades clínicas externas (ex.: prontuário, faturamento, convênios)
+> permanecem bloqueadas (403 CAPABILITY_NOT_PUBLISHED) até homologação explícita.
+
 Banco esperado: `aplicom_clinic` em `127.0.0.1:55432`, role runtime `clinic_app` sem BYPASSRLS.

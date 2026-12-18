@@ -27,6 +27,7 @@ export interface PerfilAplicativo {
   particularidades: readonly Particularidade[];
   backendProprio: boolean;
   bancoProprio: boolean;
+  especialidades?: readonly string[];
 }
 
 export const PERFIS_APLICATIVOS: readonly PerfilAplicativo[] = [
@@ -305,8 +306,23 @@ export const PERFIS_APLICATIVOS: readonly PerfilAplicativo[] = [
       'regras_universais',
     ],
     particularidades: [],
-    backendProprio: false,
-    bancoProprio: false,
+    backendProprio: true,
+    bancoProprio: true,
+especialidades: ['clinica_geral',
+      'pediatria',
+      'cardiology',
+      'ortopedics',
+      'dermatology',
+      'ginecologia',
+      'urologia',
+      'neurology',
+      'oncology',
+      'oftalmologia',
+      'otorrinolaringologia',
+      'radiologia',
+      'geriatria',
+      'medicina_do_trabalho',
+      'medicina_preventiva'],
   },
 ] as const;
 
