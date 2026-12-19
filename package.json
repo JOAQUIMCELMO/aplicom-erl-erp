@@ -1,0 +1,39 @@
+{
+  "name": "@aplicom/monorepo",
+  "private": true,
+  "workspaces": [
+    "aplicom",
+    "aplicom-aidia",
+    "aplicom-back",
+    "aplicom-core",
+    "aplicom-fiscaly",
+    "aplicom-vision",
+    "clinic",
+    "convens",
+    "entregas",
+    "erly",
+    "iavendai",
+    "oficina",
+    "rcafacil",
+    "webnetshop",
+    "classixmail",
+    "classixpay",
+    "classixpresto",
+    "classixquesty"
+  ],
+  "scripts": {
+    "dev": "cd \"D:\\Aplicom\\Aplicom ERL\\aplicom\" && npm run typecheck",
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces"
+  },
+  "dependencies": {
+    "@aplicom/base": "file:./aplicom",
+    "@aplicom/iavendai-backend": "file:./iavendai/backend",
+    "@aplicom/iavendai-frontend": "file:./iavendai/frontend",
+    "@aplicom/convens-backend": "file:./convens/backend",
+    "@aplicom/convens-frontend": "file:./convens/frontend"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0"
+  }
+}
