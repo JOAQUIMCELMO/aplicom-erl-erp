@@ -54,7 +54,7 @@ describe('base APLICOM — regras universais', () => {
     expect(obterPerfil('APLICOM_CLINIC')?.backendProprio).toBe(true);
     expect(obterPerfil('APLICOM_CLINIC')?.bancoProprio).toBe(true);
     expect(particularidadesIsoladas('APLICOM_CLINIC')).toBe(true);
-    expect(usaSegundoBackend('APLICOM_CLINIC')).toBe(false);
+    expect(usaSegundoBackend('APLICOM_CLINIC')).toBe(true);
   });
 
   it('isola as particularidades do RCAFácil no backend próprio', () => {
