@@ -10,7 +10,7 @@ Instruções específicas deste aplicativo. As regras comuns do ecossistema fica
 | Nome oficial | APLICOM CLASSIXPAY |
 | Código | `APLICOM_CLASSIXPAY` |
 | Categoria | Serviços CLASSIX — organização de pagamentos |
-| Natureza | Aplicativo; não é orquestrador |
+| Natureza | Aplicação filha |
 | Backend | `classixpay/backend/` (`@aplicom/classixpay-backend`) |
 | Frontend | `classixpay/frontend/` (`@aplicom/classixpay-frontend`) |
 

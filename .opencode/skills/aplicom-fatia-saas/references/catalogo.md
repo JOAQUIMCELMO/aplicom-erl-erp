@@ -3,22 +3,20 @@
 Fonte: `PROTOCOLO_OPERACIONAL.md` §4 (estado de 29/11/2026). Confirme no diretório do app
 antes de usar; o catálogo pode evoluir sem esta skill ser atualizada.
 
-## Base e serviços universais
+## 6 Base
 
-Hierarquia canônica: base → cinco serviços universais → aplicativos. A AIDIA é
-serviço de governança de IA, não aplicativo; o Core continua executor, guardião
-de segredos e fonte de custo.
+Hierarquia canônica: 6 Base (aplicom, aplicom-core, aplicom-back, aplicom-vision, aplicom-fiscaly, aplicom-aidia) e 12 aplicações filhas. Todas são aplicações filhas; não existe categoria orquestrador. A AIDIA é a 6ª Base, de governança de IA; o Core continua executor, guardião de segredos e fonte de custo.
 
 | Nível | Diretório | Pacote | Papel |
 |---|---|---|---|
 | Base | `aplicom/` | `@aplicom/base` | Instruções, padrões, motor, perfis, catálogo de capacidades |
-| Serviço | `aplicom-core/` | `@aplicom/core` | Funções, autenticação, catálogo global, outbox, execuções, segredos e custo |
-| Serviço | `aplicom-back/` | `@aplicom/back` | Padrão de dados, migrações, repositórios, RLS |
-| Serviço | `aplicom-vision/` | `@aplicom/vision` | Design, layout, tokens, validação visual |
-| Serviço | `aplicom-fiscaly/` | `@aplicom/fiscaly` | Catálogos fiscais versionados, domínios e validação |
-| Serviço | `aplicom-aidia/` | `@aplicom/aidia-backend`, `@aplicom/aidia-frontend` | Governança de IA: políticas, cotas, eval e controle; sem segredo e sem execução |
+| Base | `aplicom-core/` | `@aplicom/core` | Funções, autenticação, catálogo global, outbox, execuções, segredos e custo |
+| Base | `aplicom-back/` | `@aplicom/back` | Padrão de dados, migrações, repositórios, RLS |
+| Base | `aplicom-vision/` | `@aplicom/vision` | Design, layout, tokens, validação visual |
+| Base | `aplicom-fiscaly/` | `@aplicom/fiscaly` | Catálogos fiscais versionados, domínios e validação |
+| Base | `aplicom-aidia/` | `@aplicom/aidia-backend`, `@aplicom/aidia-frontend` | Governança de IA: planos, cotas, avaliação e controle de consumo; sem segredo de provedor e sem execução |
 
-## Aplicativos
+## Aplicações filhas
 
 | # | Nome oficial | Código | Diretório | Banco | Role | Contrato |
 |---|---|---|---|---|---|---|
@@ -35,7 +33,7 @@ de segredos e fonte de custo.
 | 11 | APLICOM ERLy | `APLICOM_ERLY` | `erly/` | `aplicom_erly` | `erly_app` | `/api/v1/erly` |
 | 12 | APLICOM CLINIC | `APLICOM_CLINIC` | `Clinic/` | `aplicom_clinic` | `clinic_app` | `/api/v1/clinic` |
 
-A AIDIA não é app: está na tabela de serviços acima. Identificadores de contrato
+A AIDIA é a 6ª Base, de governança de IA; identificadores de contrato
 (`APLICOM_AIDIA`, `/api/v1/aidia/*`, `aplicom_aidia`, `aidia_app`) permanecem.
 
 Os 11 apps implementados usam `npm run validar` no frontend (17 regras `APLICOM_V1`); APLICOM CLINIC tem validação backend (agenda e pacientes) e frontend simplificado (renderização de lista e formulário de agendamento).

@@ -1,8 +1,9 @@
 /**
- * UM-006/UM-010: cada aplicativo recebe da base geral somente o que lhe pertence.
- * A particularidade do domínio fica isolada no backend do próprio aplicativo —
- * o "segundo backend", distinto do Core. A AIDIA é serviço de governança de IA
- * (ORQUESTRADORES) e por isso tem perfil de serviço, não perfil de aplicativo.
+ * UM-006/UM-010: cada aplicação filha recebe da base geral somente o que lhe
+ * pertence. A particularidade do domínio fica isolada no backend da própria
+ * aplicação — o "segundo backend", distinto do Core. As 12 aplicações filhas
+ * estão em PERFIS_APLICATIVOS; a AIDIA é a 6ª Base, de governança de IA, e tem
+ * perfil próprio fora desse catálogo.
  */
 export type FatiaBase =
   | 'identidade'
@@ -326,54 +327,59 @@ especialidades: ['clinica_geral',
   },
 ] as const;
 
-/** Perfil dos serviços universais; a AIDIA governa IA sem guardar segredo nem executar. */
-export interface PerfilServico {
-  codigo: string;
-  publico: string;
-  responsabilidades: readonly string[];
-  fronteiras: readonly string[];
-  /** Catálogos e políticas são globais; consumo e decisões são escopados. */
-  escopoEstado: 'global' | 'tenant_app_projeto';
-  guardaSegredos: boolean;
-  executaCapacidades: boolean;
-}
-
-export const PERFIS_SERVICOS: readonly PerfilServico[] = [
-  {
-    codigo: 'APLICOM_AIDIA',
-    publico: 'Orquestração e governança de IA do ecossistema',
-    responsabilidades: [
-      'Catalogar políticas, planos e cotas por tenant',
-      'Avaliar, medir e limitar o consumo por aplicativo e projeto',
-      'Aplicar protocolos de controle com gatilho explícito e STANDBY_FIRST',
-    ],
-    fronteiras: [
-      'Não guarda segredo de provedor nem chave de modelo',
-      'Não escolhe provedor, não faz fallback local e não estima custo',
-      'Não executa capacidades: o Core é o único executor, guardião de segredos e fonte de custo',
-      'Não duplica a parte conversacional dos aplicativos; o espelho do ERLy é configuração e escopo',
-    ],
-    escopoEstado: 'tenant_app_projeto',
-    guardaSegredos: false,
-    executaCapacidades: false,
-  },
-] as const;
-
 export function obterPerfil(codigo: string): PerfilAplicativo | undefined {
   return PERFIS_APLICATIVOS.find((perfil) => perfil.codigo === codigo);
 }
 
-export function obterPerfilServico(codigo: string): PerfilServico | undefined {
-  return PERFIS_SERVICOS.find((perfil) => perfil.codigo === codigo);
+/** Perfil da 6ª Base (APLICOM AIDIA), fora do catálogo das 12 filhas. */
+export interface PerfilBaseAidia {
+  codigo: 'APLICOM_AIDIA';
+  publico: string;
+  particularidades: readonly Particularidade[];
+  backendProprio: boolean;
+  bancoProprio: boolean;
+  responsabilidades: readonly string[];
+  fronteiras: readonly string[];
+  /** Catálogos e políticas são globais; consumo e decisões são escopados. */
+  escopoEstado: 'tenant_app_projeto';
+  guardaSegredos: false;
+  executaCapacidades: false;
 }
 
-/** A AIDIA só é válida como serviço se permanecer sem segredo e sem execução. */
-export function servicoRespeitaFronteiras(codigo: string): boolean {
-  const perfil = obterPerfilServico(codigo);
-  return perfil !== undefined
-    && perfil.guardaSegredos === false
-    && perfil.executaCapacidades === false
-    && perfil.escopoEstado === 'tenant_app_projeto';
+export const PERFIL_BASE_AIDIA: PerfilBaseAidia = {
+  codigo: 'APLICOM_AIDIA',
+  publico: 'Empresas que contratam planos e cotas de IA',
+  particularidades: [
+    { nome: 'Planos e catálogo', isolamento: 'backend_do_aplicativo', descricao: 'Planos por tenant com limites de requisições, tokens e preço; nenhum modelo é publicado sem homologação ERL.' },
+    { nome: 'Assinaturas e ciclos', isolamento: 'backend_do_aplicativo', descricao: 'Upgrade imediato e downgrade no início do ciclo, com pausa e cancelamento no backend do aplicativo.' },
+    { nome: 'Cotas e rateio por projeto', isolamento: 'backend_do_aplicativo', descricao: 'Rateio determinístico por projeto e verificação de cota antes de qualquer chamada ao Core.' },
+    { nome: 'Consumo e relatórios', isolamento: 'backend_do_aplicativo', descricao: 'Registro idempotente de consumo; custo financeiro apenas quando devolvido pelo Core.' },
+    { nome: 'Gate de capacidades a homologar', isolamento: 'backend_do_aplicativo', descricao: 'ai.completion, embedding.create e payment.charge retornam 403 antes de validar corpo, sem chamada ao Core, sem execução e sem estado.' },
+  ],
+  backendProprio: true,
+  bancoProprio: true,
+  responsabilidades: [
+    'Catalogar políticas, planos e cotas por tenant',
+    'Avaliar, medir e limitar o consumo por aplicativo e projeto',
+    'Aplicar protocolos de controle com gatilho explícito e STANDBY_FIRST',
+  ],
+  fronteiras: [
+    'Não guarda segredo de provedor nem chave de modelo',
+    'Não escolhe provedor, não faz fallback local e não estima custo',
+    'Não executa capacidades: o Core é o único executor, guardião de segredos e fonte de custo',
+    'Não duplica a parte conversacional dos aplicativos; o espelho do ERLy é configuração e escopo',
+  ],
+  escopoEstado: 'tenant_app_projeto',
+  guardaSegredos: false,
+  executaCapacidades: false,
+};
+
+/** A AIDIA é a 6ª Base, mas governa IA sem guardar segredo nem executar capacidade. */
+export function aidiaRespeitaFronteiras(codigo: string): boolean {
+  return codigo === PERFIL_BASE_AIDIA.codigo
+    && PERFIL_BASE_AIDIA.guardaSegredos === false
+    && PERFIL_BASE_AIDIA.executaCapacidades === false
+    && PERFIL_BASE_AIDIA.escopoEstado === 'tenant_app_projeto';
 }
 
 /** Nenhuma particularidade pode ser implementada na base ou no Core. */

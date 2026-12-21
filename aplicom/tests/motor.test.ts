@@ -1,6 +1,7 @@
 import {
   APLICATIVOS_OFICIAIS,
   CAPACIDADES_UNIVERSAIS,
+  COMPONENTES_BASE,
   REGRAS_UNIVERSAIS,
   avaliarTenant,
   capacidadeExecutavel,
@@ -13,18 +14,14 @@ import {
   MESSAGES_PT_BR,
   obterAplicativo,
   obterCapacidade,
-  obterOrquestrador,
+  obterComponenteBase,
   obterPerfil,
-  obterPerfilServico,
-  dependenciasServicoDe,
+  PERFIL_BASE_AIDIA,
   RETRYABLE,
-  ORQUESTRADORES,
-  SERVICOS_UNIVERSAIS,
-  servicoRespeitaFronteiras,
+  aidiaRespeitaFronteiras,
   particularidadesIsoladas,
   usaSegundoBackend,
-  ehOrquestrador,
-  ehServicoUniversal,
+  ehComponenteBase,
   prazoAuditoriaMs,
   redactParameters,
   regrasObrigatorias,
@@ -207,36 +204,41 @@ describe('base APLICOM — regras universais', () => {
       item.destino === 'APLICOM_CLASSIXQUESTY' && item.via === 'core')).toBe(true);
   });
 
-  it('registra a AIDIA como serviço universal de governança de IA', () => {
-    const orquestrador = obterOrquestrador('APLICOM_AIDIA');
-    expect(orquestrador?.tipo).toBe('governanca_ia');
-    expect(orquestrador?.repositorio).toBe('aplicom-aidia');
-    expect(ehOrquestrador('APLICOM_AIDIA')).toBe(true);
-    expect(ehServicoUniversal('APLICOM_AIDIA')).toBe(true);
+  it('registra a AIDIA como 6ª Base de governança de IA', () => {
+    const componente = obterComponenteBase('APLICOM_AIDIA');
+    expect(ehComponenteBase('APLICOM_AIDIA')).toBe(true);
+    expect(componente?.tipo).toBe('governanca_ia');
+    expect(componente?.repositorio).toBe('aplicom-aidia');
+    expect(obterPerfil('APLICOM_AIDIA')).toBeUndefined();
     expect(obterAplicativo('APLICOM_AIDIA')).toBeUndefined();
     expect(APLICATIVOS_OFICIAIS.some((app) => app.codigo === 'APLICOM_AIDIA')).toBe(false);
+    expect(particularidadesIsoladas('APLICOM_AIDIA')).toBe(false);
+    expect(usaSegundoBackend('APLICOM_AIDIA')).toBe(false);
 
-    const perfil = obterPerfilServico('APLICOM_AIDIA');
-    expect(perfil?.publico).toContain('governança de IA');
-    expect(perfil?.responsabilidades).toContain('Avaliar, medir e limitar o consumo por aplicativo e projeto');
-    expect(perfil?.guardaSegredos).toBe(false);
-    expect(perfil?.executaCapacidades).toBe(false);
-    expect(perfil?.escopoEstado).toBe('tenant_app_projeto');
-    expect(servicoRespeitaFronteiras('APLICOM_AIDIA')).toBe(true);
+    expect(PERFIL_BASE_AIDIA.publico).toContain('planos e cotas de IA');
+    expect(PERFIL_BASE_AIDIA.particularidades.map((item) => item.nome)).toEqual([
+      'Planos e catálogo',
+      'Assinaturas e ciclos',
+      'Cotas e rateio por projeto',
+      'Consumo e relatórios',
+      'Gate de capacidades a homologar',
+    ]);
+    expect(PERFIL_BASE_AIDIA.backendProprio).toBe(true);
+    expect(PERFIL_BASE_AIDIA.bancoProprio).toBe(true);
+    expect(PERFIL_BASE_AIDIA.responsabilidades).toContain('Avaliar, medir e limitar o consumo por aplicativo e projeto');
+    expect(PERFIL_BASE_AIDIA.fronteiras).toContain('Não guarda segredo de provedor nem chave de modelo');
+    expect(PERFIL_BASE_AIDIA.guardaSegredos).toBe(false);
+    expect(PERFIL_BASE_AIDIA.executaCapacidades).toBe(false);
+    expect(PERFIL_BASE_AIDIA.escopoEstado).toBe('tenant_app_projeto');
+    expect(aidiaRespeitaFronteiras('APLICOM_AIDIA')).toBe(true);
+    expect(aidiaRespeitaFronteiras('APLICOM_CORE')).toBe(false);
 
     expect(capacidadeExecutavel('ai.completion')).toBe(false);
     expect(capacidadeExecutavel('embedding.create')).toBe(false);
     expect(capacidadeExecutavel('payment.charge')).toBe(false);
     expect(capacidadeExecutavel('email.send')).toBe(true);
 
-    const dependencias = dependenciasServicoDe('APLICOM_AIDIA');
-    expect(dependencias.some((item) =>
-      item.destino === 'APLICOM_CORE' && item.via === 'core')).toBe(true);
-    expect(dependencias.some((item) =>
-      item.destino === 'APLICOM_CLASSIXPAY' && item.via === 'core')).toBe(true);
-    expect(dependencias.some((item) =>
-      item.destino === 'APLICOM_ERLY' && item.via === 'metadado')).toBe(true);
-    expect(dependencias.every((item) => item.via === 'core' || item.via === 'metadado')).toBe(true);
+    expect(dependenciasDe('APLICOM_AIDIA')).toEqual([]);
   });
 
   it('mantém o ERLy como agente e manual de uso, sem modelo publicado', () => {
@@ -320,24 +322,24 @@ describe('base APLICOM — regras universais', () => {
     expect(capacidadeExecutavel('email.send')).toBe(true);
   });
 
-  it('separa a base, cinco serviços universais e os aplicativos', () => {
-    expect(ORQUESTRADORES.map((item) => item.nome)).toEqual([
+  it('separa a Base das aplicações filhas', () => {
+    expect(COMPONENTES_BASE.map((item) => item.nome)).toEqual([
       'APLICOM',
       'APLICOM Core',
+      'APLICOM Back',
       'APLICOM Vision',
       'APLICOM Fiscaly',
-      'APLICOM Back',
       'APLICOM AIDIA',
     ]);
-    expect(SERVICOS_UNIVERSAIS).toHaveLength(5);
-    expect(SERVICOS_UNIVERSAIS.every((item) => item.codigo !== 'APLICOM_BASE')).toBe(true);
-    expect(ehOrquestrador('APLICOM_CORE')).toBe(true);
-    expect(ehOrquestrador('APLICOM_FISCALY')).toBe(true);
-    expect(ehOrquestrador('APLICOM_AIDIA')).toBe(true);
-    expect(ehServicoUniversal('APLICOM_AIDIA')).toBe(true);
-    expect(ehServicoUniversal('APLICOM_BASE')).toBe(false);
-    expect(ehOrquestrador('APLICOM_RCAFACIL')).toBe(false);
-    expect(APLICATIVOS_OFICIAIS.some((app) => ehOrquestrador(app.codigo))).toBe(false);
+    expect(COMPONENTES_BASE).toHaveLength(6);
+    expect(obterComponenteBase('APLICOM_CORE')?.repositorio).toBe('aplicom-core');
+    expect(obterComponenteBase('APLICOM_AIDIA')?.repositorio).toBe('aplicom-aidia');
+    expect(ehComponenteBase('APLICOM_CORE')).toBe(true);
+    expect(ehComponenteBase('APLICOM_BACK')).toBe(true);
+    expect(ehComponenteBase('APLICOM_FISCALY')).toBe(true);
+    expect(ehComponenteBase('APLICOM_AIDIA')).toBe(true);
+    expect(ehComponenteBase('APLICOM_RCAFACIL')).toBe(false);
+    expect(APLICATIVOS_OFICIAIS.some((app) => ehComponenteBase(app.codigo))).toBe(false);
   });
 
   it('classifica dependências entre apps sem importar nenhum app', () => {

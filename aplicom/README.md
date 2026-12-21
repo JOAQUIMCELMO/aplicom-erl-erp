@@ -21,29 +21,29 @@ como metadado (código, nome oficial e dependências funcionais).
 | Motor | `src/motor/execucao.ts` | Idempotência SHA-256, Ajv, timeout, versão publicada, outbox |
 | Motor | `src/motor/auditoria.ts` | Redação de segredos e retenção de cinco anos |
 | Motor | `src/motor/capacidades.ts` | Catálogo universal; `email.send` e `email.inbox_sync` executáveis no catálogo; demais `a_homologar` |
-| Motor | `src/motor/aplicativos.ts` | 12 apps oficiais (11 implementados e APLICOM CLINIC registrado) e dependências app → serviço como metadado |
-| Motor | `src/motor/perfis.ts` | Fatias da base consumidas por cada app e particularidades isoladas |
+| Motor | `src/motor/aplicativos.ts` | 12 aplicações filhas oficiais e dependências declaradas como metadado |
+| Motor | `src/motor/base.ts` | Catálogo das 6 Base do ecossistema, incluindo a governança de IA (AIDIA) |
+| Motor | `src/motor/perfis.ts` | Fatias da base consumidas por cada app, particularidades isoladas e perfil da Base AIDIA |
 | Motor | `src/motor/regras.ts` | Registro normativo `UM-001` a `UM-024` |
 | API | `openapi/applicom-core.v2.yaml` | Cópia canônica do contrato HTTP do Core |
 
-## Orquestradores
+## 6 Base
 
-Core, Vision, Fiscaly, Back e AIDIA **não são aplicativos**. São organizações de
-instruções, funções, design, layout, norma, dados e governança de IA do
-ecossistema:
+As 6 Base do ecossistema são aplicom, APLICOM Core, APLICOM Back, APLICOM Vision, APLICOM Fiscaly e APLICOM AIDIA.
+Não são aplicações filhas: organizam instruções, funções, dados, design/layout, norma fiscal e governança de IA:
 
-| Orquestrador | Organiza |
+| Base | Organiza |
 |---|---|
 | APLICOM (esta base) | instruções e padrões universais |
 | APLICOM Core | funções |
 | APLICOM Vision | design e layout |
 | APLICOM Fiscaly | norma fiscal (catálogos e validação) |
 | APLICOM Back | dados |
-| APLICOM AIDIA | governança de IA (orquestração, política e custo) |
+| APLICOM AIDIA | governança de IA (planos, cotas, avaliação e consumo), sem segredo de provedor nem execução |
 
-O registro público fica em `src/motor/orquestradores.ts`. Aplicativos consomem
-os orquestradores; nenhum orquestrador é um aplicativo e nenhum aplicativo é
-confundido com um orquestrador.
+O registro público fica em `src/motor/base.ts`.
+A APLICOM AIDIA é a 6ª Base, de governança de IA; o Core continua executor, guardião de segredos e fonte de custo.
+As aplicações filhas consomem a Base; nenhum componente da Base é aplicação filha e nenhuma aplicação filha é confundida com a Base.
 
 Cada aplicativo recebe da base geral somente o que lhe pertence. O que é
 particular — como as representadas, prepostos e tabelas de comissão do RCAFácil —

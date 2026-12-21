@@ -1,7 +1,7 @@
 {
   "name": "@aplicom/fiscaly",
   "version": "0.1.0",
-  "description": "Norma fiscal: catálogos versionados, domínios e validação determinística. Não é aplicativo.",
+  "description": "Base (norma fiscal): catálogos versionados, domínios e validação determinística. Não é aplicação filha.",
   "private": true,
   "type": "module",
   "main": "./src/index.js",

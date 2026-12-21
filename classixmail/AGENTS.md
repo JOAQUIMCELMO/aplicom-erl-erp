@@ -10,7 +10,7 @@ Instruções específicas deste aplicativo. As regras comuns do ecossistema fica
 | Nome oficial | APLICOM CLASSIXMAIL |
 | Código | `APLICOM_CLASSIXMAIL` |
 | Categoria | Serviços CLASSIX — arquivamento e classificação de e-mails |
-| Natureza | Aplicativo; não é orquestrador |
+| Natureza | Aplicação filha |
 | Backend | `classixmail/backend/` (`@aplicom/classixmail-backend`) |
 | Frontend | `classixmail/frontend/` (`@aplicom/classixmail-frontend`) |
 

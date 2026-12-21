@@ -1,7 +1,7 @@
 # AGENTS — @aplicom/vision (aplicom-vision)
 
 ## 1. Papel do pacote
-Orquestrador de design e layout: tokens, classes, regras, padrão `APLICOM_V1`, CSS e validador.
+Base (design e layout): tokens, classes, regras, padrão `APLICOM_V1`, CSS e validador.
 Biblioteca/CLI; não contém regra de negócio, dado ou integração.
 
 ## 2. Fronteira

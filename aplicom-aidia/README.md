@@ -1,21 +1,21 @@
 # APLICOM AIDIA
 
 - **Nome oficial:** APLICOM AIDIA
-- **Categoria:** Serviço universal de governança de IA
+- **Categoria:** Base — governança de IA (6ª Base)
 - **Finalidade:** Planos, cotas, avaliação e controle de consumo de IA
 - **Código de contrato:** `APLICOM_AIDIA`
 - **Repositório:** `aplicom-aidia/`
 
 Especificação completa: [`SPEC.md`](./SPEC.md).
 
-Este é o **quinto serviço universal**, não um aplicativo. A base registra a AIDIA
-em `ORQUESTRADORES` com o tipo `governanca_ia`; os aplicativos ficam abaixo dela
-na hierarquia. Não confundir com `aplicom-vision/` (somente design e layout) nem
-com o `aplicom-core/` (execução, segredos e custo). A gestão de planos, cotas e
-assinaturas fica em `backend/`; o uso de modelos de IA é capacidade do APLICOM
-Core, com segredos guardados apenas no Core. Catálogos e políticas são globais;
-consumo e decisões são escopados por `tenant + app + projeto`. A AIDIA não escolhe
-provedor, não faz fallback local, não executa capacidade e não estima custo.
+Esta é a **6ª Base** do ecossistema, responsável pela governança de IA, ao lado de
+`aplicom/`, `aplicom-core/`, `aplicom-back/`, `aplicom-vision/` e `aplicom-fiscaly/`.
+A gestão de planos, cotas e assinaturas fica em `backend/`; o uso de modelos de IA é
+capacidade do APLICOM Core, com segredos guardados apenas no Core. A AIDIA mantém
+backend, frontend e banco próprios (`aplicom_aidia`, role `aidia_app`), sem guardar
+segredo de provedor, sem escolher provedor, sem fazer fallback local, sem executar
+capacidade e sem estimar custo. Catálogos e políticas são globais; consumo e decisões
+são escopados por `tenant + app + projeto`.
 
 Nenhuma chave de modelo de IA existe neste repositório ou no frontend.
 

@@ -1,6 +1,6 @@
 ---
 name: Fatia vertical de SaaS APLICOM
-description: Planejar, implementar e fechar uma fatia vertical em um dos 12 aplicativos APLICOM (11 implementados e APLICOM CLINIC registrado), respeitando fronteiras entre pacotes, RLS por tenant, padrão de dados, nomenclatura e critérios de fechamento. Use ao criar, alterar ou revisar um app do ecossistema. A AIDIA é serviço universal de governança de IA, não aplicativo.
+description: Planejar, implementar e fechar uma fatia vertical em um dos 12 aplicativos APLICOM (11 implementados e APLICOM CLINIC registrado), respeitando fronteiras entre pacotes, RLS por tenant, padrão de dados, nomenclatura e critérios de fechamento. Use ao criar, alterar ou revisar um app do ecossistema. A AIDIA é a 6ª Base, de governança de IA.
 ---
 
 Uma fatia por vez, um app por vez. O escopo não informado **não existe**.
@@ -20,7 +20,7 @@ Autorização para auditar não autoriza implementar. Autorização para impleme
 
 - `aplicom/` (`@aplicom/base`) é a base única. **A base nunca importa aplicativo.**
 - **Aplicativo nunca importa outro aplicativo.** Integração é capacidade via Core, nunca `import`.
-- Orquestradores não são apps: `aplicom-core/` (funções), `aplicom-vision/` (design), `aplicom-fiscaly/` (norma fiscal), `aplicom-back/` (dados e RLS).
+- 6 Base não são aplicações filhas: `aplicom/` (instruções e padrões), `aplicom-core/` (funções), `aplicom-back/` (dados e RLS), `aplicom-vision/` (design), `aplicom-fiscaly/` (norma fiscal) e `aplicom-aidia/` (governança de IA).
 - Nenhuma regra de domínio no Core nem na camada visual.
 - Nenhuma credencial de provedor no frontend. Sessão usa `sessionStorage`, apenas o token.
 - Segredo e criptografia vivem só no `secret-provider.ts` do Core. **Nunca Vault**, nunca `.env` versionado.
@@ -98,7 +98,7 @@ Para rodar a cadeia completa depois da mudança, use a skill `aplicom-cadeia-val
 - Criar integração fictícia (pagamento, frete, rastreio, IA) só para o teste passar.
 - Esquecer `FORCE` na RLS: `ENABLE` sozinho não protege o dono da tabela.
 - Copiar arquivo de outro app. AIDIA e ERLy foram escritos do zero; o padrão é esse.
-- Aplicar migração de `email_outbox` pulando algum dos 12 bancos de aplicativo (11 implementados + Clinic) ou o banco do serviço AIDIA. APLICOM CLINIC tem banco `aplicom_clinic` com role `clinic_app` sem `BYPASSRLS` e RLS `ENABLE`/`FORCE` por tenant.
+- Aplicar migração de `email_outbox` pulando algum dos 12 bancos de aplicação (incluindo entregas e Clinic) ou o banco da Base AIDIA (`aplicom_aidia`). APLICOM CLINIC tem banco `aplicom_clinic` com role `clinic_app` sem `BYPASSRLS` e RLS `ENABLE`/`FORCE` por tenant.
 - Deixar `TODO/FIXME/XXX/HACK`, `catch` vazio, cache `.vite` ou log temporário.
 
 ## 8. Evidência

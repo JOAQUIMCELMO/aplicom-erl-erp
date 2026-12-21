@@ -1,7 +1,7 @@
 {
   "name": "@aplicom/back",
   "version": "1.0.0",
-  "description": "Orquestrador de dados: esquemas, migrações, repositórios e RLS universais. Não é aplicativo.",
+  "description": "Base (dados): esquemas, migrações, repositórios e RLS universais. Não é aplicação filha.",
   "private": true,
   "type": "module",
   "bin": {

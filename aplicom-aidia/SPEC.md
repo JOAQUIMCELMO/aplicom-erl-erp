@@ -5,11 +5,11 @@
 | Campo | Valor |
 |---|---|
 | Nome oficial | APLICOM AIDIA |
-| Categoria | Serviço universal — governança de IA |
+| Categoria | Base — governança de IA (6ª Base) |
 | Finalidade | Planos, cotas, avaliação e controle de consumo de IA |
 | Código de contrato | `APLICOM_AIDIA` |
 | Repositório | `aplicom-aidia/` |
-| Camada | Serviço universal — fora do APLICOM Core, acima dos aplicativos |
+| Camada | Base — governança de IA do ecossistema, com backend, frontend e banco próprios |
 | Dependências | `@aplicom/base`, `@aplicom/vision`; execução, segredos e custo no APLICOM Core |
 
 ## 2. Fronteira de responsabilidade

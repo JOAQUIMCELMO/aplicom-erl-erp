@@ -1,8 +1,8 @@
 # AGENTS — @aplicom/back (aplicom-back)
 
 ## 1. Papel do pacote
-Orquestrador de dados: publica padrão `APLICOM_DADOS_V1` (esquema, migração, RLS, repositório).
-CLI/validador; não é aplicativo e não contém regra de negócio.
+Base (dados): publica padrão `APLICOM_DADOS_V1` (esquema, migração, RLS, repositório).
+CLI/validador; não é aplicação filha e não contém regra de negócio.
 
 ## 2. Fronteira
 - Entra: `padrao/padrao.json`, modelo SQL de referência, validador (`bin/validar.js`) e testes do padrão.

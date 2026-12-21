@@ -1,8 +1,8 @@
 # AGENTS — @aplicom/fiscaly (aplicom-fiscaly)
 
 ## 1. Papel do pacote
-Orquestrador de norma fiscal: catálogos versionados, domínios fechados e validação determinística.
-Biblioteca/CLI Node.js puro; não é aplicativo.
+Base (norma fiscal): catálogos versionados, domínios fechados e validação determinística.
+Biblioteca/CLI Node.js puro; não é aplicação filha.
 
 ## 2. Fronteira
 - Entra: catálogo (`catalogo/*.json`), decimal BigInt/half-up, carregamento fail-closed, validação de grupo/catálogo e CLI.

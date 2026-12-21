@@ -2,7 +2,7 @@
 
 ## 1. Papel do pacote
 Base TypeScript do ecossistema: contratos, regras universais e motor compartilhado.
-Pacote de biblioteca (`@aplicom/base`), não é aplicativo nem servidor.
+Pacote de biblioteca (`@aplicom/base`), não é aplicação filha nem servidor.
 
 ## 2. Fronteira
 - Entra: contratos (erros/claims/execução/email.send), motor (identidade, política, execução, auditoria, capacidades, apps, perfis, regras) e cópia canônica `openapi/applicom-core.v2.yaml`.

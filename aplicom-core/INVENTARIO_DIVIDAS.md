@@ -4,11 +4,11 @@
 - **Escopo:** revisão file-a-file de 12 sessões do APLICOM Core, contratos e 12 aplicativos
 - **Critério:** pontos não corrigidos são dívida explícita, nunca defeito escondido
 
-> A contagem “12 aplicativos” é a da revisão de 24–27/11/2026: incluía a AIDIA
-> como aplicativo e não incluía Clinic. A classificação vigente também tem 12
-> aplicativos, mas com AIDIA como quinto serviço universal e APLICOM CLINIC como
-> 12º app registrado, sem implementação nesta fatia. C76 registra a inclusão da
-> APLICOM ENTREGAS, evento distinto da reclassificação atual.
+> A contagem "12 aplicativos" é a da revisão de 24-27/11/2026: incluía a AIDIA
+> como aplicativo e não incluía Clinic. A classificação vigente é 6 Base
+> (aplicom, aplicom-core, aplicom-back, aplicom-vision, aplicom-fiscaly,
+> aplicom-aidia) e 12 aplicações filhas (incluindo entregas e Clinic). C76 registra a
+> inclusão da APLICOM ENTREGAS, evento distinto.
 
 ## Correções aplicadas durante a revisão
 
@@ -72,9 +72,9 @@
 | C55 | `rcafacil/backend/src/server/routes.ts`, `src/domain/opportunities.ts` | Leitura de oportunidade por ID e listagens para o frontend; backend revalidado com 10/10 E2E |
 | C56 | `README.md` raiz, `GUIA_EXECUCAO.md` §12, `rcafacil/README.md`, `rcafacil/SPEC.md`, `REVISAO_FASE2.md`, `rcafacil/frontend/README.md` | Documentação do padrão pré-definido, da fronteira do frontend e da validação final; escopo da revogação D5 registrado sem promessa falsa |
 | C57 | `aplicom-vision/{bin/validar.js,src/design/{regras,validacao,tokens}.ts,src/index.ts,design/theme.css,layout/shell.css,tests/padrao.test.ts}`, `rcafacil/frontend/tests/unit/padrao.test.ts` | Validador passa a usar evidência real: CSS importados, cores normalizadas por identidade/alfa e classes interpoladas resolvidas (`visual.*`, `layout.*`, `shellRegions.*`, `densities.*`); catálogo de classes publicadas inclui shell/densidade, sem breakpoints; frontend passa a 0 não verificáveis |
-| C58 | `aplicom/**`, `aplicom-core/**`, `rcafacil/backend/**`, `aplicom-vision/**`, `rcafacil/frontend/**`, READMEs e SPEC | Base `@aplicom/base` criada com motor de regras universais, contratos absorvidos e remoção de `@aplicom/contracts`; orquestradores (base, Core, Vision, Back) distinguidos de aplicativos; perfil do RCAFácil e seu segundo backend registrados; CLASSIXMATRIX renomeado para APLICOM Vision; Core e RCAFácil revalidados |
+| C58 | `aplicom/**`, `aplicom-core/**`, `rcafacil/backend/**`, `aplicom-vision/**`, `rcafacil/frontend/**`, READMEs e SPEC | Base `@aplicom/base` criada com motor de regras universais, contratos absorvidos e remoção de `@aplicom/contracts`; Base (aplicom, Core, Vision, Back) distinguida das aplicações filhas; perfil do RCAFácil e seu segundo backend registrados; CLASSIXMATRIX renomeado para APLICOM Vision; Core e RCAFácil revalidados |
 | C59 | `aplicom/src/motor/{aplicativos,capacidades,perfis}.ts`, `aplicom/tests/motor.test.ts`, `convens/**`, README raiz, `GUIA_EXECUCAO.md`, `REVISAO_FASE2.md` | APLICOM CONVENS adicionado como 12º aplicativo, com perfil isolado, dependências por metadado/capacidade e `whatsapp.send` a homologar; integração tipo Bolten não apresentada como real |
-| C60 | `aplicom-back/**`, README raiz, `GUIA_EXECUCAO.md`, `REVISAO_FASE2.md` | Diretório do APLICOM Back criado como orquestrador de dados; padrão `APLICOM_DADOS_V1`, modelo SQL, validador com 6 testes e distinção entre tabelas globais e tabelas sob RLS; migrações atuais de Core e RCAFácil aprovadas sem violações |
+| C60 | `aplicom-back/**`, README raiz, `GUIA_EXECUCAO.md`, `REVISAO_FASE2.md` | Diretório do APLICOM Back criado como componente de dados da Base; padrão `APLICOM_DADOS_V1`, modelo SQL, validador com 6 testes e distinção entre tabelas globais e tabelas sob RLS; migrações atuais de Core e RCAFácil aprovadas sem violações |
 | C61 | `aplicom/src/motor/aplicativos.ts`, `aplicom/tests/motor.test.ts`, `rcafacil/**`, `aplicom-core/src/**`, README raiz, `GUIA_EXECUCAO.md`, `REVISAO_FASE2.md` | RCA renomeado para APLICOM RCAFácil em catálogo, código, pacote, pasta, rotas, variáveis e documentação; `APLICOM_RCA` mantido como alias de migração e canonicalizado na base, no Core e no backend do RCAFácil, junto de banco `aplicom_rca`, role `rca_app` e credencial legada |
 | C62 | `aplicom-core/tests/helpers/{db,seed}.js`, diretório temporário do rename | Limpeza: removidos os `.js` duplicados dos helpers do Core após comprovação de que as suítes resolvem os `.ts`; apagados logs, scripts e backups temporários do rename e caches `.vite`; preservados somente PostgreSQL e npm portátil em uso |
 | C63 | `GUIA_EXECUCAO.md`, `aplicom-core/src/main.ts` | Revisão geral: esclarecido que a fronteira de imports vale para código de produção e que E2E pode usar bancada de testes; corrigida a atribuição da criação de roles ao `db:bootstrap`; normalizado o log de falha do bootstrap do Core para mensagem, sem objeto bruto |
@@ -95,7 +95,7 @@
 | C78 | `package.json` e `package-lock.json` de base, Core, Vision, dez backends e dez frontends | `vitest` atualizado para `5.1.2` em todos os pacotes, eliminando os alertas críticos de RCE em `@vitest/mocker` e `tinypool` sem alterar as suítes (base 20/20 e CLASSIXMAIL frontend 35/35 validados) |
 | C79 | `package.json` e `package-lock.json` dos dez frontends | `happy-dom` atualizado para `21.0.4`, eliminando alerta crítico de escape de VM/RCE, SSRF e falsificação de cookies; suíte do CLASSIXMAIL frontend validada em 35/35 |
 | C80 | `aplicom-core/package.json` e `aplicom-core/package-lock.json` | Override do `esbuild` aninhado em `@esbuild-kit/core-utils` para `^0.25.4`, eliminando o alerta moderado do servidor de desenvolvimento do `drizzle-kit`; `npm run db:generate` continua informando "No schema changes" |
-| C81 | `aplicom-back/package-lock.json` | Lockfile do orquestrador de dados criado com `npm install --package-lock-only`, permitindo `npm audit --omit=dev` sem erro `ENOLOCK` |
+| C81 | `aplicom-back/package-lock.json` | Lockfile do componente de dados da Base criado com `npm install --package-lock-only`, permitindo `npm audit --omit=dev` sem erro `ENOLOCK` |
 
 `CONNECTOR_INACTIVE` agora significa "não habilitado para esta empresa" (403).
 `CONNECTOR_UNAVAILABLE` continua significando "indisponibilidade temporária" (503, `retryable: true`).

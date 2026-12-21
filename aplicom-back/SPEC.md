@@ -1,4 +1,4 @@
-# APLICOM Back — Especificação do orquestrador de dados
+# APLICOM Back — Especificação do componente de dados da Base
 
 ## 1. Identidade
 
@@ -6,10 +6,10 @@
 |---|---|
 | Nome oficial | APLICOM Back |
 | Código | `APLICOM_BACK` |
-| Tipo | Orquestrador — `dados` |
+| Tipo | Base — `dados` |
 | Repositório | `aplicom-back/` |
 | Padrão | `APLICOM_DADOS_V1` v1.0.0 |
-| Camada | Não é aplicativo. Não consome apps. |
+| Camada | Base (6 Base). Não é aplicação filha. Não consome apps. |
 
 ## 2. Responsabilidade
 

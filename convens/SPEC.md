@@ -9,7 +9,7 @@
 | Finalidade | CRM da empresa: comunicação com clientes e empresas compradoras via WhatsApp |
 | Código de aplicativo | `APLICOM_CONVENS` |
 | Repositório | `convens/` |
-| Camada | Aplicativo — fora dos orquestradores |
+| Camada | Aplicação filha |
 | Dependências | `@aplicom/base`, APLICOM Core, APLICOM Back, APLICOM Vision |
 
 ## 2. Fronteira de responsabilidade

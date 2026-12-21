@@ -1,6 +1,6 @@
 # SPEC — APLICOM Fiscaly
 
-Contrato normativo do orquestrador fiscal. Vale para todo consumidor; nenhuma
+Contrato normativo do componente fiscal da Base. Vale para todo consumidor; nenhuma
 regra aqui depende de aplicativo, tenant ou fornecedor.
 
 ## 1. Propósito
@@ -143,9 +143,9 @@ sem NT/schema verificável não entra, mesmo que “pareça correto”.
 
 | Ponto | Efeito | Ajuste |
 |---|---|---|
-| Registro de orquestradores da base | `ORQUESTRADORES` passa de 4 para 5 | `aplicom/src/motor/orquestradores.ts`: tipo `norma_fiscal` + entrada `APLICOM_FISCALY` |
+| Registro da Base (na adoção: 4 → 5; hoje 6 Base) | `COMPONENTES_BASE` passou de 4 para 5 | `aplicom/src/motor/base.ts`: tipo `norma_fiscal` + entrada `APLICOM_FISCALY` |
 | Teste da base | lista fixa de nomes quebraria | `aplicom/tests/motor.test.ts` atualizado |
-| Documentação da base | tabela e texto citavam 3 orquestradores | `aplicom/README.md` e `aplicom/SPEC.md` |
+| Documentação da base | tabela e texto citavam 3 componentes da Base | `aplicom/README.md` e `aplicom/SPEC.md` |
 | Documentação raiz | tabela, seção e ordem de pacotes | `README.md`, `PROTOCOLO_OPERACIONAL.md` (D21), `GUIA_EXECUCAO.md` |
 | Skills do ecossistema | catálogo e escopo de commit | `aplicom-fatia-saas` (SKILL e `references/catalogo.md`), `aplicom-publicacao`, `aplicom-cadeia-validacao` |
 | ERLy | manual vivo e lista de fontes não conheciam o Fiscaly | `erly/backend/src/core/conhecimento.ts` e `erly/frontend/src/ui/render.ts` |

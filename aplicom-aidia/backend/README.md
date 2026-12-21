@@ -25,13 +25,13 @@ Variáveis obrigatórias:
 
 | Variável | Uso |
 |---|---|
-| `AIDIA_DATABASE_URL` | conexão do aplicativo (`aidia_app`, sem `BYPASSRLS`) |
+| `AIDIA_DATABASE_URL` | conexão do backend (`aidia_app`, sem `BYPASSRLS`) |
 | `AIDIA_DATABASE_ADMIN_URL` | aplicação das migrações |
 | `AIDIA_BOOTSTRAP_URL` | superusuário, uso único na criação de `aidia_app` |
 | `AIDIA_APP_PASSWORD` | senha do role `aidia_app` |
 | `APLICOM_CORE_URL` | Core local (testes usam `http://127.0.0.1:55470`) |
 | `APLICOM_CLIENT_ID` / `APLICOM_CLIENT_SECRET` | credencial de máquina registrada no Core |
-| `AIDIA_PORT` | porta do segundo backend (padrão `3011`) |
+| `AIDIA_PORT` | porta do backend da AIDIA (padrão `3011`) |
 
 Bootstrap e migrações versionadas:
 

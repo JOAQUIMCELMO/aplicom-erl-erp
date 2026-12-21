@@ -8,8 +8,7 @@
 
 Especificação completa: [`SPEC.md`](./SPEC.md).
 
-Este é um **aplicativo** autônomo, com público próprio ou compartilhado. Não é
-orquestrador. Consome as fatias universais da base APLICOM e mantém isoladas em
+Este é um **aplicativo** autônomo, com público próprio ou compartilhado. É uma aplicação filha; não existe categoria "orquestrador". Consome as fatias universais da Base APLICOM e mantém isoladas em
 `backend/` as regras de contato, conversa, atendimento, catálogo, pedido e LGPD.
 
 ## Fail-closed por homologação

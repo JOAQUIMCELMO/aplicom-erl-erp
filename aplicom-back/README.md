@@ -2,7 +2,7 @@
 
 - **Nome oficial:** APLICOM Back
 - **Código:** `APLICOM_BACK`
-- **Papel:** orquestrador de dados
+- **Papel:** componente de dados da Base (6 Base)
 - **Repositório:** `aplicom-back/`
 - **Padrão publicado:** `APLICOM_DADOS_V1`
 
@@ -12,7 +12,7 @@ Especificação completa: [`SPEC.md`](./SPEC.md).
 
 O APLICOM Back organiza os **dados universais** do ecossistema: convenções de
 esquema, modelo de migração, padrão de repositório, isolamento por tenant e RLS.
-Ele não é aplicativo, não atende público e não contém regra de negócio.
+Ele não é aplicação filha, não atende público e não contém regra de negócio.
 
 Cada aplicativo consome fatias universais da base e mantém suas particularidades
 em **backend próprio** — o segundo backend — com banco próprio. É nesse backend

@@ -26,15 +26,22 @@ Este guia cobre instalação, banco, migrações, testes e subida da API em uma 
 
 ## 1. Ordem dos pacotes
 
-| Orquestrador / pacote | Papel |
+| Base / pacote | Papel |
 |---|---|
-| `aplicom/` | `@aplicom/base`: contratos, motor de regras universais e catálogo de apps. Compilar primeiro. |
-| `aplicom-core/` | Funções: identidade, PDP, catálogo, conectores, execução e auditoria. Consome o motor da base. |
-| APLICOM Vision | Design e layout. Não participa da execução. |
-| `aplicom-fiscaly/` | APLICOM Fiscaly: norma fiscal, catálogos versionados e validação determinística. Não participa da execução nem da tela. |
-| `aplicom-back/` | APLICOM Back: padrão `APLICOM_DADOS_V1`, RLS e validador de migrações. Não é pré-requisito de execução do Core. |
-| `aplicom-aidia/` | APLICOM AIDIA: quinto serviço universal, governança de IA. Não guarda segredo, não executa capacidade e não é aplicativo. |
-| 12 aplicativos | Consomem a base e os serviços universais por API; não são orquestradores. ERLy é o agente principal; os demais consomem só a fatia conversacional como espelho/escopo, sem cópia de código. APLICOM CLINIC é o 12º app, registrado e ainda sem backend, banco ou suíte. |
+| `aplicom/` | `@aplicom/base`: contratos, motor de regras universais e catálogo de aplicações. Compilar primeiro. |
+| `aplicom-core/` | APLICOM Core (Base): funções: identidade, PDP, catálogo, conectores, execução e auditoria. Consome o motor da base. |
+| APLICOM Vision | APLICOM Vision (Base): design e layout. Não participa da execução. |
+| `aplicom-fiscaly/` | APLICOM Fiscaly (Base): norma fiscal, catálogos versionados e validação determinística. Não participa da execução nem da tela. |
+| `aplicom-back/` | APLICOM Back (Base): padrão `APLICOM_DADOS_V1`, RLS e validador de migrações. Não é pré-requisito de execução do Core. |
+| `aplicom-aidia/` | APLICOM AIDIA (Base): governança de IA, planos, cotas, avaliação e controle de consumo. Não guarda segredo de provedor nem executa capacidade. |
+
+As aplicações filhas ficam fora da Base: `classixmail`, `classixpay`,
+`classixpresto`, `classixquesty`, `oficina`, `rcafacil`, `webnetshop`,
+`entregas`, `erly` (agente principal), `iavendai`, `convens` e `Clinic`.
+Todas são filhas; não existe categoria "orquestrador". A AIDIA é a 6ª Base:
+não guarda segredo, não escolhe provedor e não executa capacidade. ERLy é o
+agente principal; os demais apps consomem só a fatia conversacional como
+espelho/escopo, sem cópia de código.
 
 No código de produção, os aplicativos consomem o Core por API e não importam o runtime do
 Core. Os contratos publicados por `@aplicom/base` são a única interface compartilhada. Suítes
@@ -973,12 +980,11 @@ Detalhes em [`entregas/README.md`](./entregas/README.md),
 
 ## 23. Varredura, auditoria e vistoria finais
 
-> Registro histórico: as contagens “12 aplicativos” e “doze
-> frontends/backends” desta seção refletem a classificação da varredura de
-> 24–27/11/2026 e das revalidações de 29/11/2026, quando a AIDIA ainda era
-> aplicativo e Clinic não estava no catálogo. A classificação vigente também tem
-> 12 aplicativos, mas com AIDIA como quinto serviço universal e APLICOM CLINIC
-> como 12º app registrado, com fatia implementada (agenda e pacientes).
+> Registro histórico: as contagens "12 aplicativos" e "doze
+> frontends/backends" desta seção refletem a classificação da varredura de
+> 24-27/11/2026 e das revalidações de 29/11/2026. A classificação vigente é
+> 6 Base (aplicom, aplicom-core, aplicom-back, aplicom-vision, aplicom-fiscaly,
+> aplicom-aidia) e 12 aplicações filhas (incluindo entregas e Clinic).
 
 Antes dos dois passos críticos (AIDIA e ERLy), o workspace passou por varredura
 file-a-file, auditoria de dependências, conformidade de catálogo, checagem de

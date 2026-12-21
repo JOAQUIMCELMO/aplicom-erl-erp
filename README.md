@@ -1,34 +1,28 @@
 # Ecossistema APLICOM — E R L TECNOLOGIAS
 
-Repositórios irmãos (decisão D11). **Hierarquia canônica em três níveis**:
+Repositórios irmãos (decisão D11). **Hierarquia canônica em dois níveis:**
 
-1. **Base:** APLICOM (`aplicom/`) — contratos, motor, regras e classificação.
-2. **Serviços universais:** Core, Back, Vision, Fiscaly e AIDIA. Orquestram
-   funções, dados, aparência, norma fiscal e governança de IA; nenhum é app.
-3. **Aplicativos:** 12 apps finais, com ERLy como agente principal e APLICOM
-   CLINIC como 12º app (fatia implementada: agenda e pacientes). Cada app
-   consome somente a parte conversacional do ERLy como espelho/escopo,
-   sem copiar código.
+1. **6 Base:** aplicom, aplicom-core, aplicom-back, aplicom-vision, aplicom-fiscaly, aplicom-aidia — contratos, motor, regras, funções, dados, aparência, norma fiscal e governança de IA.
+2. **Aplicações filhas:** `classixmail`, `classixpay`, `classixpresto`, `classixquesty`, `oficina`, `rcafacil`, `webnetshop`, `entregas`, `erly` (agente principal), `iavendai` (ERP empresarial), `convens` e `Clinic`. Todas são aplicações filhas; não existe categoria "orquestrador". Cada aplicação consome somente a parte conversacional do ERLy como espelho/escopo, sem copiar código.
 
-| Nível | Orquestrador / serviço | Repositório | Organiza |
+| Nível | Componente | Repositório | Organiza |
 |---|---|---|---|
 | Base | APLICOM | `aplicom/` | instruções e padrões universais (`@aplicom/base`) |
-| Serviço | APLICOM Core | `aplicom-core/` | funções: identidade, política, execução, conectores, segredos, auditoria e custo |
-| Serviço | APLICOM Back | `aplicom-back/` | dados: esquemas, migrações, repositórios e RLS por tenant |
-| Serviço | APLICOM Vision | `aplicom-vision/` | design e layout, somente. Nada mais. |
-| Serviço | APLICOM Fiscaly | `aplicom-fiscaly/` | norma fiscal: catálogos, versões de estrutura e validação determinística |
-| Serviço | APLICOM AIDIA | `aplicom-aidia/` | governança de IA: políticas, cotas, eval e controle; sem segredo e sem execução |
+| Base | APLICOM Core | `aplicom-core/` | funções: identidade, política, execução, conectores, segredos, auditoria e custo |
+| Base | APLICOM Back | `aplicom-back/` | dados: esquemas, migrações, repositórios e RLS por tenant |
+| Base | APLICOM Vision | `aplicom-vision/` | design e layout, somente. Nada mais. |
+| Base | APLICOM Fiscaly | `aplicom-fiscaly/` | norma fiscal: catálogos, versões de estrutura e validação determinística |
+| Base | APLICOM AIDIA | `aplicom-aidia/` | governança de IA: planos, cotas, avaliação e controle de consumo |
 
 A base publica os contratos antes mantidos em `@aplicom/contracts`, que foi
-removido. A seta de dependência é sempre: aplicativo → base/serviços universais.
-A AIDIA governa; o Core executa, guarda segredos e é a fonte de custo.
+removido. A seta de dependência é sempre: aplicação filha → 6 Base.
+A AIDIA é a 6ª Base; governa IA, enquanto o Core executa, guarda segredos e é a fonte de custo.
 
-## Aplicativos do ecossistema
+## Aplicações no repositório
 
-Todos são externos ao Core (D6). Os 12 aplicativos implementados têm `README.md`
-e `SPEC.md` completos; APLICOM CLINIC tem `README.md`, `SPEC.md` e
-`backend/`/`frontend/` completos (fatura agenda e pacientes); demais capacidades
-clínicas externas permanecem a homologar.
+Todos são externos ao Core (D6). A tabela abaixo lista as 12 aplicações filhas
+do ecossistema, incluindo `entregas/` e `Clinic/`. Todas têm `backend/` e
+`frontend/`; capacidades clínicas externas do Clinic permanecem a homologar.
 Nomes oficiais mantidos exatamente como informados pela E R L.
 
 | Família / categoria | Nome oficial | Código interno | Repositório |
@@ -42,18 +36,17 @@ Nomes oficiais mantidos exatamente como informados pela E R L.
 | Serviços CLASSIX | APLICOM CLASSIXPAY | `APLICOM_CLASSIXPAY` | `classixpay/` — backend e frontend implementados |
 | Serviços CLASSIX | APLICOM CLASSIXPRESTO | `APLICOM_CLASSIXPRESTO` | `classixpresto/` — backend e frontend implementados |
 | Serviços CLASSIX | APLICOM CLASSIXQUESTY | `APLICOM_CLASSIXQUESTY` | `classixquesty/` — backend e frontend implementados |
-| Inteligência artificial | APLICOM ERLy | `APLICOM_ERLY` | `erly/` — backend e frontend implementados (ERLy-1) |
-| Relacionamento com o cliente | APLICOM CONVENS | `APLICOM_CONVENS` | `convens/` — backend e frontend implementados |
+| Inteligência artificial | APLICOM ERLy | `APLICOM_ERLY` | `erly/` - backend e frontend implementados (ERLy-1) |
+| Relacionamento com o cliente | APLICOM CONVENS | `APLICOM_CONVENS` | `convens/` - backend e frontend implementados |
 | Saúde | APLICOM CLINIC | `APLICOM_CLINIC` | `Clinic/` — agenda e pacientes (backend e frontend implementados) |
 
-A AIDIA não aparece nesta tabela: é o quinto serviço universal, registrado em
-`ORQUESTRADORES` com o tipo `governanca_ia`. O código `APLICOM_AIDIA`, as rotas
+A AIDIA é a 6ª Base, responsável pela governança de IA. O código `APLICOM_AIDIA`, as rotas
 `/api/v1/aidia/*`, o banco `aplicom_aidia` e a role `aidia_app` permanecem como
 identificadores de contrato.
 
 **Serviços CLASSIX não é APLICOM Vision.** Os aplicativos marcados como
 implementados acima têm backend próprio e consomem apenas os componentes visuais
-do orquestrador de design/layout. Nenhum deles contém regra de design, permissão
+do componente de design/layout da Base (APLICOM Vision). Nenhum deles contém regra de design, permissão
 ou conector.
 
 Capacidades marcadas como "a homologar" nas SPEC só entram no catálogo do Core
@@ -75,7 +68,7 @@ como registro de auditoria.
 Na base fica o que é padrão universal em todo o ecossistema. O Core executa as
 funções universais; o Vision organiza design/layout; o Fiscaly publica a norma
 fiscal; o Back organiza os dados.
-Nenhum orquestrador participa como aplicativo de negócio, e o Vision não participa
+Nenhum componente da Base participa como aplicativo de negócio, e o Vision não participa
 do caminho de execução.
 
 ## Estado da Parte 1
@@ -303,9 +296,9 @@ O frontend mostra o aviso permanente de homologação, faz login e MFA pelo Core
 usa somente o APLICOM Vision. Detalhes em
 [`entregas/frontend/README.md`](./entregas/frontend/README.md).
 
-## APLICOM AIDIA — serviço universal de governança de IA
+## APLICOM AIDIA - Base de governança de IA
 
-O quinto serviço universal, entregue na fatia AIDIA-1. O backend mantém planos por tenant, assinaturas com upgrade imediato e downgrade no ciclo, cotas com rateio determinístico por projeto, consumo idempotente e relatório de uso em banco próprio `aplicom_aidia`, com role `aidia_app` sem `BYPASSRLS` e RLS forçado por tenant. Catálogos e políticas são globais; consumo e decisões são escopados por `tenant + app + projeto`. A AIDIA não guarda segredo de provedor, não escolhe modelo, não faz fallback local e não executa capacidade: o Core continua sendo o executor, guardião de segredos e fonte de custo. `ai.completion`, `embedding.create` e `payment.charge` permanecem **a homologar** (D17): o gate fail-closed devolve `403 CAPABILITY_NOT_PUBLISHED` antes de validar corpo, chamar o Core, gravar `executions` ou alterar estado. Nenhum modelo é publicado sem documentação oficial e homologação ERL; `email.send` segue como demo determinística do Core. O custo financeiro nunca é estimado localmente: o Core ainda não o expõe em sua API, por isso o relatório mostra “não informado pelo Core”. A `SPEC.md` foi preservada integralmente como alvo normativo; a implementação atual é parcial por decisão de governança. Ver [`aplicom-aidia/README.md`](./aplicom-aidia/README.md).
+A AIDIA é a 6ª Base do ecossistema, entregue na fatia AIDIA-1. O backend mantém planos por tenant, assinaturas com upgrade imediato e downgrade no ciclo, cotas com rateio determinístico por projeto, consumo idempotente e relatório de uso em banco próprio `aplicom_aidia`, com role `aidia_app` sem `BYPASSRLS` e RLS forçado por tenant. Catálogos e políticas são globais; consumo e decisões são escopados por `tenant + app + projeto`. A AIDIA não guarda segredo de provedor, não escolhe modelo, não faz fallback local e não executa capacidade: o Core continua sendo o executor, guardião de segredos e fonte de custo. `ai.completion`, `embedding.create` e `payment.charge` permanecem **a homologar** (D17): o gate fail-closed devolve `403 CAPABILITY_NOT_PUBLISHED` antes de validar corpo, chamar o Core, gravar `executions` ou alterar estado. Nenhum modelo é publicado sem documentação oficial e homologação ERL; `email.send` segue como demo determinística do Core. O custo financeiro nunca é estimado localmente: o Core ainda não o expõe em sua API, por isso o relatório mostra “não informado pelo Core”. A `SPEC.md` foi preservada integralmente como alvo normativo; a implementação atual é parcial por decisão de governança. Ver [`aplicom-aidia/README.md`](./aplicom-aidia/README.md).
 
 O frontend faz login e MFA pelo Core, usa somente o APLICOM Vision e apresenta catálogo de planos, painel de consumo e painel de homologação, sem segredos nem chamadas externas. Detalhes em [`aplicom-aidia/frontend/README.md`](./aplicom-aidia/frontend/README.md).
 
@@ -338,7 +331,7 @@ editor de prompts, contexto, avaliação e painel de homologação. Todo CSS vem
 
 ## APLICOM Back — padrão universal de dados
 
-O diretório `aplicom-back/` foi criado como orquestrador de dados. Ele publica o
+O diretório `aplicom-back/` é um dos 6 Base, responsável pelo padrão universal de dados. Ele publica o
 padrão `APLICOM_DADOS_V1`: colunas universais, migrações versionadas, repositórios
 por agregado e RLS fail-closed com `app.current_tenant`. Ele **não** contém tabelas
 de domínio dos apps: cada aplicativo mantém seu segundo backend e banco próprio.
@@ -367,12 +360,12 @@ verificáveis. Nada de negócio, tenant, API ou credencial entra no pacote. Ver
 
 ## Revisão da Parte 2
 
-> Os registros históricos desta seção e das revalidações abaixo usam “12
-> aplicativos” ou “doze backends/frontends” porque a AIDIA ainda era classificada
-> como aplicativo naquela data — esse “12” não incluía Clinic. A classificação
-> vigente também tem 12 aplicativos, mas a AIDIA é o quinto serviço universal e
-> APLICOM CLINIC é o 12º app, registrado com fatia implementada (agenda e pacientes). Os números
-> antigos permanecem como evidência da cadeia executada, não como catálogo atual.
+> Os registros históricos desta seção e das revalidações abaixo usam "12
+> aplicativos" ou "doze backends/frontends" conforme a contagem da época.
+> A classificação vigente é: 6 Base (aplicom, aplicom-core, aplicom-back,
+> aplicom-vision, aplicom-fiscaly, aplicom-aidia) e 12 aplicações filhas
+> (incluindo entregas e Clinic). Os números antigos permanecem como
+> evidência da cadeia executada, não como catálogo atual.
 
 Relatório com a conferência dos 12 aplicativos e do APLICOM Vision:
 [`REVISAO_FASE2.md`](./REVISAO_FASE2.md).

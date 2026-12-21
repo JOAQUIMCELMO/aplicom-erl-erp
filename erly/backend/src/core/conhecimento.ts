@@ -20,15 +20,15 @@ export const TOPICOS_MANUAL: readonly TopicoManual[] = [
     titulo: 'Visão geral do ecossistema APLICOM',
     app: 'APLICOM',
     palavras: ['ecossistema', 'geral', 'visao', 'sistema', 'arquitetura', 'como', 'funciona', 'aplicom'],
-    resumo: 'O ecossistema tem uma base única (@aplicom/base), cinco serviços universais — APLICOM Core (execução, segredos e custo), APLICOM Back (dados), APLICOM Vision (layout), APLICOM Fiscaly (norma fiscal) e APLICOM AIDIA (governança de IA) — e, acima deles, 12 aplicativos, dos quais 11 com backend e banco próprios; APLICOM CLINIC é o 12º aplicativo, com fatia implementada em agenda e pacientes (cadastro de pacientes e agendamento/cancelamento de consultas). O ERLy é o agente principal; cada app consome somente sua parte conversacional, como espelho de configuração, sem copiar código. Capacidades clínicas externas permanecem fail-closed (403 CAPABILITY_NOT_PUBLISHED) antes de qualquer chamada ao Core, gravação em executions ou mudança de estado.',
+    resumo: 'O ecossistema APLICOM tem 6 Base (aplicom/@aplicom/base, APLICOM Core, APLICOM Back, APLICOM Vision, APLICOM Fiscaly e APLICOM AIDIA) e as 12 aplicações filhas: classixmail, classixpay, classixpresto, classixquesty, oficina, rcafacil, webnetshop, entregas, ERLy (agente principal), IAVENDAI, CONVENS e APLICOM CLINIC. Não existe categoria orquestrador. APLICOM CLINIC tem fatia implementada em agenda e pacientes (cadastro de pacientes e agendamento/cancelamento de consultas). O ERLy é o agente principal; cada app consome somente sua parte conversacional, como espelho de configuração, sem copiar código. Capacidades clínicas externas permanecem fail-closed (403 CAPABILITY_NOT_PUBLISHED) antes de qualquer chamada ao Core, gravação em executions ou mudança de estado.',
     fonte: 'PROTOCOLO_OPERACIONAL.md',
   },
   {
     id: 'hierarquia',
-    titulo: 'Hierarquia canônica: base, serviços e aplicativos',
+    titulo: 'Hierarquia canônica: 6 Base e 12 aplicações filhas',
     app: 'APLICOM',
-    palavras: ['hierarquia', 'servico', 'servicos', 'universal', 'universais', 'base', 'aplicativos', 'estrutura', 'camada'],
-    resumo: 'A hierarquia canônica tem três níveis: a base APLICOM no topo; cinco serviços universais logo abaixo (Core, Back, Vision, Fiscaly e AIDIA); os 12 aplicativos por fim, incluindo o ERLy como agente principal e APLICOM CLINIC como o 12º aplicativo, com fatia implementada em agenda e pacientes. A AIDIA governa IA sem guardar segredos e sem executar capacidades: o Core continua sendo o executor, guardião de segredos e fonte de custo. Estado global convive com estado escopado por tenant, aplicativo e projeto.',
+    palavras: ['hierarquia', 'base', 'aplicacoes', 'filhas', 'estrutura', 'camada'],
+    resumo: 'A hierarquia canônica tem dois níveis: 6 Base (aplicom, APLICOM Core, APLICOM Back, APLICOM Vision, APLICOM Fiscaly e APLICOM AIDIA) e as 12 aplicações filhas (classixmail, classixpay, classixpresto, classixquesty, oficina, rcafacil, webnetshop, entregas, ERLy como agente principal, IAVENDAI, CONVENS e APLICOM CLINIC). Todas são aplicações filhas; não existe categoria orquestrador. A AIDIA é a 6ª Base, de governança de IA, e governa IA sem guardar segredos e sem executar capacidades: o Core continua sendo o executor, guardião de segredos e fonte de custo. Estado global convive com estado escopado por tenant, aplicativo e projeto.',
     fonte: 'PROTOCOLO_OPERACIONAL.md',
   },
   {
@@ -140,7 +140,7 @@ export const TOPICOS_MANUAL: readonly TopicoManual[] = [
     titulo: 'APLICOM AIDIA — planos, cotas e assinaturas',
     app: 'APLICOM AIDIA',
     palavras: ['aidia', 'plano', 'cota', 'assinatura', 'rateio', 'consumo', 'ia', 'upgrade', 'downgrade'],
-    resumo: 'A AIDIA é o serviço universal de governança de IA: planos por tenant, assinaturas com upgrade imediato e downgrade no ciclo, cotas com rateio determinístico por projeto e consumo idempotente. Não guarda segredo de provedor, não escolhe modelo, não executa capacidade e não estima custo; o Core é o executor, guardião de segredos e fonte de custo. Usa o banco aplicom_aidia e a role aidia_app sem BYPASSRLS, com estado escopado por tenant, app e projeto.',
+    resumo: 'A AIDIA é a 6ª Base, de governança de IA: planos por tenant, assinaturas com upgrade imediato e downgrade no ciclo, cotas com rateio determinístico por projeto e consumo idempotente. Não guarda segredo de provedor, não escolhe modelo, não executa capacidade e não estima custo; o Core é o executor, guardião de segredos e fonte de custo. Usa o banco aplicom_aidia e a role aidia_app sem BYPASSRLS, com estado escopado por tenant, app e projeto.',
     fonte: 'aplicom-aidia/README.md',
   },
   {
@@ -233,10 +233,10 @@ export const TOPICOS_MANUAL: readonly TopicoManual[] = [
   },
   {
     id: 'clinic',
-    titulo: 'APLICOM CLINIC — aplicativo registrado',
+    titulo: 'APLICOM CLINIC — aplicação filha de saúde',
     app: 'APLICOM CLINIC',
     palavras: ['clinic', 'clinica', 'saude', 'aplicativo', 'registrado'],
-    resumo: 'APLICOM CLINIC é o 12º aplicativo do catálogo canônico. A fatia implementada foca em agenda e pacientes: cadastro de pacientes e agendamento/cancelamento de consultas. As regras de domínio ficam no backend próprio. Capacidades clínicas externas permanecem fail-closed (403 CAPABILITY_NOT_PUBLISHED) antes de qualquer chamada ao Core, gravação em executions ou mudança de estado.',
+    resumo: 'APLICOM CLINIC é a 12ª aplicação filha do catálogo, presente no repositório e no catálogo de código. A fatia implementada foca em agenda e pacientes: cadastro de pacientes e agendamento/cancelamento de consultas. As regras de domínio ficam no backend próprio. Capacidades clínicas externas permanecem fail-closed (403 CAPABILITY_NOT_PUBLISHED) antes de qualquer chamada ao Core, gravação em executions ou mudança de estado.',
     fonte: 'README.md',
   },
 ];

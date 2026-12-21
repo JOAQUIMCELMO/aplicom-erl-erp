@@ -1,8 +1,8 @@
 # AGENTS — APLICOM AIDIA (aplicom-aidia)
 
 ## 1. Papel do pacote
-Serviço universal `APLICOM_AIDIA` (governança de IA): planos, cotas, eval e controle de consumo.
-Não é aplicativo: a base registra a AIDIA em `ORQUESTRADORES` com o tipo `governanca_ia`.
+Base `APLICOM_AIDIA` (6ª Base, governança de IA): planos, cotas, eval e controle de consumo.
+Integra a governança de IA das aplicações filhas do ecossistema APLICOM.
 Monorepo com `backend/` (API/domínio) e `frontend/` (UI APLICOM_V1); sem provedor/chave de IA.
 O Core continua sendo o único executor, guardião de segredos e fonte de custo; o estado é
 global para catálogos/políticas e escopado por `tenant + app + projeto` para consumo.

@@ -32,10 +32,10 @@ O pedido de homologação de `moderation.check` está em
 o procedimento da Admin ERL está em
 [`../aplicom-aidia/HOMOLOGACAO_RUNBOOK.md`](../aplicom-aidia/HOMOLOGACAO_RUNBOOK.md).
 
-O ERLy é o agente principal dos 12 aplicativos (APLICOM CLINIC com fatia implementada em agenda e pacientes). Em cada app, o espelho
+O ERLy é o agente principal das 12 aplicações filhas (classixmail, classixpay, classixpresto, classixquesty, oficina, rcafacil, webnetshop, entregas, ERLy, IAVENDAI, CONVENS e Clinic). Em cada app, o espelho
 conversacional é perfil/escopo configurado: o app consome somente a fatia
 conversacional do ERLy, sem copiar, clonar, renomear ou importar código.
-A AIDIA é o serviço universal de governança de IA, não um aplicativo; o Core
+A AIDIA é a 6ª Base, de governança de IA; o Core
 continua sendo o executor, guardião de segredos e fonte de custo.
 
 O plano e a cota da AIDIA são tratados como metadado, observáveis em

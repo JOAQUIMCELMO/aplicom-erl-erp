@@ -5,5 +5,5 @@ export * from './auditoria.js';
 export * from './capacidades.js';
 export * from './aplicativos.js';
 export * from './regras.js';
-export * from './orquestradores.js';
+export * from './base.js';
 export * from './perfis.js';

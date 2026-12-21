@@ -2,7 +2,7 @@
   "codigo": "APLICOM_DADOS_V1",
   "versao": "1.0.0",
   "titulo": "Padrão universal de dados APLICOM",
-  "aviso": "Este padrão organiza dados universais. Nenhuma tabela de domínio de aplicativo vive neste orquestrador.",
+  "aviso": "Este padrão organiza dados universais. Nenhuma tabela de domínio de aplicativo vive neste componente da Base.",
   "regras": [
     { "id": "DB-001", "titulo": "Tenant nas tabelas sob RLS", "descricao": "Toda tabela listada na política RLS declara tenant_id uuid. Valor nulo é uso restrito e não expõe linha sem contexto." },
     { "id": "DB-002", "titulo": "Colunas universais de auditoria", "descricao": "Toda tabela registra um carimbo temporal de criação: created_at ou alias declarado para tabela universal do Core. Tabelas mutáveis registram updated_at. timestamp with time zone é equivalente a timestamptz." },

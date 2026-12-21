@@ -1,8 +1,8 @@
 /**
- * Classificação universal dos aplicativos oficiais. A base conhece os códigos,
+ * Classificação universal das aplicações oficiais. A base conhece os códigos,
  * nomes e relações funcionais, mas não importa backend nem frontend de app (D11).
- * A seta de dependência é sempre: aplicativo → base/serviços universais; a AIDIA
- * é serviço de governança (ORQUESTRADORES), não aplicativo de negócio.
+ * A seta de dependência é sempre: aplicação filha → 6 Base (incluindo a AIDIA);
+ * a AIDIA é a 6ª Base, de governança de IA, e não depende de aplicação filha.
  */
 export type CategoriaAplicativo =
   | 'gestao_empresarial'
@@ -67,22 +67,6 @@ export const DEPENDENCIAS_APLICATIVOS: readonly DependenciaAplicativo[] = [
   { origem: 'APLICOM_CONVENS', destino: 'APLICOM_CLASSIXPAY', tipo: 'capacidade', via: 'core', descricao: 'cobrança de pedidos da conversa' },
   { origem: 'WEBNETSHOP', destino: 'APLICOM_CONVENS', tipo: 'capacidade', via: 'core', descricao: 'atendimento e compra via conversa' },
 ] as const;
-
-/**
- * Dependências dos serviços universais. A AIDIA governa, mas não executa:
- * segredos, catálogo, custo e efeitos externos ficam no Core.
- */
-export type DependenciaServico = DependenciaAplicativo;
-
-export const DEPENDENCIAS_SERVICOS: readonly DependenciaServico[] = [
-  { origem: 'APLICOM_AIDIA', destino: 'APLICOM_CORE', tipo: 'requisito', via: 'core', descricao: 'execução, segredos, catálogo e custo real ficam no Core' },
-  { origem: 'APLICOM_AIDIA', destino: 'APLICOM_CLASSIXPAY', tipo: 'capacidade', via: 'core', descricao: 'cobrança de assinatura e excesso' },
-  { origem: 'APLICOM_AIDIA', destino: 'APLICOM_ERLY', tipo: 'dominio', via: 'metadado', descricao: 'plano e cota governam o consumo de IA' },
-] as const;
-
-export function dependenciasServicoDe(codigo: string): readonly DependenciaServico[] {
-  return DEPENDENCIAS_SERVICOS.filter((dependencia) => dependencia.origem === codigo);
-}
 
 /** Alias mantido apenas para registros e tokens emitidos antes do rename. */
 export const ALIASES_APLICATIVOS: Readonly<Record<string, string>> = {

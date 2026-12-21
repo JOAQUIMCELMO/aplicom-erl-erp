@@ -25,21 +25,23 @@ A base não contém:
 - import de `rcafacil/`, `iavendai/`, `erly/` ou de qualquer aplicativo;
 - integração externa não homologada.
 
-## 4. Orquestradores
+## 4. 6 Base
 
-Os orquestradores não são aplicativos: organizam as capacidades estruturais do
-ecossistema. Registro canônico em `src/motor/orquestradores.ts`.
+Os 6 componentes da Base não são aplicações filhas: organizam as capacidades
+estruturais do ecossistema. Registro canônico em `src/motor/base.ts`.
+A APLICOM AIDIA é a 6ª Base, de governança de IA, sem guardar segredo nem executar capacidade.
 
-| Orquestrador | Tipo | Papel |
+| Base | Tipo | Papel |
 |---|---|---|
-| APLICOM | `instrucoes_e_padrones` | base e motor universal |
+| APLICOM | `instrucoes_e_padroes` | base e motor universal |
 | APLICOM Core | `funcoes` | runtime de identidade, política e execução |
 | APLICOM Vision | `design_e_layout` | tokens, componentes e validação visual |
 | APLICOM Fiscaly | `norma_fiscal` | catálogos fiscais versionados, domínios e validação |
 | APLICOM Back | `dados` | esquemas, migrações, repositórios e RLS |
+| APLICOM AIDIA | `governanca_ia` | planos, cotas, avaliação e controle de consumo, sem segredo nem execução |
 
-A classificação de aplicativo é distinta: `APLICOM_RCAFACIL`, `APLICOM_IAVENDAI` etc.
-são apps e nunca orquestradores.
+A classificação de aplicação é distinta: `APLICOM_RCAFACIL`, `APLICOM_IAVENDAI` etc.
+são aplicações filhas e nunca componentes da Base.
 
 ## 5. Contratos universais absorvidos
 
@@ -58,7 +60,7 @@ de API pública. O pacote antigo foi removido; Core e RCAFácil consomem `@aplic
 | `aplicativos.ts` | UM-010 — apps como repositórios irmãos, sem import cruzado |
 | `perfis.ts` | UM-006 — fatias universais consumidas pelo app; particularidade isolada no backend do app |
 | `regras.ts` | Registro normativo das decisões universais |
-| `orquestradores.ts` | Distinção entre orquestradores e aplicativos |
+| `base.ts` | Catálogo dos 6 componentes da Base e distinção em relação às aplicações filhas |
 
 ## 7. Critério de aceite
 

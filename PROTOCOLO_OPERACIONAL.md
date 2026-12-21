@@ -5,7 +5,7 @@
 - **Origem:** regras acordadas durante a consolidação do ecossistema e referência normativa do PMEU 1.1/1.2 (candidato à validação cruzada, **não homologado**)
 - **Idioma oficial:** português brasileiro, em interface, documentação e mensagens
 - **Raiz do workspace:** `D:\Aplicom\APLICOM ERL`
-- **Aplicabilidade:** todos os aplicativos, orquestradores, base, documentação, bancos de teste e validações do ecossistema APLICOM
+- **Aplicabilidade:** todas as aplicações filhas, a Base (6 Base), documentação, bancos de teste e validações do ecossistema APLICOM
 
 > Este arquivo existe para orientar a IA e qualquer colaborador antes de ler, alterar, validar ou evoluir o ecossistema. Ele não concede autorização por si só: toda alteração persistente depende de autorização expressa e específica do responsável.
 
@@ -86,12 +86,14 @@ Autorização para um aplicativo **não** se estende aos demais. Autorização p
 - **Base única:** `aplicom/`, pacote `@aplicom/base`. O antigo `@aplicom/contracts` foi absorvido e removido.
 - **A base nunca importa aplicativos.** Aplicativos nunca importam outros aplicativos.
 - Dependências entre aplicativos existem **apenas como metadado/capacidade via Core**, nunca como import de código.
-- **Orquestradores não são aplicativos:**
-  - `aplicom/` — APLICOM: instruções e padrões;
-  - `aplicom-core/` — Core: funções;
-  - `aplicom-vision/` — Vision: design e layout;
-  - `aplicom-fiscaly/` — Fiscaly: norma fiscal, catálogos e validação;
-  - `aplicom-back/` — Back: dados, esquemas, migrações, repositórios e RLS.
+- **6 Base (não são aplicações filhas):**
+  - `aplicom/` - APLICOM: instruções e padrões;
+  - `aplicom-core/` - Core: funções;
+  - `aplicom-vision/` - Vision: design e layout;
+  - `aplicom-fiscaly/` - Fiscaly: norma fiscal, catálogos e validação;
+  - `aplicom-back/` - Back: dados, esquemas, migrações, repositórios e RLS;
+  - `aplicom-aidia/` - AIDIA: governança de IA, planos, cotas e controle de consumo, sem segredo de provedor nem execução de capacidade.
+- Todas as aplicações são filhas; não existe categoria "orquestrador".
 - Nenhuma regra de domínio no Core nem na camada visual.
 - Nenhuma credencial de provedor no frontend.
 - Quando o usuário pedir **“código integral”**, mostrar o arquivo inteiro, não um trecho.
@@ -100,21 +102,20 @@ Autorização para um aplicativo **não** se estende aos demais. Autorização p
 
 ## 4. Catálogo oficial e identificadores
 
-### 4.1. Base e serviços universais
+### 4.1. 6 Base
 
-Hierarquia canônica: a base no topo; cinco serviços universais (Core, Back,
-Vision, Fiscaly e AIDIA); os aplicativos abaixo. Nenhum serviço é aplicativo.
+Hierarquia canônica: 6 Base (aplicom, aplicom-core, aplicom-back, aplicom-vision, aplicom-fiscaly, aplicom-aidia) e as 12 aplicações filhas. Todas as aplicações são filhas; não existe categoria "orquestrador".
 
 | Nível | Diretório | Pacote | Papel |
 |---|---|---|---|
 | Base | `aplicom/` | `@aplicom/base` | Instruções, padrões, motor, perfis e catálogo de capacidades |
-| Serviço | `aplicom-core/` | `@aplicom/core` | Funções, autenticação, catálogo global, outbox, execuções, segredos e custo |
-| Serviço | `aplicom-back/` | `@aplicom/back` | Padrão de dados, migrações, repositórios e RLS |
-| Serviço | `aplicom-vision/` | `@aplicom/vision` | Design, layout, tokens e validação visual |
-| Serviço | `aplicom-fiscaly/` | `@aplicom/fiscaly` | Norma fiscal: catálogos versionados, versões de estrutura e validação determinística |
-| Serviço | `aplicom-aidia/` | `@aplicom/aidia-backend`, `@aplicom/aidia-frontend` | Governança de IA: políticas, cotas, eval e controle; sem segredo e sem execução |
+| Base | `aplicom-core/` | `@aplicom/core` | Funções, autenticação, catálogo global, outbox, execuções, segredos e custo |
+| Base | `aplicom-back/` | `@aplicom/back` | Padrão de dados, migrações, repositórios e RLS |
+| Base | `aplicom-vision/` | `@aplicom/vision` | Design, layout, tokens e validação visual |
+| Base | `aplicom-fiscaly/` | `@aplicom/fiscaly` | Norma fiscal: catálogos versionados, versões de estrutura e validação determinística |
+| Base | `aplicom-aidia/` | `@aplicom/aidia-backend`, `@aplicom/aidia-frontend` | Governança de IA: planos, cotas, avaliação e controle de consumo; sem segredo de provedor, sem escolha de provedor e sem execução de capacidade |
 
-### 4.2. Aplicativos consolidados
+### 4.2. Aplicações filhas
 
 | # | Nome oficial | Código | Repositório | Pacotes | Banco | Role de app |
 |---|---|---|---|---|---|---|
@@ -129,11 +130,11 @@ Vision, Fiscaly e AIDIA); os aplicativos abaixo. Nenhum serviço é aplicativo.
 | 9 | WEBNETSHOP | `WEBNETSHOP` | `webnetshop/` | `@aplicom/webnetshop-backend`, `@aplicom/webnetshop-frontend` | `aplicom_webnetshop` | `webnetshop_app` |
 | 10 | APLICOM ENTREGAS | `APLICOM_ENTREGAS` | `entregas/` | `@aplicom/entregas-backend`, `@aplicom/entregas-frontend` | `aplicom_entregas` | `entregas_app` |
 | 11 | APLICOM ERLy | `APLICOM_ERLY` | `erly/` | `@aplicom/erly-backend`, `@aplicom/erly-frontend` (ERLy-1 implementada) | `aplicom_erly` | `erly_app` |
-| 12 | APLICOM CLINIC | `APLICOM_CLINIC` | `Clinic/` | nenhum pacote implementado nesta fatia | nenhum banco observado | nenhuma role observada |
+| 12 | APLICOM CLINIC | `APLICOM_CLINIC` | `Clinic/` | backend e frontend presentes (sem pacote publicado nesta revisão) | `aplicom_clinic` | `clinic_app` |
 
-A AIDIA não é aplicativo: está em §4.1 como quinto serviço universal. Seus
-identificadores de contrato (`APLICOM_AIDIA`, `/api/v1/aidia/*`, `aplicom_aidia`,
-`aidia_app`, `@aplicom/aidia-*`) permanecem inalterados.
+A tabela lista as 12 aplicações filhas. A AIDIA é a 6ª Base, de governança de IA;
+seus identificadores de contrato (`APLICOM_AIDIA`, `/api/v1/aidia/*`,
+`aplicom_aidia`, `aidia_app`, `@aplicom/aidia-*`) permanecem inalterados.
 
 **AIDIA e ERLy eram os dois passos críticos finais; ambos foram concluídos.** A AIDIA-1 foi implementada e validada em `aplicom-aidia/backend/` e `aplicom-aidia/frontend/`, com `SPEC.md` preservado. A ERLy-1 foi escrita do zero em `erly/backend/` e `erly/frontend/`: agente do ecossistema e manual de uso, sem copiar, clonar ou renomear qualquer arquivo da AIDIA. `SPEC.md` e `README.md` foram revisados para descrever o agente e seu uso.
 
@@ -209,10 +210,10 @@ $env:JWT_AUDIENCE='aplicom-core'
 
 ### 6.4. Registro das fatias P4, P5 e P6 (29/11/2026)
 
-> Registro histórico: “doze backends” inclui a AIDIA, que naquela data ainda era
-> classificada como aplicativo, e não incluía Clinic. A classificação vigente
-> também tem 12 aplicativos, mas com AIDIA como quinto serviço universal e
-> APLICOM CLINIC como 12º app registrado, com fatia implementada (agenda e pacientes).
+> Registro histórico: "doze backends" inclui a AIDIA (hoje 6ª Base) e não
+> incluía Clinic. A classificação vigente é 6 Base (aplicom, aplicom-core,
+> aplicom-back, aplicom-vision, aplicom-fiscaly, aplicom-aidia) e 12 aplicações
+> filhas (incluindo entregas e Clinic).
 
 - **P4 — outbox transacional síncrono:** cada um dos doze backends passou a ter
   `email_outbox` com RLS `ENABLE`/`FORCE`, policy `p_tenant`, `GRANT` somente à
@@ -240,11 +241,11 @@ $env:JWT_AUDIENCE='aplicom-core'
 
 ## 7. Qualidade e validação
 
-> Registro histórico: as contagens “doze apps/frontends/backends” abaixo vêm das
-> revalidações de 29/11/2026 e 12/12/2026, quando a AIDIA ainda era classificada
-> como aplicativo e Clinic não existia no catálogo. A classificação vigente também
-> tem 12 aplicativos, mas com AIDIA como quinto serviço universal e APLICOM CLINIC
-> como 12º app registrado, com fatia implementada (agenda e pacientes).
+> Registro histórico: as contagens "doze apps/frontends/backends" abaixo vêm das
+> revalidações de 29/11/2026 e 12/12/2026, quando o catálogo tinha outra contagem.
+> A classificação vigente é 6 Base (aplicom, aplicom-core, aplicom-back,
+> aplicom-vision, aplicom-fiscaly, aplicom-aidia) e 12 aplicações filhas
+> (incluindo entregas e Clinic).
 
 ### 7.1. Critérios de fechamento
 
@@ -375,7 +376,7 @@ Todo relatório deve conter: identificação, escopo, ambiente, ferramentas, lim
 
 Decisões já tomadas e que permanecem vigentes:
 
-- **D21 (14/12/2026)** — `aplicom-fiscaly/` (`@aplicom/fiscaly`) é o 5º orquestrador: norma fiscal somente leitura, sem tenant, credencial, transporte ou UI. Nenhum valor fiscal é publicado sem fonte e versão declaradas.
+- **D21 (14/12/2026)** - `aplicom-fiscaly/` (`@aplicom/fiscaly`) é um dos 6 Base (norma fiscal): somente leitura, sem tenant, credencial, transporte ou UI. Nenhum valor fiscal é publicado sem fonte e versão declaradas.
 - **D1–D20**, **A01–A08**, **M01–M18**, **M20–M22**, **B02–B09** — identificadores das decisões consolidadas nas sessões anteriores. Não foram revogadas por esta limpeza.
 - **C00–C81** — correções aplicadas durante as revisões e a auditoria final; detalhes no inventário de dívidas.
 - Nenhuma decisão nova foi criada por este arquivo. Ele apenas consolida as existentes.

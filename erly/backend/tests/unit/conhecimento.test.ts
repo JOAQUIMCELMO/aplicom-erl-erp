@@ -15,10 +15,22 @@ describe('ERLy — manual de uso do ecossistema', () => {
       expect(apps.some((valor) => valor.includes(app))).toBe(true);
     }
     const hierarquia = TOPICOS_MANUAL.find((topico) => topico.id === 'hierarquia');
-    expect(hierarquia?.resumo).toContain('cinco serviços universais');
-    expect(hierarquia?.resumo).toContain('12 aplicativos');
+    expect(hierarquia?.resumo).toContain('6 Base');
+    expect(hierarquia?.resumo).toContain('12 aplicações filhas');
+    expect(hierarquia?.resumo).toContain('entregas');
+    expect(hierarquia?.resumo).toContain('APLICOM CLINIC');
+    expect(hierarquia?.resumo).not.toContain('aguardam definição de enquadramento');
+    expect(hierarquia?.resumo).toContain('não existe categoria orquestrador');
+    const ecossistema = TOPICOS_MANUAL.find((topico) => topico.id === 'ecossistema');
+    expect(ecossistema?.resumo).not.toContain('12º aplicativo');
+    const clinic = TOPICOS_MANUAL.find((topico) => topico.id === 'clinic');
+    expect(clinic?.resumo).toContain('12ª aplicação filha');
+    expect(clinic?.resumo).not.toContain('aguarda definição');
+    expect(clinic?.resumo).not.toContain('12º aplicativo');
     const aidia = TOPICOS_MANUAL.find((topico) => topico.id === 'aidia');
-    expect(aidia?.resumo).toContain('serviço universal de governança de IA');
+    expect(aidia?.resumo).toContain('6ª Base');
+    expect(aidia?.resumo).toContain('governança de IA');
+    expect(aidia?.resumo).not.toContain('aplicação filha');
     expect(TOPICOS_MANUAL.every((topico) => topico.fonte.length > 0)).toBe(true);
   });
 

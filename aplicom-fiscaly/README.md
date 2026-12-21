@@ -1,6 +1,6 @@
 # APLICOM Fiscaly
 
-Orquestrador de **norma fiscal**. Não é aplicativo: não tem tenant, banco, HTTP,
+Base de **norma fiscal** (6 Base). Não é aplicação filha: não tem tenant, banco, HTTP,
 credencial, transmissão à SEFAZ nem interface.
 
 | Item | Valor |

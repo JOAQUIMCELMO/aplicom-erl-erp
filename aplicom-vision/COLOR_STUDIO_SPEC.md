@@ -338,10 +338,10 @@ domínio por compatibilidade, mas a gravação efetiva ocorre apenas no escopo
 
 ## 19. Fatia P3 — pule para conteúdo e dicas de preenchimento
 
-> Registro histórico: “doze frontends/backends” nas fatias P2–P4 inclui a AIDIA
-> como aplicativo da época e não incluía Clinic. Hoje o catálogo também tem 12
-> aplicativos, mas com AIDIA como quinto serviço universal e APLICOM CLINIC como
-> 12º app registrado, sem implementação nesta fatia.
+> Registro histórico: "doze frontends/backends" nas fatias P2-P4 inclui a AIDIA
+> e não incluía Clinic. A classificação vigente é 6 Base (aplicom, aplicom-core,
+> aplicom-back, aplicom-vision, aplicom-fiscaly, aplicom-aidia) e 12 aplicações
+> filhas (incluindo entregas e Clinic).
 
 - **Navegação:** os dez frontends autorizados passaram a expor, como primeiro
   elemento do shell, o link “Pular para o conteúdo”, com destino `id="conteudo"`

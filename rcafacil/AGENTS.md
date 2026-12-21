@@ -10,7 +10,7 @@ Instruções específicas deste aplicativo. As regras comuns do ecossistema fica
 | Nome oficial | APLICOM RCAFácil |
 | Código | `APLICOM_RCAFACIL` |
 | Categoria | Gestão comercial — CRM e força de vendas |
-| Natureza | Aplicativo; não é orquestrador |
+| Natureza | Aplicação filha |
 | Backend | `rcafacil/backend/` (`@aplicom/rcafacil-backend`) |
 | Frontend | `rcafacil/frontend/` (`@aplicom/rcafacil-frontend`) |
 
