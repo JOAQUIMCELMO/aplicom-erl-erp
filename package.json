@@ -27,11 +27,13 @@
     "test": "npm run test --workspaces"
   },
   "dependencies": {
-    "@aplicom/base": "file:./aplicom",
+    "@aplicom/base": "^1.0.0",
+    "@aplicom/convens-backend": "file:./convens/backend",
+    "@aplicom/convens-frontend": "file:./convens/frontend",
     "@aplicom/iavendai-backend": "file:./iavendai/backend",
     "@aplicom/iavendai-frontend": "file:./iavendai/frontend",
-    "@aplicom/convens-backend": "file:./convens/backend",
-    "@aplicom/convens-frontend": "file:./convens/frontend"
+    "qrcode": "^1.5.4",
+    "speakeasy": "^2.0.0"
   },
   "devDependencies": {
     "typescript": "^5.9.0"

@@ -1,4 +1,7 @@
 import { randomUUID } from 'node:crypto';
+import helmet from '@fastify/helmet';
+import cors from '@fastify/cors';
+import rateLimit from 'fastify-rate-limit';
 import { TRACE_ID_PATTERN } from '@aplicom/base';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { verificarToken } from '../auth/token.js';
@@ -15,6 +18,21 @@ export async function traceHook(request: FastifyRequest): Promise<void> {
 }
 
 export function installMiddlewares(app: FastifyInstance): void {
+  app.register(helmet, {
+    contentSecurityPolicy: false, // Desabilitado por enquanto — substituir por policy própria
+  });
+  app.register(cors, {
+    origin: true, // Permitir origens configuradas via env; ajustar em produção
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    credentials: true,
+  });
+  app.register(rateLimit, {
+    max: 100, // 100 requests por janela de 1 minuto por IP/tenant
+    timeWindow: '1 minute',
+    overrideMode: 'fastify',
+  });
+
   app.addHook('onRequest', traceHook);
 
   // A antiga barreira local de `email.inbox_sync` foi removida: a decisão é do

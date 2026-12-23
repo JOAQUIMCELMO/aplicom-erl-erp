@@ -67,3 +67,18 @@ de API pública. O pacote antigo foi removido; Core e RCAFácil consomem `@aplic
 - `npm run build`, `npm run typecheck` e `npm test` aprovados.
 - Core e RCAFácil continuam compilando e passando na suíte completa após a migração.
 - As duas cópias do OpenAPI mantêm o mesmo hash SHA-256.
+
+## 8. Termos de Uso e Conformidade
+
+- Termos de uso claros com regras de uso da plataforma, responsabilidades do app e do usuário, limitações de serviço e foro competente, conforme CDC (Código de Defesa do Consumidor).
+- Divulgação transparente de preços e cobranças antes da compra.
+- Política de reembolso explícita, respeitando o direito de arrependimento de 7 dias para compras online.
+- Identificação visível do fornecedor: razão social ou nome, CNPJ/CPF, endereço físico e canal oficial de contato.
+- Uso exclusivo de depoimentos e avaliações autênticas de clientes; nunca gerar depoimentos fictícios ou inventados por IA.
+
+## 9. Segurança e Conformidade de Base
+
+- Dados sensíveis devem ser criptografados usando o provedor `secret-provider.ts` do núcleo (AES-256-GCM), nunca armazenados em texto puro, MD5 ou SHA1.
+- Fornecedor/órgão responsável deve ser identificado com razão social, CNPJ/CPF, endereço físico e canal oficial de contato — esses dados devem constar da documentação do projeto e não de arquivos de versão.
+- Revisão humana rigorosa deve ser realizada em todo código gerado por IA antes de produção, com checklist de conformidade aos 40 requisitos obrigatórios.
+- Contas administrativas devem observar o princípio do menor privilégio; 2FA é recomendado para administradores e operações críticas.
