@@ -1,19 +1,19 @@
 import { randomUUID } from 'node:crypto';
 import { TRACE_ID_PATTERN } from '@aplicom/base';
-import type { FastifyInstance, FastifyRequest } from 'fastify';
+import type { HttpApp, HttpRequest } from './http.js';
 import { verificarToken } from '../auth/token.js';
 import { AppError } from '../errors.js';
 
 const PUBLIC_PATHS = new Set(['/health']);
 
-export async function traceHook(request: FastifyRequest): Promise<void> {
+export async function traceHook(request: HttpRequest): Promise<void> {
   const cabecalho = request.headers['x-trace-id'];
   request.traceId = typeof cabecalho === 'string' && TRACE_ID_PATTERN.test(cabecalho)
     ? cabecalho
     : randomUUID();
 }
 
-export function installMiddlewares(app: FastifyInstance): void {
+export function installMiddlewares(app: HttpApp): void {
   app.addHook('onRequest', traceHook);
 
   app.addHook('preHandler', async (request) => {

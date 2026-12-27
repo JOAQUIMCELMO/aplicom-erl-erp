@@ -32,7 +32,7 @@ universal que já existe no Core, implementar conector próprio.
 - **RF-IAV-003 — Lançamentos contábeis.** Registrar lançamentos com débito e crédito balanceados; gravação parcial deve ser impossível.
 - **RF-IAV-004 — Emissão fiscal (fail-closed).** A rota de emissão existe apenas para negar com segurança: `fiscal.document_process` está a homologar (D17), devolve `403 CAPABILITY_NOT_PUBLISHED` antes de validar corpo, sem chamar o Core, sem gravar `executions` e sem mudar status. O IAVENDAI não conhece URL, chave ou fornecedor fiscal.
 - **RF-IAV-005 — Inventário.** Controlar entrada, saída e movimentação de estoque com saldo por item e local.
-- **RF-IAV-006 — Conciliação.** Comparar lançamentos internos com linhas de extrato registradas explicitamente no backend (o Core não expõe endpoint de extrato e nenhum é inventado) e marcar divergências para revisão humana. O vínculo com CLASSIXPAY é apenas metadado/capacidade via Core.
+- **RF-IAV-006 — Conciliação.** Comparar lançamentos internos com linhas de extrato registradas explicitamente no backend (o Core não expõe endpoint de extrato e nenhum é inventado) e marcar divergências para revisão humana. O vínculo com ERLPay é apenas metadado/capacidade via Core.
 - **RF-IAV-007 — Fechamento.** Executar fechamento periódico com bloqueio de lançamentos retroativos após a data de corte.
 - **RF-IAV-008 — Relatórios.** Gerar balanço, DRE e relatório de fluxo de caixa a partir dos lançamentos consolidados do tenant.
 

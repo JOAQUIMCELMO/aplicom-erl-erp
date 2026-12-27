@@ -28,24 +28,24 @@ export async function seedFase1() {
     code: 'APLICOM_RCAFACIL', name: 'RCAFácil',
   }).returning();
 
-  const [classixmail] = await adminDb.insert(apps).values({
-    code: 'APLICOM_CLASSIXMAIL', name: 'CLASSIXMAIL',
+  const [erlmail] = await adminDb.insert(apps).values({
+    code: 'ERLMAIL', name: 'ERLMail',
   }).returning();
 
-  const [classixpay] = await adminDb.insert(apps).values({
-    code: 'APLICOM_CLASSIXPAY', name: 'CLASSIXPAY',
+  const [erlpay] = await adminDb.insert(apps).values({
+    code: 'ERLPAY', name: 'ERLPay',
   }).returning();
 
   const [convens] = await adminDb.insert(apps).values({
     code: 'APLICOM_CONVENS', name: 'CONVENS',
   }).returning();
 
-  const [classixquesty] = await adminDb.insert(apps).values({
-    code: 'APLICOM_CLASSIXQUESTY', name: 'CLASSIXQUESTY',
+  const [erlquesty] = await adminDb.insert(apps).values({
+    code: 'ERLQUESTY', name: 'ERLQuesty',
   }).returning();
 
-  const [classixpresto] = await adminDb.insert(apps).values({
-    code: 'APLICOM_CLASSIXPRESTO', name: 'CLASSIXPRESTO',
+  const [erlpresto] = await adminDb.insert(apps).values({
+    code: 'ERLPRESTO', name: 'ERLPresto',
   }).returning();
 
   const [oficina] = await adminDb.insert(apps).values({
@@ -60,31 +60,31 @@ export async function seedFase1() {
     code: 'WEBNETSHOP', name: 'WEBNETSHOP',
   }).returning();
 
-  const [entregas] = await adminDb.insert(apps).values({
-    code: 'APLICOM_ENTREGAS', name: 'ENTREGAS',
+  const [erlog] = await adminDb.insert(apps).values({
+    code: 'ERLOG', name: 'ERLog',
   }).returning();
 
   await adminDb.insert(appTenants).values([
     { appId: rcafacil.id, tenantId: empresaA.id, enabledBy: rcafacil.id },
     { appId: rcafacil.id, tenantId: empresaB.id, enabledBy: rcafacil.id },
-    { appId: classixmail.id, tenantId: empresaA.id, enabledBy: classixmail.id },
-    { appId: classixmail.id, tenantId: empresaB.id, enabledBy: classixmail.id },
-    { appId: classixpay.id, tenantId: empresaA.id, enabledBy: classixpay.id },
-    { appId: classixpay.id, tenantId: empresaB.id, enabledBy: classixpay.id },
+    { appId: erlmail.id, tenantId: empresaA.id, enabledBy: erlmail.id },
+    { appId: erlmail.id, tenantId: empresaB.id, enabledBy: erlmail.id },
+    { appId: erlpay.id, tenantId: empresaA.id, enabledBy: erlpay.id },
+    { appId: erlpay.id, tenantId: empresaB.id, enabledBy: erlpay.id },
     { appId: convens.id, tenantId: empresaA.id, enabledBy: convens.id },
     { appId: convens.id, tenantId: empresaB.id, enabledBy: convens.id },
-    { appId: classixquesty.id, tenantId: empresaA.id, enabledBy: classixquesty.id },
-    { appId: classixquesty.id, tenantId: empresaB.id, enabledBy: classixquesty.id },
-    { appId: classixpresto.id, tenantId: empresaA.id, enabledBy: classixpresto.id },
-    { appId: classixpresto.id, tenantId: empresaB.id, enabledBy: classixpresto.id },
+    { appId: erlquesty.id, tenantId: empresaA.id, enabledBy: erlquesty.id },
+    { appId: erlquesty.id, tenantId: empresaB.id, enabledBy: erlquesty.id },
+    { appId: erlpresto.id, tenantId: empresaA.id, enabledBy: erlpresto.id },
+    { appId: erlpresto.id, tenantId: empresaB.id, enabledBy: erlpresto.id },
     { appId: oficina.id, tenantId: empresaA.id, enabledBy: oficina.id },
     { appId: oficina.id, tenantId: empresaB.id, enabledBy: oficina.id },
     { appId: iavendai.id, tenantId: empresaA.id, enabledBy: iavendai.id },
     { appId: iavendai.id, tenantId: empresaB.id, enabledBy: iavendai.id },
     { appId: webnetshop.id, tenantId: empresaA.id, enabledBy: webnetshop.id },
     { appId: webnetshop.id, tenantId: empresaB.id, enabledBy: webnetshop.id },
-    { appId: entregas.id, tenantId: empresaA.id, enabledBy: entregas.id },
-    { appId: entregas.id, tenantId: empresaB.id, enabledBy: entregas.id },
+    { appId: erlog.id, tenantId: empresaA.id, enabledBy: erlog.id },
+    { appId: erlog.id, tenantId: empresaB.id, enabledBy: erlog.id },
   ]);
 
   const [usuario] = await adminDb.insert(users).values({
@@ -111,15 +111,15 @@ export async function seedFase1() {
       secretHash: await hashSenha('segredo-teste'),
     },
     {
-      appId: classixmail.id,
+      appId: erlmail.id,
       tenantId: empresaA.id,
-      clientId: 'classixmail.empresa-a',
+      clientId: 'erlmail.empresa-a',
       secretHash: await hashSenha('segredo-teste'),
     },
     {
-      appId: classixpay.id,
+      appId: erlpay.id,
       tenantId: empresaA.id,
-      clientId: 'classixpay.empresa-a',
+      clientId: 'erlpay.empresa-a',
       secretHash: await hashSenha('segredo-teste'),
     },
     {
@@ -129,15 +129,15 @@ export async function seedFase1() {
       secretHash: await hashSenha('segredo-teste'),
     },
     {
-      appId: classixquesty.id,
+      appId: erlquesty.id,
       tenantId: empresaA.id,
-      clientId: 'classixquesty.empresa-a',
+      clientId: 'erlquesty.empresa-a',
       secretHash: await hashSenha('segredo-teste'),
     },
     {
-      appId: classixpresto.id,
+      appId: erlpresto.id,
       tenantId: empresaA.id,
-      clientId: 'classixpresto.empresa-a',
+      clientId: 'erlpresto.empresa-a',
       secretHash: await hashSenha('segredo-teste'),
     },
     {
@@ -159,9 +159,9 @@ export async function seedFase1() {
       secretHash: await hashSenha('segredo-teste'),
     },
     {
-      appId: entregas.id,
+      appId: erlog.id,
       tenantId: empresaA.id,
-      clientId: 'entregas.empresa-a',
+      clientId: 'erlog.empresa-a',
       secretHash: await hashSenha('segredo-teste'),
     },
   ]);
@@ -268,9 +268,9 @@ export async function seedFase1() {
     },
     {
       tenantId: empresaA.id,
-      appId: classixpay.id,
+      appId: erlpay.id,
       capabilityId: capability.id,
-      grantedBy: classixpay.id,
+      grantedBy: erlpay.id,
     },
     {
       tenantId: empresaA.id,
@@ -280,15 +280,15 @@ export async function seedFase1() {
     },
     {
       tenantId: empresaA.id,
-      appId: classixquesty.id,
+      appId: erlquesty.id,
       capabilityId: capability.id,
-      grantedBy: classixquesty.id,
+      grantedBy: erlquesty.id,
     },
     {
       tenantId: empresaA.id,
-      appId: classixpresto.id,
+      appId: erlpresto.id,
       capabilityId: capability.id,
-      grantedBy: classixpresto.id,
+      grantedBy: erlpresto.id,
     },
     {
       tenantId: empresaA.id,
@@ -310,22 +310,22 @@ export async function seedFase1() {
     },
     {
       tenantId: empresaA.id,
-      appId: entregas.id,
+      appId: erlog.id,
       capabilityId: capability.id,
-      grantedBy: entregas.id,
+      grantedBy: erlog.id,
     },
   ]);
 
   await adminDb.insert(appCapabilities).values([
     { appId: rcafacil.id, capabilityId: capability.id },
-    { appId: classixpay.id, capabilityId: capability.id },
+    { appId: erlpay.id, capabilityId: capability.id },
     { appId: convens.id, capabilityId: capability.id },
-    { appId: classixquesty.id, capabilityId: capability.id },
-    { appId: classixpresto.id, capabilityId: capability.id },
+    { appId: erlquesty.id, capabilityId: capability.id },
+    { appId: erlpresto.id, capabilityId: capability.id },
     { appId: oficina.id, capabilityId: capability.id },
     { appId: iavendai.id, capabilityId: capability.id },
     { appId: webnetshop.id, capabilityId: capability.id },
-    { appId: entregas.id, capabilityId: capability.id },
+    { appId: erlog.id, capabilityId: capability.id },
   ]);
 
   const janela = janelaAtual();
@@ -340,7 +340,7 @@ export async function seedFase1() {
     },
     {
       tenantId: empresaA.id,
-      appId: classixpay.id,
+      appId: erlpay.id,
       capabilityId: capability.id,
       windowStart: janela.inicio,
       windowEnd: janela.fim,
@@ -356,7 +356,7 @@ export async function seedFase1() {
     },
     {
       tenantId: empresaA.id,
-      appId: classixquesty.id,
+      appId: erlquesty.id,
       capabilityId: capability.id,
       windowStart: janela.inicio,
       windowEnd: janela.fim,
@@ -364,7 +364,7 @@ export async function seedFase1() {
     },
     {
       tenantId: empresaA.id,
-      appId: classixpresto.id,
+      appId: erlpresto.id,
       capabilityId: capability.id,
       windowStart: janela.inicio,
       windowEnd: janela.fim,
@@ -396,7 +396,7 @@ export async function seedFase1() {
     },
     {
       tenantId: empresaA.id,
-      appId: entregas.id,
+      appId: erlog.id,
       capabilityId: capability.id,
       windowStart: janela.inicio,
       windowEnd: janela.fim,
@@ -496,28 +496,28 @@ export async function seedFase1() {
   });
 
   return {
-    empresaA, empresaB, rcafacil, classixmail, classixpay, convens, classixquesty, classixpresto, oficina,
-    iavendai, webnetshop, entregas, usuario, capability, versao, capabilityProbe,
+    empresaA, empresaB, rcafacil, erlmail, erlpay, convens, erlquesty, erlpresto, oficina,
+    iavendai, webnetshop, erlog, usuario, capability, versao, capabilityProbe,
     clientId: 'rcafacil.empresa-a',
     clientSecret: 'segredo-teste',
-    classixmailClientId: 'classixmail.empresa-a',
-    classixmailClientSecret: 'segredo-teste',
-    classixpayClientId: 'classixpay.empresa-a',
-    classixpayClientSecret: 'segredo-teste',
+    erlmailClientId: 'erlmail.empresa-a',
+    erlmailClientSecret: 'segredo-teste',
+    erlpayClientId: 'erlpay.empresa-a',
+    erlpayClientSecret: 'segredo-teste',
     convensClientId: 'convens.empresa-a',
     convensClientSecret: 'segredo-teste',
-    classixquestyClientId: 'classixquesty.empresa-a',
-    classixquestyClientSecret: 'segredo-teste',
-    classixprestoClientId: 'classixpresto.empresa-a',
-    classixprestoClientSecret: 'segredo-teste',
+    erlquestyClientId: 'erlquesty.empresa-a',
+    erlquestyClientSecret: 'segredo-teste',
+    erlprestoClientId: 'erlpresto.empresa-a',
+    erlprestoClientSecret: 'segredo-teste',
     oficinaClientId: 'oficina.empresa-a',
     oficinaClientSecret: 'segredo-teste',
     iavendaiClientId: 'iavendai.empresa-a',
     iavendaiClientSecret: 'segredo-teste',
     webnetshopClientId: 'webnetshop.empresa-a',
     webnetshopClientSecret: 'segredo-teste',
-    entregasClientId: 'entregas.empresa-a',
-    entregasClientSecret: 'segredo-teste',
+    erlogClientId: 'erlog.empresa-a',
+    erlogClientSecret: 'segredo-teste',
     userEmail: 'usuario@empresa-a.com',
     userPassword: 'senha-teste',
     mfaSecret,

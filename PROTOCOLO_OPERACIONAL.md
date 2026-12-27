@@ -120,15 +120,15 @@ Hierarquia canônica: 6 Base (aplicom, aplicom-core, aplicom-back, aplicom-visio
 | # | Nome oficial | Código | Repositório | Pacotes | Banco | Role de app |
 |---|---|---|---|---|---|---|
 | 1 | APLICOM RCAFácil | `APLICOM_RCAFACIL` | `rcafacil/` | `@aplicom/rcafacil-backend`, `@aplicom/rcafacil-frontend` | `aplicom_rca` | `rca_app` |
-| 2 | APLICOM CLASSIXMAIL | `APLICOM_CLASSIXMAIL` | `classixmail/` | `@aplicom/classixmail-backend`, `@aplicom/classixmail-frontend` | `aplicom_classixmail` | `classixmail_app` |
-| 3 | APLICOM CLASSIXPAY | `APLICOM_CLASSIXPAY` | `classixpay/` | `@aplicom/classixpay-backend`, `@aplicom/classixpay-frontend` | `aplicom_classixpay` | `classixpay_app` |
+| 2 | ERLMail | `ERLMAIL` | `erlmail/` | `@aplicom/erlmail-backend`, `@aplicom/erlmail-frontend` | `aplicom_erlmail` | `erlmail_app` |
+| 3 | ERLPay | `ERLPAY` | `erlpay/` | `@aplicom/erlpay-backend`, `@aplicom/erlpay-frontend` | `aplicom_erlpay` | `erlpay_app` |
 | 4 | APLICOM CONVENS | `APLICOM_CONVENS` | `convens/` | `@aplicom/convens-backend`, `@aplicom/convens-frontend` | `aplicom_convens` | `convens_app` |
-| 5 | APLICOM CLASSIXQUESTY | `APLICOM_CLASSIXQUESTY` | `classixquesty/` | `@aplicom/classixquesty-backend`, `@aplicom/classixquesty-frontend` | `aplicom_classixquesty` | `classixquesty_app` |
-| 6 | APLICOM CLASSIXPRESTO | `APLICOM_CLASSIXPRESTO` | `classixpresto/` | `@aplicom/classixpresto-backend`, `@aplicom/classixpresto-frontend` | `aplicom_classixpresto` | `classixpresto_app` |
+| 5 | ERLQuesty | `ERLQUESTY` | `erlquesty/` | `@aplicom/erlquesty-backend`, `@aplicom/erlquesty-frontend` | `aplicom_erlquesty` | `erlquesty_app` |
+| 6 | ERLPresto | `ERLPRESTO` | `erlpresto/` | `@aplicom/erlpresto-backend`, `@aplicom/erlpresto-frontend` | `aplicom_erlpresto` | `erlpresto_app` |
 | 7 | APLICOM OFICINA | `APLICOM_OFICINA` | `oficina/` | `@aplicom/oficina-backend`, `@aplicom/oficina-frontend` | `aplicom_oficina` | `oficina_app` |
 | 8 | APLICOM IAVENDAI | `APLICOM_IAVENDAI` | `iavendai/` | `@aplicom/iavendai-backend`, `@aplicom/iavendai-frontend` | `aplicom_iavendai` | `iavendai_app` |
 | 9 | WEBNETSHOP | `WEBNETSHOP` | `webnetshop/` | `@aplicom/webnetshop-backend`, `@aplicom/webnetshop-frontend` | `aplicom_webnetshop` | `webnetshop_app` |
-| 10 | APLICOM ENTREGAS | `APLICOM_ENTREGAS` | `entregas/` | `@aplicom/entregas-backend`, `@aplicom/entregas-frontend` | `aplicom_entregas` | `entregas_app` |
+| 10 | ERLog | `ERLOG` | `erlog/` | `@aplicom/erlog-backend`, `@aplicom/erlog-frontend` | `aplicom_erlog` | `erlog_app` |
 | 11 | APLICOM ERLy | `APLICOM_ERLY` | `erly/` | `@aplicom/erly-backend`, `@aplicom/erly-frontend` (ERLy-1 implementada) | `aplicom_erly` | `erly_app` |
 | 12 | APLICOM CLINIC | `APLICOM_CLINIC` | `Clinic/` | backend e frontend presentes (sem pacote publicado nesta revisão) | `aplicom_clinic` | `clinic_app` |
 
@@ -144,7 +144,7 @@ seus identificadores de contrato (`APLICOM_AIDIA`, `/api/v1/aidia/*`,
 - Aliases aceitos: `APLICOM_RCA`, `rca/`, `aplicom_rca`, role `rca_app`, `rca_schema_migrations`, credencial `rca.empresa-a`.
 - RCAFácil não tem “backend separado”: backend **10/10** e frontend **30/30** no mesmo aplicativo.
 - WEBNETSHOP não usa prefixo `APLICOM` no nome oficial; credencial `webnetshop.empresa-a` / `segredo-teste`.
-- ENTREGAS usa contrato `/api/v1/entregas`, tabela `entregas_schema_migrations` e credencial `entregas.empresa-a` / `segredo-teste`.
+- ERLog usa contrato `/api/v1/erlog`, tabela `erlog_schema_migrations` e credencial `erlog.empresa-a` / `segredo-teste`.
 - AIDIA usa contrato `/api/v1/aidia`, banco `aplicom_aidia`, role `aidia_app` (sem `BYPASSRLS`), tabela `aidia_schema_migrations` e credencial de máquina `aidia.empresa-a`; o E2E usa o Core em `127.0.0.1:55470` e o backend na porta `3011`.
 - ERLy usa contrato `/api/v1/erly`, banco `aplicom_erly`, role `erly_app` (sem `BYPASSRLS`), migração versionada e RLS `ENABLE`/`FORCE`. O E2E do backend usa o Core em `127.0.0.1:55473` e o backend em `3012`; o E2E do frontend usa o Core em `55465` e o backend em `55466`. O nome oficial mantém `ERLy`; o código interno é `APLICOM_ERLY`.
 - Todas as roles de aplicativo são **sem `BYPASSRLS`**. `aplicom_operator` tem `BYPASSRLS` apenas para seeds, migrações, catálogo global e verificação de credenciais.
@@ -193,16 +193,16 @@ $env:JWT_AUDIENCE='aplicom-core'
 
 ### 6.3. Bancos e portas conhecidas
 
-- Bancos: `aplicom`, `aplicom_rca`, `aplicom_classixmail`, `aplicom_classixpay`, `aplicom_convens`, `aplicom_classixquesty`, `aplicom_classixpresto`, `aplicom_oficina`, `aplicom_iavendai`, `aplicom_webnetshop`, `aplicom_entregas`, `aplicom_aidia`, `aplicom_erly`.
+- Bancos: `aplicom`, `aplicom_rca`, `aplicom_erlmail`, `aplicom_erlpay`, `aplicom_convens`, `aplicom_erlquesty`, `aplicom_erlpresto`, `aplicom_oficina`, `aplicom_iavendai`, `aplicom_webnetshop`, `aplicom_erlog`, `aplicom_aidia`, `aplicom_erly`.
 - Portas registradas:
   - RCAFácil E2E do frontend: Core `55435`, backend `55436`.
-  - CLASSIXMAIL: Core `55439`, backend `55440`.
-  - CLASSIXPAY: Core `55443`, backend `55444`.
+  - ERLMail: Core `55439`, backend `55440`.
+  - ERLPay: Core `55443`, backend `55444`.
   - CONVENS: Core `55447`, backend `55448`.
-  - CLASSIXQUESTY: Core `55451`, backend `55452`.
-  - CLASSIXPRESTO backend: Core `55453`.
+  - ERLQuesty: Core `55451`, backend `55452`.
+  - ERLPresto backend: Core `55453`.
   - WEBNETSHOP backend: Core `55465`, app `3009`; frontend: Core `55467`, backend `55468`.
-  - ENTREGAS backend: Core `55469`, app `3010`; frontend: Core `55471`, backend `55472`.
+  - ERLog backend: Core `55469`, app `3010`; frontend: Core `55471`, backend `55472`.
   - AIDIA: E2E com Core `55470`, backend `3011`.
   - ERLy: E2E do backend com Core `55473`, backend `3012`; E2E do frontend com Core `55465`, backend `55466`.
   - Demais portas: conferir no `README.md`/`SPEC.md` da fatia correspondente antes de usar.
@@ -213,7 +213,7 @@ $env:JWT_AUDIENCE='aplicom-core'
 > Registro histórico: "doze backends" inclui a AIDIA (hoje 6ª Base) e não
 > incluía Clinic. A classificação vigente é 6 Base (aplicom, aplicom-core,
 > aplicom-back, aplicom-vision, aplicom-fiscaly, aplicom-aidia) e 12 aplicações
-> filhas (incluindo entregas e Clinic).
+> filhas (incluindo erlog e Clinic).
 
 - **P4 — outbox transacional síncrono:** cada um dos doze backends passou a ter
   `email_outbox` com RLS `ENABLE`/`FORCE`, policy `p_tenant`, `GRANT` somente à
@@ -245,7 +245,7 @@ $env:JWT_AUDIENCE='aplicom-core'
 > revalidações de 29/11/2026 e 12/12/2026, quando o catálogo tinha outra contagem.
 > A classificação vigente é 6 Base (aplicom, aplicom-core, aplicom-back,
 > aplicom-vision, aplicom-fiscaly, aplicom-aidia) e 12 aplicações filhas
-> (incluindo entregas e Clinic).
+> (incluindo erlog e Clinic).
 
 ### 7.1. Critérios de fechamento
 
@@ -270,15 +270,15 @@ Uma entrega só é concluída quando:
   3 normalizações). Fica fora das 94 etapas: não tem banco, HTTP nem frontend.
 - Aplicativos consolidados:
   - RCAFácil **12/12 + 35/35**;
-  - CLASSIXMAIL **57/57 + 44/44** (acervo IMAP multi-conta com dono e leitores; legado de campanha e envio removido na Etapa C);
-  - CLASSIXPAY **13/13 + 48/48**;
+  - ERLMail **57/57 + 44/44** (acervo IMAP multi-conta com dono e leitores; legado de campanha e envio removido na Etapa C);
+  - ERLPay **13/13 + 48/48**;
   - CONVENS **10/10 + 48/48**;
-  - CLASSIXQUESTY **10/10 + 48/48**;
-  - CLASSIXPRESTO **11/11 + 50/50**;
+  - ERLQuesty **10/10 + 48/48**;
+  - ERLPresto **11/11 + 50/50**;
   - OFICINA **12/12 + 45/45**;
   - IAVENDAI **12/12 + 53/53**;
   - WEBNETSHOP **12/12 + 53/53**;
-  - ENTREGAS **12/12 + 52/52**;
+  - ERLog **12/12 + 52/52**;
   - AIDIA (AIDIA-1) **8/8 + 10/10**;
   - ERLy (ERLy-1) **30/30 + 34/34**.
 - Validador `aplicom-back-validar`: 0 violações e 0 não verificáveis nas migrações de Core e dos doze apps; apenas recomendações de `updated_at` em tabelas append-only.
@@ -305,7 +305,7 @@ Uma entrega só é concluída quando:
   validador com 0 violações no pacote e nos 12 frontends.
 - F1 em 12/12/2026: criado o kit de composição `@aplicom/vision/kit` (login,
   MFA, shell, cartão, campo, botão, badge, seletor visual). Vision **45/45**;
-  CLASSIXMAIL **44/44** e CLASSIXPAY **47/47** nos testes unitários, migrados
+  ERLMail **44/44** e ERLPay **47/47** nos testes unitários, migrados
   para o kit sem mudar o contrato. CI do pacote passa a rodar build, testes e
   validador.
 - F2 em 12/12/2026: estados e interação no pacote `v1.2.0`. Tokens
@@ -313,7 +313,7 @@ Uma entrega só é concluída quando:
   fino, vazio/carregando/esqueleto/erro, tabela densa com cabeçalho fixo,
   zebra e números tabulares, menu ARIA, alvo de 44 px em toque, rolagem suave
   opt-in e `reduce` respeitado. Vision **54/54** em 7 arquivos; validador com
-  0 violações no pacote e nos 12 frontends. CLASSIXMAIL **44/44** e CLASSIXPAY
+  0 violações no pacote e nos 12 frontends. ERLMail **44/44** e ERLPay
   **47/47** nos unitários; e2e segue bloqueado por Postgres parado
   (`ECONNREFUSED 127.0.0.1:55432`), sem relação com o Vision.
 - F3 em 12/12/2026: prova e acabamento. `tools/gerar-lab.js` gera o laboratório

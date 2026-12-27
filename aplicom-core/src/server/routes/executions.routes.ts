@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify';
+import type { HttpApp } from '../http.js';
 import {
   MESSAGES_PT_BR, RETRYABLE,
   type ErrorCode, type ErrorDetail, type ExecutionView,
@@ -26,7 +26,7 @@ function erroDaExecucao(codigo: string | null): ErrorDetail | null {
   };
 }
 
-export async function executionsRoutes(app: FastifyInstance): Promise<void> {
+export async function executionsRoutes(app: HttpApp): Promise<void> {
   app.get('/api/v1/executions/:execution_id', async (request, reply) => {
     const claims = request.auth;
     if (!claims) throw new AppError('UNAUTHORIZED');

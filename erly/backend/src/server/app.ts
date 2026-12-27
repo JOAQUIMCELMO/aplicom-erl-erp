@@ -1,9 +1,9 @@
-import Fastify from 'fastify';
+import { criarHttpApp } from './http.js';
 import './types.js';
 import { instalarMiddlewares } from './middleware.js';
 import { instalarTratamentoErros, rotasErly } from './routes.js';
 
-export const app = Fastify({ logger: false, bodyLimit: 1_048_576, trustProxy: false });
+export const app = criarHttpApp({ bodyLimit: 1_048_576 });
 
 instalarTratamentoErros(app);
 instalarMiddlewares(app);

@@ -34,7 +34,7 @@ function contexto(
 ): ConnectorContext {
   return {
     tenantId,
-    appId: 'APLICOM_CLASSIXMAIL',
+    appId: 'ERLMAIL',
     capabilityCode: 'email.inbox_sync',
     operationCode: 'read_inbox',
     idempotencyKey: 'idem-1234567890abcdef',

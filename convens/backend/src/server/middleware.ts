@@ -1,15 +1,15 @@
 import { randomUUID } from 'node:crypto';
-import helmet from '@fastify/helmet';
-import cors from '@fastify/cors';
-import rateLimit from 'fastify-rate-limit';
 import { TRACE_ID_PATTERN } from '@aplicom/base';
-import type { FastifyInstance, FastifyRequest } from 'fastify';
+import {
+  instalarCabecalhosSeguranca, instalarCors, instalarLimiteTaxa,
+  type HttpApp, type HttpRequest,
+} from './http.js';
 import { verificarToken } from '../auth/token.js';
 import { AppError } from '../errors.js';
 
 const PUBLIC_PATHS = new Set(['/health']);
 
-export async function traceHook(request: FastifyRequest): Promise<void> {
+export async function traceHook(request: HttpRequest): Promise<void> {
   const cabecalho = request.headers['x-trace-id'];
   const valor = typeof cabecalho === 'string' && TRACE_ID_PATTERN.test(cabecalho)
     ? cabecalho
@@ -17,23 +17,18 @@ export async function traceHook(request: FastifyRequest): Promise<void> {
   request.traceId = valor;
 }
 
-export function installMiddlewares(app: FastifyInstance): void {
-  app.register(helmet, {
-    contentSecurityPolicy: false, // Desabilitado por enquanto — substituir por policy própria
-  });
-  app.register(cors, {
-    origin: true, // Permitir origens configuradas via env; ajustar em produção
+export function installMiddlewares(app: HttpApp): void {
+  instalarCabecalhosSeguranca(app);
+  instalarCors(app, {
+    origin: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true,
   });
-  app.register(rateLimit, {
-    max: 100, // 100 requests por janela de 1 minuto por IP/tenant
-    timeWindow: '1 minute',
-    overrideMode: 'fastify',
-  });
 
   app.addHook('onRequest', traceHook);
+
+  instalarLimiteTaxa(app, { max: 100, janelaMs: 60_000 }, () => new AppError('RATE_LIMITED'));
 
   app.addHook('preHandler', async (request) => {
     const caminho = request.url.split('?')[0] ?? '';

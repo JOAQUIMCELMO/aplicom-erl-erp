@@ -87,7 +87,7 @@ describe('base APLICOM — regras universais', () => {
     expect(capacidadeExecutavel('email.send')).toBe(true);
     const dependencias = dependenciasDe('APLICOM_OFICINA');
     expect(dependencias.some((item) =>
-      item.destino === 'APLICOM_CLASSIXMAIL')).toBe(false);
+      item.destino === 'ERLMAIL')).toBe(false);
     expect(dependencias.some((item) =>
       item.destino === 'APLICOM_IAVENDAI' && item.via === 'metadado')).toBe(true);
     expect(dependencias.every((item) => item.via === 'core' || item.via === 'metadado')).toBe(true);
@@ -111,7 +111,7 @@ describe('base APLICOM — regras universais', () => {
     expect(capacidadeExecutavel('email.send')).toBe(true);
     const dependencias = dependenciasDe('APLICOM_IAVENDAI');
     expect(dependencias.some((item) =>
-      item.destino === 'APLICOM_CLASSIXPAY' && item.via === 'core')).toBe(true);
+      item.destino === 'ERLPAY' && item.via === 'core')).toBe(true);
     expect(dependencias.every((item) => item.via === 'core' || item.via === 'metadado')).toBe(true);
   });
 
@@ -134,14 +134,14 @@ describe('base APLICOM — regras universais', () => {
     expect(capacidadeExecutavel('email.send')).toBe(true);
     const dependencias = dependenciasDe('WEBNETSHOP');
     expect(dependencias.some((item) =>
-      item.destino === 'APLICOM_CLASSIXPAY' && item.via === 'core')).toBe(true);
+      item.destino === 'ERLPAY' && item.via === 'core')).toBe(true);
     expect(dependencias.some((item) =>
-      item.destino === 'APLICOM_ENTREGAS' && item.via === 'core')).toBe(true);
+      item.destino === 'ERLOG' && item.via === 'core')).toBe(true);
     expect(dependencias.every((item) => item.via === 'core' || item.via === 'metadado')).toBe(true);
   });
 
-  it('mantém ENTREGAS fail-closed até a homologação de cotação e rastreio', () => {
-    const perfil = obterPerfil('APLICOM_ENTREGAS');
+  it('mantém ERLog fail-closed até a homologação de cotação e rastreio', () => {
+    const perfil = obterPerfil('ERLOG');
     expect(perfil?.publico).toContain('rotas');
     expect(perfil?.fatiasBase).toContain('auditoria');
     expect(perfil?.particularidades.map((item) => item.nome)).toEqual([
@@ -151,19 +151,19 @@ describe('base APLICOM — regras universais', () => {
       'Checkpoints e comprovante',
       'Avisos e rastreio',
     ]);
-    expect(particularidadesIsoladas('APLICOM_ENTREGAS')).toBe(true);
-    expect(usaSegundoBackend('APLICOM_ENTREGAS')).toBe(true);
+    expect(particularidadesIsoladas('ERLOG')).toBe(true);
+    expect(usaSegundoBackend('ERLOG')).toBe(true);
     expect(capacidadeExecutavel('shipping.quote')).toBe(false);
     expect(capacidadeExecutavel('tracking.query')).toBe(false);
     expect(capacidadeExecutavel('email.send')).toBe(true);
-    const dependencias = dependenciasDe('APLICOM_ENTREGAS');
+    const dependencias = dependenciasDe('ERLOG');
     expect(dependencias.some((item) =>
-      item.destino === 'APLICOM_CLASSIXMAIL')).toBe(false);
+      item.destino === 'ERLMAIL')).toBe(false);
     expect(dependencias.every((item) => item.via === 'core' || item.via === 'metadado')).toBe(true);
   });
 
-  it('mantém CLASSIXPRESTO fail-closed até a homologação fiscal e de reembolso', () => {
-    const perfil = obterPerfil('APLICOM_CLASSIXPRESTO');
+  it('mantém ERLPresto fail-closed até a homologação fiscal e de reembolso', () => {
+    const perfil = obterPerfil('ERLPRESTO');
     expect(perfil?.publico).toContain('adiantamentos');
     expect(perfil?.fatiasBase).toContain('politica');
     expect(perfil?.particularidades.map((item) => item.nome)).toEqual([
@@ -173,19 +173,19 @@ describe('base APLICOM — regras universais', () => {
       'Adiantamentos e fechamento',
       'Exportação contábil',
     ]);
-    expect(particularidadesIsoladas('APLICOM_CLASSIXPRESTO')).toBe(true);
-    expect(usaSegundoBackend('APLICOM_CLASSIXPRESTO')).toBe(true);
+    expect(particularidadesIsoladas('ERLPRESTO')).toBe(true);
+    expect(usaSegundoBackend('ERLPRESTO')).toBe(true);
     expect(capacidadeExecutavel('fiscal.document_process')).toBe(false);
     expect(capacidadeExecutavel('payment.refund')).toBe(false);
     expect(capacidadeExecutavel('email.send')).toBe(true);
-    expect(dependenciasDe('APLICOM_CLASSIXPRESTO').some((item) =>
+    expect(dependenciasDe('ERLPRESTO').some((item) =>
       item.destino === 'APLICOM_IAVENDAI' && item.via === 'metadado')).toBe(true);
-    expect(dependenciasDe('APLICOM_CLASSIXPRESTO').some((item) =>
-      item.destino === 'APLICOM_CLASSIXPAY' && item.via === 'core')).toBe(true);
+    expect(dependenciasDe('ERLPRESTO').some((item) =>
+      item.destino === 'ERLPAY' && item.via === 'core')).toBe(true);
   });
 
-  it('mantém CLASSIXQUESTY fail-closed até a homologação de pesquisa e push', () => {
-    const perfil = obterPerfil('APLICOM_CLASSIXQUESTY');
+  it('mantém ERLQuesty fail-closed até a homologação de pesquisa e push', () => {
+    const perfil = obterPerfil('ERLQUESTY');
     expect(perfil?.publico).toContain('relatórios agregados');
     expect(perfil?.fatiasBase).toContain('capacidades');
     expect(perfil?.particularidades.map((item) => item.nome)).toEqual([
@@ -195,13 +195,13 @@ describe('base APLICOM — regras universais', () => {
       'Prazos e relatórios',
       'Consentimento e LGPD',
     ]);
-    expect(particularidadesIsoladas('APLICOM_CLASSIXQUESTY')).toBe(true);
-    expect(usaSegundoBackend('APLICOM_CLASSIXQUESTY')).toBe(true);
+    expect(particularidadesIsoladas('ERLQUESTY')).toBe(true);
+    expect(usaSegundoBackend('ERLQUESTY')).toBe(true);
     expect(capacidadeExecutavel('survey.create')).toBe(false);
     expect(capacidadeExecutavel('notification.push')).toBe(false);
     expect(capacidadeExecutavel('email.send')).toBe(true);
     expect(dependenciasDe('APLICOM_RCAFACIL').some((item) =>
-      item.destino === 'APLICOM_CLASSIXQUESTY' && item.via === 'core')).toBe(true);
+      item.destino === 'ERLQUESTY' && item.via === 'core')).toBe(true);
   });
 
   it('registra a AIDIA como 6ª Base de governança de IA', () => {
@@ -283,13 +283,13 @@ describe('base APLICOM — regras universais', () => {
     expect(capacidadeExecutavel('email.send')).toBe(true);
     const dependencias = dependenciasDe('APLICOM_CONVENS');
     expect(dependencias.some((item) => item.destino === 'APLICOM_RCAFACIL' && item.via === 'metadado')).toBe(true);
-    expect(dependencias.some((item) => item.destino === 'APLICOM_CLASSIXMAIL')).toBe(false);
-    expect(dependencias.some((item) => item.destino === 'APLICOM_CLASSIXPAY' && item.via === 'core')).toBe(true);
+    expect(dependencias.some((item) => item.destino === 'ERLMAIL')).toBe(false);
+    expect(dependencias.some((item) => item.destino === 'ERLPAY' && item.via === 'core')).toBe(true);
     expect(dependencias.every((item) => item.via === 'core' || item.via === 'metadado')).toBe(true);
   });
 
-  it('isola as particularidades do CLASSIXMAIL no backend próprio', () => {
-    const perfil = obterPerfil('APLICOM_CLASSIXMAIL');
+  it('isola as particularidades do ERLMail no backend próprio', () => {
+    const perfil = obterPerfil('ERLMAIL');
     expect(perfil?.publico).toContain('arquivam e classificam e-mails');
     expect(perfil?.fatiasBase).toContain('capacidades');
     expect(perfil?.particularidades.map((item) => item.nome)).toEqual([
@@ -298,14 +298,14 @@ describe('base APLICOM — regras universais', () => {
       'Etiqueta e classificação',
       'Sincronização homologada',
     ]);
-    expect(particularidadesIsoladas('APLICOM_CLASSIXMAIL')).toBe(true);
-    expect(usaSegundoBackend('APLICOM_CLASSIXMAIL')).toBe(true);
+    expect(particularidadesIsoladas('ERLMAIL')).toBe(true);
+    expect(usaSegundoBackend('ERLMAIL')).toBe(true);
     expect(capacidadeExecutavel('email.inbox_sync')).toBe(true);
-    expect(dependenciasDe('APLICOM_CLASSIXMAIL')).toEqual([]);
+    expect(dependenciasDe('ERLMAIL')).toEqual([]);
   });
 
-  it('mantém CLASSIXPAY fail-closed até a homologação de pagamentos', () => {
-    const perfil = obterPerfil('APLICOM_CLASSIXPAY');
+  it('mantém ERLPay fail-closed até a homologação de pagamentos', () => {
+    const perfil = obterPerfil('ERLPAY');
     expect(perfil?.publico).toContain('conciliação');
     expect(perfil?.fatiasBase).toContain('capacidades');
     expect(perfil?.particularidades.map((item) => item.nome)).toEqual([
@@ -314,8 +314,8 @@ describe('base APLICOM — regras universais', () => {
       'Reembolsos e disputas',
       'Conciliação e avisos',
     ]);
-    expect(particularidadesIsoladas('APLICOM_CLASSIXPAY')).toBe(true);
-    expect(usaSegundoBackend('APLICOM_CLASSIXPAY')).toBe(true);
+    expect(particularidadesIsoladas('ERLPAY')).toBe(true);
+    expect(usaSegundoBackend('ERLPAY')).toBe(true);
     expect(capacidadeExecutavel('payment.charge')).toBe(false);
     expect(capacidadeExecutavel('payment.refund')).toBe(false);
     expect(capacidadeExecutavel('payment.webhook_ingest')).toBe(false);

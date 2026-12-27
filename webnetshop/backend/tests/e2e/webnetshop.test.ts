@@ -520,6 +520,6 @@ describe('WEBNETSHOP — fatia vertical com Core real', () => {
 
     const dependencias = dependenciasDe('WEBNETSHOP');
     expect(dependencias.every((item) => item.via === 'core' || item.via === 'metadado')).toBe(true);
-    expect(dependencias.some((item) => item.destino === 'APLICOM_ENTREGAS')).toBe(true);
+    expect(dependencias.some((item) => item.destino === 'ERLOG')).toBe(true);
   });
 });

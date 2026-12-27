@@ -10,16 +10,16 @@
     "aplicom-vision",
     "clinic",
     "convens",
-    "entregas",
+    "erlog",
     "erly",
     "iavendai",
     "oficina",
     "rcafacil",
     "webnetshop",
-    "classixmail",
-    "classixpay",
-    "classixpresto",
-    "classixquesty"
+    "erlmail",
+    "erlpay",
+    "erlpresto",
+    "erlquesty"
   ],
   "scripts": {
     "dev": "cd \"D:\\Aplicom\\Aplicom ERL\\aplicom\" && npm run typecheck",
@@ -37,5 +37,10 @@
   },
   "devDependencies": {
     "typescript": "^5.9.0"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.25.4"
+    }
   }
 }

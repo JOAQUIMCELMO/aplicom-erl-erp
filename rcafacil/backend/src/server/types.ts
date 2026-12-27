@@ -1,14 +1,14 @@
-import type { FastifyRequest } from 'fastify';
+import type { HttpRequest } from './http.js';
 import type { RcafacilAuth } from '../auth/token.js';
 
-declare module 'fastify' {
-  interface FastifyRequest {
+declare module './http.js' {
+  interface HttpRequest {
     traceId: string;
     auth?: RcafacilAuth;
   }
 }
 
-export function autenticacao(request: FastifyRequest): RcafacilAuth {
+export function autenticacao(request: HttpRequest): RcafacilAuth {
   if (!request.auth) {
     throw new Error('Contexto de autenticação ausente.');
   }

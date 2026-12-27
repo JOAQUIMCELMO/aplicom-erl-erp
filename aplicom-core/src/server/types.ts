@@ -1,4 +1,4 @@
-import type {} from 'fastify';
+import type {} from './http.js';
 import { codigoCanonicoAplicativo, type JwtClaims, type SubjectType, type TokenScope } from '@aplicom/base';
 
 /**
@@ -34,8 +34,8 @@ export function fromJwtClaims(claims: JwtClaims): AuthContext {
   };
 }
 
-declare module 'fastify' {
-  interface FastifyRequest {
+declare module './http.js' {
+  interface HttpRequest {
     traceId: string;
     auth?: AuthContext;
   }

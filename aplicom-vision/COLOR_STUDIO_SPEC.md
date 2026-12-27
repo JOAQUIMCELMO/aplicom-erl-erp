@@ -214,9 +214,9 @@ local foi alterado.
 
 ## 14. Replicação nos demais consumidores
 
-A replicação cobriu os nove aplicativos elegíveis — `classixmail`, `classixpay`,
-`convens`, `classixquesty`, `classixpresto`, `oficina`, `iavendai`, `webnetshop`
-e `entregas`. AIDIA-1 e ERLy-1 permanecem fatias fechadas e não foram alteradas.
+A replicação cobriu os nove aplicativos elegíveis — `erlmail`, `erlpay`,
+`convens`, `erlquesty`, `erlpresto`, `oficina`, `iavendai`, `webnetshop`
+e `erlog`. AIDIA-1 e ERLy-1 permanecem fatias fechadas e não foram alteradas.
 
 Cada aplicativo passou a ter:
 
@@ -269,7 +269,7 @@ domínio por compatibilidade, mas a gravação efetiva ocorre apenas no escopo
   mesma transação por leitura sequencial. Uma sessão PostgreSQL executa uma
   consulta por vez; o padrão anterior intercalava as buscas de itens.
 - **Efeito externo após commit:** `webnetshop/finalizarCheckout()` e
-  `entregas/iniciarRota()` persistem pedido/saída e só depois chamam
+  `erlog/iniciarRota()` persistem pedido/saída e só depois chamam
   `email.send`; a notificação com `execution_id`/`trace_id` é gravada em
   transação curta posterior. Nenhum aviso descreve uma operação não commitada.
   As demais nove chamadas de e-mail permanecem com a chave determinística e o
@@ -285,7 +285,7 @@ domínio por compatibilidade, mas a gravação efetiva ocorre apenas no escopo
   homologado.
 - **Métricas e fechamentos:** metas passam a reconhecer `closed_won` pela data
   do histórico de etapas, não pela criação da oportunidade, e contam cada
-  oportunidade uma única vez. Fechamento e reabertura do CLASSIXPRESTO travam a
+  oportunidade uma única vez. Fechamento e reabertura do ERLPresto travam a
   linha e validam o estado; uma exceção antiga não libera um período fechado
   novamente. Testes de regressão cobrem os dois casos.
 - **Orquestração e documentação:** `GUIA_EXECUCAO.md` passou a usar
@@ -298,9 +298,9 @@ domínio por compatibilidade, mas a gravação efetiva ocorre apenas no escopo
 
 ## 18. Fatia P2 — acessibilidade estrutural e contratos
 
-- **Acessibilidade nos 10 aplicativos elegíveis:** RCAFácil, CLASSIXMAIL,
-  CLASSIXPAY, CONVENS, CLASSIXQUESTY, CLASSIXPRESTO, OFICINA, IAVENDAI,
-  WEBNETSHOP e ENTREGAS passaram a receber `avisoTela(mensagem)` no login e no
+- **Acessibilidade nos 10 aplicativos elegíveis:** RCAFácil, ERLMail,
+  ERLPay, CONVENS, ERLQuesty, ERLPresto, OFICINA, IAVENDAI,
+  WEBNETSHOP e ERLog passaram a receber `avisoTela(mensagem)` no login e no
   MFA, com `estado.mensagem` repassado pelo `desenhar()`. O foco é restaurado
   depois de cada `innerHTML`: alerta visível, controle equivalente ou `h1`.
   AIDIA-1 e ERLy-1 permaneceram congelados quanto a frontends, por decisão
@@ -320,7 +320,7 @@ domínio por compatibilidade, mas a gravação efetiva ocorre apenas no escopo
 - **Validação de entrada:** IAVENDAI e WEBNETSHOP passam a recusar no cliente
   `parentId`/`categoryId` que não sejam UUID antes de chamar o backend,
   preservando os schemas Zod e as colunas `uuid`.
-- **Mensagens:** CLASSIXPRESTO e OFICINA trocaram, nas mensagens de erro, código
+- **Mensagens:** ERLPresto e OFICINA trocaram, nas mensagens de erro, código
   técnico e rastro por mensagens seguras por código. `ehConflitoDeAgenda` só reconhece
   `SCHEDULE_CONFLICT`, sem regex ampla que confundisse placa duplicada com
   conflito de agenda.
@@ -329,7 +329,7 @@ domínio por compatibilidade, mas a gravação efetiva ocorre apenas no escopo
   contrato Zod, `info.description` declarou que auth/JWKS/health não fazem parte
   do documento e as duas cópias voltaram a ter hash idêntico.
 - **Documentação e estabilidade:** READMEs de backend ganharam inventário de
-  rotas; `GUIA_EXECUCAO.md` agora confere as quatro roles e o CLASSIXPRESTO
+  rotas; `GUIA_EXECUCAO.md` agora confere as quatro roles e o ERLPresto
   trata igualdade de timestamp entre reabertura e refechamento como período
   bloqueado. Conexões/efeitos externos, migrações e `theme.css` não foram
   alterados.
@@ -341,7 +341,7 @@ domínio por compatibilidade, mas a gravação efetiva ocorre apenas no escopo
 > Registro histórico: "doze frontends/backends" nas fatias P2-P4 inclui a AIDIA
 > e não incluía Clinic. A classificação vigente é 6 Base (aplicom, aplicom-core,
 > aplicom-back, aplicom-vision, aplicom-fiscaly, aplicom-aidia) e 12 aplicações
-> filhas (incluindo entregas e Clinic).
+> filhas (incluindo erlog e Clinic).
 
 - **Navegação:** os dez frontends autorizados passaram a expor, como primeiro
   elemento do shell, o link “Pular para o conteúdo”, com destino `id="conteudo"`

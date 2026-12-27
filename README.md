@@ -3,7 +3,7 @@
 Repositórios irmãos (decisão D11). **Hierarquia canônica em dois níveis:**
 
 1. **6 Base:** aplicom, aplicom-core, aplicom-back, aplicom-vision, aplicom-fiscaly, aplicom-aidia — contratos, motor, regras, funções, dados, aparência, norma fiscal e governança de IA.
-2. **Aplicações filhas:** `classixmail`, `classixpay`, `classixpresto`, `classixquesty`, `oficina`, `rcafacil`, `webnetshop`, `entregas`, `erly` (agente principal), `iavendai` (ERP empresarial), `convens` e `Clinic`. Todas são aplicações filhas; não existe categoria "orquestrador". Cada aplicação consome somente a parte conversacional do ERLy como espelho/escopo, sem copiar código.
+2. **Aplicações filhas:** `erlmail`, `erlpay`, `erlpresto`, `erlquesty`, `oficina`, `rcafacil`, `webnetshop`, `erlog`, `erly` (agente principal), `iavendai` (ERP empresarial), `convens` e `Clinic`. Todas são aplicações filhas; não existe categoria "orquestrador". Cada aplicação consome somente a parte conversacional do ERLy como espelho/escopo, sem copiar código.
 
 | Nível | Componente | Repositório | Organiza |
 |---|---|---|---|
@@ -21,7 +21,7 @@ A AIDIA é a 6ª Base; governa IA, enquanto o Core executa, guarda segredos e é
 ## Aplicações no repositório
 
 Todos são externos ao Core (D6). A tabela abaixo lista as 12 aplicações filhas
-do ecossistema, incluindo `entregas/` e `Clinic/`. Todas têm `backend/` e
+do ecossistema, incluindo `erlog/` e `Clinic/`. Todas têm `backend/` e
 `frontend/`; capacidades clínicas externas do Clinic permanecem a homologar.
 Nomes oficiais mantidos exatamente como informados pela E R L.
 
@@ -31,11 +31,11 @@ Nomes oficiais mantidos exatamente como informados pela E R L.
 | Gestão comercial | APLICOM RCAFácil | `APLICOM_RCAFACIL` | `rcafacil/` — backend e frontend implementados |
 | Gestão especializada | APLICOM OFICINA | `APLICOM_OFICINA` | `oficina/` — backend e frontend implementados |
 | Comércio eletrônico | WEBNETSHOP | `WEBNETSHOP` | `webnetshop/` — backend e frontend implementados |
-| Logística | APLICOM ENTREGAS | `APLICOM_ENTREGAS` | `entregas/` — backend e frontend implementados |
-| Serviços CLASSIX | APLICOM CLASSIXMAIL | `APLICOM_CLASSIXMAIL` | `classixmail/` — backend e frontend implementados |
-| Serviços CLASSIX | APLICOM CLASSIXPAY | `APLICOM_CLASSIXPAY` | `classixpay/` — backend e frontend implementados |
-| Serviços CLASSIX | APLICOM CLASSIXPRESTO | `APLICOM_CLASSIXPRESTO` | `classixpresto/` — backend e frontend implementados |
-| Serviços CLASSIX | APLICOM CLASSIXQUESTY | `APLICOM_CLASSIXQUESTY` | `classixquesty/` — backend e frontend implementados |
+| Logística | ERLog | `ERLOG` | `erlog/` — backend e frontend implementados |
+| Serviços ERL | ERLMail | `ERLMAIL` | `erlmail/` — backend e frontend implementados |
+| Serviços ERL | ERLPay | `ERLPAY` | `erlpay/` — backend e frontend implementados |
+| Serviços ERL | ERLPresto | `ERLPRESTO` | `erlpresto/` — backend e frontend implementados |
+| Serviços ERL | ERLQuesty | `ERLQUESTY` | `erlquesty/` — backend e frontend implementados |
 | Inteligência artificial | APLICOM ERLy | `APLICOM_ERLY` | `erly/` - backend e frontend implementados (ERLy-1) |
 | Relacionamento com o cliente | APLICOM CONVENS | `APLICOM_CONVENS` | `convens/` - backend e frontend implementados |
 | Saúde | APLICOM CLINIC | `APLICOM_CLINIC` | `Clinic/` — agenda e pacientes (backend e frontend implementados) |
@@ -44,7 +44,7 @@ A AIDIA é a 6ª Base, responsável pela governança de IA. O código `APLICOM_A
 `/api/v1/aidia/*`, o banco `aplicom_aidia` e a role `aidia_app` permanecem como
 identificadores de contrato.
 
-**Serviços CLASSIX não é APLICOM Vision.** Os aplicativos marcados como
+**Serviços ERL não é APLICOM Vision.** Os aplicativos marcados como
 implementados acima têm backend próprio e consomem apenas os componentes visuais
 do componente de design/layout da Base (APLICOM Vision). Nenhum deles contém regra de design, permissão
 ou conector.
@@ -102,47 +102,47 @@ execução, capacidades, auditoria e regras universais — para não duplicar c�
 O consumo particular de front e back, bem como regras e funções de um único app,
 fica isolado no repositório e no backend desse app.
 
-## APLICOM CLASSIXMAIL — arquivador multi-conta
+## ERLMail — arquivador multi-conta
 
-O CLASSIXMAIL **não envia e não recebe e-mail para o usuário**. Ele conecta
+O ERLMail **não envia e não recebe e-mail para o usuário**. Ele conecta
 contas IMAP em modo somente leitura, guarda uma cópia fiel da mensagem original
 (`.eml`) e classifica o acervo da empresa por fábrica, pessoa ou `Diversos`, com
 etiqueta curta, social e editável. Contas, mensagens, anexos, etiquetas e
 classificações ficam no backend do próprio aplicativo, com banco
-`aplicom_classixmail`, role `classixmail_app` sem `BYPASSRLS` e RLS por tenant.
+`aplicom_erlmail`, role `erlmail_app` sem `BYPASSRLS` e RLS por tenant.
 Cada conta tem um dono (`owner_user_id`) que é o único autorizado a
 sincronizar/copiar; leitores autorizados da mesma empresa apenas consultam e
 classificam. A credencial real permanece no Core; o aplicativo guarda apenas o
 envelope cifrado (`v2:<tenant>:…`) devolvido pelo Core e nunca o expõe na API.
 
-`email.inbox_sync` está implementada no Core e no CLASSIXMAIL, com publicação ERL
+`email.inbox_sync` está implementada no Core e no ERLMail, com publicação ERL
 pendente. Enquanto a capacidade não for publicada, o Core responde
 `403 CAPABILITY_NOT_PUBLISHED` e nada é gravado; o aplicativo não mantém gate
 local. A fatia antiga de caixas, domínios, templates, campanhas e `email.send`
 foi removida na Etapa C; a migração `0004` aborta se ainda houver dados e preserva
 a função de imutabilidade e as tabelas do acervo. Ver
-[`classixmail/README.md`](./classixmail/README.md).
+[`erlmail/README.md`](./erlmail/README.md).
 
 O frontend faz login e MFA pelo Core e usa somente componentes do APLICOM Vision;
 `npm run validar` conferiu 0 violações e 0 regras não verificáveis. Detalhes em
-[`classixmail/frontend/README.md`](./classixmail/frontend/README.md).
+[`erlmail/frontend/README.md`](./erlmail/frontend/README.md).
 
-## APLICOM CLASSIXPAY — cobranças fail-closed
+## ERLPay — cobranças fail-closed
 
-O CLASSIXPAY completa a terceira fatia vertical e a última dependência do CONVENS.
+O ERLPay completa a terceira fatia vertical e a última dependência do CONVENS.
 Seu backend organiza cobranças, assinaturas, reembolsos, extratos, conciliação e
-disputas em banco próprio `aplicom_classixpay`, com role `classixpay_app` sem
+disputas em banco próprio `aplicom_erlpay`, com role `erlpay_app` sem
 `BYPASSRLS` e RLS por tenant. `payment.charge` e `payment.refund` constam no
 catálogo universal como `a_homologar`; `payment.webhook_ingest` não consta no
-catálogo universal. O CLASSIXPAY bloqueia as três localmente e devolve
+catálogo universal. O ERLPay bloqueia as três localmente e devolve
 `403 CAPABILITY_NOT_PUBLISHED` sem chamar o Core, sem gravar `executions` e sem
 confirmar pagamento (D17). Não há rota de webhook nem dado de cartão. A única
 capacidade executada é `email.send`, para aviso de cobrança pendente. Ver
-[`classixpay/README.md`](./classixpay/README.md).
+[`erlpay/README.md`](./erlpay/README.md).
 
 O frontend exibe explicitamente o bloqueio de homologação, faz login e MFA pelo
 Core e usa somente o APLICOM Vision. Detalhes em
-[`classixpay/frontend/README.md`](./classixpay/frontend/README.md).
+[`erlpay/frontend/README.md`](./erlpay/frontend/README.md).
 
 ## APLICOM CONVENS — CRM e comunicação fail-closed
 
@@ -165,42 +165,42 @@ O frontend exibe o bloqueio em todas as telas, faz login e MFA pelo Core e usa
 somente o APLICOM Vision. Detalhes em
 [`convens/frontend/README.md`](./convens/frontend/README.md).
 
-## APLICOM CLASSIXQUESTY — pesquisas fail-closed
+## ERLQuesty — pesquisas fail-closed
 
-Quinta fatia vertical. O CLASSIXQUESTY gerencia formulários versionados, perguntas
+Quinta fatia vertical. O ERLQuesty gerencia formulários versionados, perguntas
 com validação, convites, respostas únicas por participante, pesquisas anônimas,
 prazos, relatórios agregados com mínimo amostral e LGPD em banco próprio
-`aplicom_classixquesty`, com role `classixquesty_app` sem `BYPASSRLS` e RLS por
+`aplicom_erlquesty`, com role `erlquesty_app` sem `BYPASSRLS` e RLS por
 tenant. O vínculo de pesquisa pós-venda do RCAFácil é capacidade declarada via Core.
 
 `survey.create` e `notification.push` permanecem **a homologar** (D17): o backend
 devolve `403 CAPABILITY_NOT_PUBLISHED` sem chamar o Core, sem gravar `executions` e
 sem publicar externamente ou enviar push. Somente `email.send` é executado, para
 convites de participação (demo determinística do Core). Ver
-[`classixquesty/README.md`](./classixquesty/README.md).
+[`erlquesty/README.md`](./erlquesty/README.md).
 
 O frontend mostra a situação das três capacidades, faz login e MFA pelo Core e usa
 somente o APLICOM Vision. Detalhes em
-[`classixquesty/frontend/README.md`](./classixquesty/frontend/README.md).
+[`erlquesty/frontend/README.md`](./erlquesty/frontend/README.md).
 
-## APLICOM CLASSIXPRESTO — despesas fail-closed
+## ERLPresto — despesas fail-closed
 
-Sexta fatia vertical. O CLASSIXPRESTO registra despesas, política por categoria e
+Sexta fatia vertical. O ERLPresto registra despesas, política por categoria e
 centro de custo, alçadas de aprovação, adiantamentos, fechamento por período com
 exceção justificada e lotes contábeis agregados em banco próprio
-`aplicom_classixpresto`, com role `classixpresto_app` sem `BYPASSRLS` e RLS por
-tenant. O lote para o ERP do mesmo tenant e o reembolso via CLASSIXPAY são
+`aplicom_erlpresto`, com role `erlpresto_app` sem `BYPASSRLS` e RLS por
+tenant. O lote para o ERP do mesmo tenant e o reembolso via ERLPay são
 **metadado/capacidade via Core**, sem importação de código de outro app.
 
 `fiscal.document_process` e `payment.refund` permanecem **a homologar** (D17): o
 backend devolve `403 CAPABILITY_NOT_PUBLISHED` sem chamar o Core, sem gravar
 `executions`, sem validar documento fiscal e sem confirmar reembolso. Somente
 `email.send` é executado, para avisos de aprovação e rejeição (demo determinística
-do Core). Ver [`classixpresto/README.md`](./classixpresto/README.md).
+do Core). Ver [`erlpresto/README.md`](./erlpresto/README.md).
 
 O frontend mostra a situação das três capacidades, faz login e MFA pelo Core e usa
 somente o APLICOM Vision. Detalhes em
-[`classixpresto/frontend/README.md`](./classixpresto/frontend/README.md).
+[`erlpresto/frontend/README.md`](./erlpresto/frontend/README.md).
 
 ## APLICOM OFICINA — oficina fail-closed
 
@@ -232,7 +232,7 @@ reclassificação histórica, lançamentos com débito igual a crédito em trans
 saldo não negativo sob bloqueio de linha, linhas de extrato registradas no backend,
 conciliação com divergência para revisão humana, fechamento com data de corte e
 relatórios de balanço, DRE e fluxo de caixa. Tudo fica em `aplicom_iavendai`, com
-role `iavendai_app` sem `BYPASSRLS` e RLS por tenant. CLASSIXPAY e os demais apps
+role `iavendai_app` sem `BYPASSRLS` e RLS por tenant. ERLPay e os demais apps
 são apenas metadado/capacidade via Core, sem importação de código.
 
 `fiscal.document_process` e `payment.charge` permanecem **a homologar** (D17): as
@@ -255,7 +255,7 @@ como `pending_payment`. Cancelamento e devolução aprovada devolvem estoque por
 movimento compensatório. Opções de entrega são cadastradas pelo próprio tenant,
 sem transportadora; vendas são agregadas por período, produto e canal. Tudo fica
 em `aplicom_webnetshop`, com role `webnetshop_app` sem `BYPASSRLS` e RLS por
-tenant. CLASSIXPAY, ENTREGAS e CONVENS são apenas metadado/capacidade
+tenant. ERLPay, ERLog e CONVENS são apenas metadado/capacidade
 via Core, sem importação de código.
 
 `payment.charge`, `payment.refund` e `shipping.quote` permanecem **a homologar**
@@ -270,15 +270,15 @@ O frontend mostra o aviso permanente de homologação, faz login e MFA pelo Core
 usa somente o APLICOM Vision. Detalhes em
 [`webnetshop/frontend/README.md`](./webnetshop/frontend/README.md).
 
-## APLICOM ENTREGAS — logística fail-closed
+## ERLog — logística fail-closed
 
-Décima fatia vertical. A APLICOM ENTREGAS mantém cobertura por prefixo de CEP,
+Décima fatia vertical. O ERLog mantém cobertura por prefixo de CEP,
 opções de entrega cadastradas pelo próprio tenant, veículos com placa convertida
 localmente para o padrão Mercosul, entregadores, rotas que reservam recursos por
 janela sem sobreposição sob `FOR UPDATE`, paradas ordenadas, pedidos idempotentes
 com referência opaca, checkpoints append-only, comprovante com metadado no
 backend, cancelamento que libera a atribuição e relatórios por período, status e
-zona. Tudo fica em `aplicom_entregas`, com role `entregas_app` sem `BYPASSRLS` e
+zona. Tudo fica em `aplicom_erlog`, com role `erlog_app` sem `BYPASSRLS` e
 RLS por tenant. WEBNETSHOP é apenas metadado/capacidade via Core,
 sem importação de código.
 
@@ -289,12 +289,12 @@ executado, na saída da rota e na conclusão da entrega (demo determinística do
 Core), com chaves `entregas-saida-<id>` e `entregas-conclusao-<id>` e
 `execution_id`/`trace_id` gravados em `notifications`. Nenhuma entrega é marcada
 como paga e nenhuma transportadora ou serviço de rastreio é consultado. Ver
-[`entregas/README.md`](./entregas/README.md) e
-[`entregas/backend/README.md`](./entregas/backend/README.md).
+[`erlog/README.md`](./erlog/README.md) e
+[`erlog/backend/README.md`](./erlog/backend/README.md).
 
 O frontend mostra o aviso permanente de homologação, faz login e MFA pelo Core e
 usa somente o APLICOM Vision. Detalhes em
-[`entregas/frontend/README.md`](./entregas/frontend/README.md).
+[`erlog/frontend/README.md`](./erlog/frontend/README.md).
 
 ## APLICOM AIDIA - Base de governança de IA
 
@@ -364,7 +364,7 @@ verificáveis. Nada de negócio, tenant, API ou credencial entra no pacote. Ver
 > aplicativos" ou "doze backends/frontends" conforme a contagem da época.
 > A classificação vigente é: 6 Base (aplicom, aplicom-core, aplicom-back,
 > aplicom-vision, aplicom-fiscaly, aplicom-aidia) e 12 aplicações filhas
-> (incluindo entregas e Clinic). Os números antigos permanecem como
+> (incluindo erlog e Clinic). Os números antigos permanecem como
 > evidência da cadeia executada, não como catálogo atual.
 
 Relatório com a conferência dos 12 aplicativos e do APLICOM Vision:
@@ -388,13 +388,13 @@ npm test
 
 Validação da linha de base em 27/11/2026: cadeia encadeada de **80 etapas, 0 falhas** — build dos
 pacotes, 20/20 testes da base APLICOM, 6/6 testes do APLICOM Back, 84/84 testes do
-Core (36 E2E), 9/9 testes do APLICOM Vision, RCAFácil 10/10 e 30/30, CLASSIXMAIL
-9/9 e 35/35, CLASSIXPAY 13/13 e 43/43, CONVENS 10/10 e 43/43, CLASSIXQUESTY
-10/10 e 43/43, CLASSIXPRESTO 10/10 e 44/44, OFICINA 12/12 e 39/39, IAVENDAI
-12/12 e 47/47, WEBNETSHOP 12/12 e 47/47 e APLICOM ENTREGAS 12/12 e 47/47 (1 E2E
+Core (36 E2E), 9/9 testes do APLICOM Vision, RCAFácil 10/10 e 30/30, ERLMail
+9/9 e 35/35, ERLPay 13/13 e 43/43, CONVENS 10/10 e 43/43, ERLQuesty
+10/10 e 43/43, ERLPresto 10/10 e 44/44, OFICINA 12/12 e 39/39, IAVENDAI
+12/12 e 47/47, WEBNETSHOP 12/12 e 47/47 e ERLog 12/12 e 47/47 (1 E2E
 real no frontend de cada fatia). O validador `aplicom-back-validar` aprovou o
-modelo e as migrações atuais de Core, RCAFácil, CLASSIXMAIL, CLASSIXPAY, CONVENS,
-CLASSIXQUESTY, CLASSIXPRESTO, OFICINA, IAVENDAI, WEBNETSHOP e APLICOM ENTREGAS sem
+modelo e as migrações atuais de Core, RCAFácil, ERLMail, ERLPay, CONVENS,
+ERLQuesty, ERLPresto, OFICINA, IAVENDAI, WEBNETSHOP e ERLog sem
 violações; apenas recomendações de `updated_at` em tabelas append-only. O
 validador do padrão `APLICOM_V1` apontou 0 violações e 0 regras não verificáveis
 nos dez frontends. As duas cópias do

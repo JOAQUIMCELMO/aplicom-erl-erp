@@ -30,7 +30,7 @@ oficial local e o gate fail-closed das capacidades a homologar.
 idempotência, auditoria, medição e segredos. O ERLy consulta o plano e a cota da
 AIDIA apenas como metadado; nenhum código da AIDIA é importado ou copiado.
 
-**Hierarquia:** a AIDIA é a 6ª Base, de governança de IA. As 12 aplicações filhas são classixmail, classixpay, classixpresto, classixquesty, oficina, rcafacil, webnetshop, entregas, ERLy, IAVENDAI, CONVENS e Clinic. O ERLy é o agente principal; o espelho em cada app
+**Hierarquia:** a AIDIA é a 6ª Base, de governança de IA. As 12 aplicações filhas são erlmail, erlpay, erlpresto, erlquesty, oficina, rcafacil, webnetshop, erlog, ERLy, IAVENDAI, CONVENS e Clinic. O ERLy é o agente principal; o espelho em cada app
 é perfil/escopo conversacional, nunca cópia, fork ou importação de código.
 
 **Fica no APLICOM Vision:** exclusivamente layout da conversa, do manual, do

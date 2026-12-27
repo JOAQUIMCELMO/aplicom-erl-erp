@@ -47,12 +47,12 @@ npm test                       # 6 testes do padrão, sem dependências externas
 npm run validar                # confere o modelo publicado em padrao/
 node bin/validar.js ..\aplicom-core\drizzle
 node bin/validar.js ..\rcafacil\backend\drizzle
-node bin/validar.js ..\classixmail\backend\drizzle
-node bin/validar.js ..\classixpay\backend\drizzle
-node bin/validar.js ..\classixpresto\backend\drizzle
-node bin/validar.js ..\classixquesty\backend\drizzle
+node bin/validar.js ..\erlmail\backend\drizzle
+node bin/validar.js ..\erlpay\backend\drizzle
+node bin/validar.js ..\erlpresto\backend\drizzle
+node bin/validar.js ..\erlquesty\backend\drizzle
 node bin/validar.js ..\convens\backend\drizzle
-node bin/validar.js ..\entregas\backend\drizzle
+node bin/validar.js ..\erlog\backend\drizzle
 node bin/validar.js ..\erly\backend\drizzle
 node bin/validar.js ..\iavendai\backend\drizzle
 node bin/validar.js ..\oficina\backend\drizzle
@@ -66,4 +66,4 @@ reprovam. Diretório sem SQL é marcado como **não verificável**, nunca como
 aprovado. O processo encerra com `exit 0` quando conforme e `exit 1` quando há
 violação ou quando a pasta não é verificável. `updated_at` ausente em tabela
 append-only é recomendação, não violação. Resultado obtido em 26/11/2026: modelo e migrações do Core, do RCAFácil,
-do CLASSIXMAIL, do CLASSIXPAY e do CONVENS aprovados sem violações.
+do ERLMail, do ERLPay e do CONVENS aprovados sem violações.

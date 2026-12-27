@@ -171,8 +171,8 @@ describe('renderização — apenas APLICOM Vision', () => {
   it('integrações declaram as dependências sem mostrar credencial', () => {
     const html = renderIntegracoes();
     expect(html).toContain('RCAFácil');
-    expect(html).not.toContain('CLASSIXMAIL');
-    expect(html).toContain('CLASSIXPAY');
+    expect(html).not.toContain('ERLMail');
+    expect(html).toContain('ERLPay');
     expect(html).toContain('A HOMOLOGAR');
     expect(html).toContain('Nenhuma credencial é exibida');
     expect(html).not.toMatch(/apiToken|clientSecret|whatsappToken|providerKey/i);

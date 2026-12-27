@@ -7,8 +7,8 @@
 > A contagem "12 aplicativos" é a da revisão de 24-27/11/2026: incluía a AIDIA
 > como aplicativo e não incluía Clinic. A classificação vigente é 6 Base
 > (aplicom, aplicom-core, aplicom-back, aplicom-vision, aplicom-fiscaly,
-> aplicom-aidia) e 12 aplicações filhas (incluindo entregas e Clinic). C76 registra a
-> inclusão da APLICOM ENTREGAS, evento distinto.
+> aplicom-aidia) e 12 aplicações filhas (incluindo erlog e Clinic). C76 registra a
+> inclusão do ERLog, evento distinto.
 
 ## Correções aplicadas durante a revisão
 
@@ -19,7 +19,7 @@
 | C02 | `drizzle/0005_indexes.sql` | Índices duplicados removidos; Drizzle é a fonte única |
 | C03 | `tests/e2e/fase1.test.ts` | `resetDb()` chamado no `beforeAll`; suíte repetível |
 | C04 | 8 repositórios de aplicativos | Pastas `backend/` e `frontend/` criadas com `.gitkeep` |
-| C05 | `README.md` raiz | Catálogo oficial dos 11 aplicativos e aviso CLASSIX ≠ APLICOM Vision |
+| C05 | `README.md` raiz | Catálogo oficial dos 11 aplicativos e aviso ERL ≠ APLICOM Vision |
 | C06 | `src/server/routes/auth.routes.ts` | Token apresentado em `/auth/mfa/verify` é revogado |
 | C07 | `src/server/routes/execute.routes.ts` | `Idempotency-Key` divergente entre header e corpo é rejeitada |
 | C08 | `src/config/env.ts`, `.env.example` | `EXECUTE_TIMEOUT_MS` removido; timeout vem do catálogo |
@@ -36,7 +36,7 @@
 | C19 | `executions.routes.ts`, `fase1.test.ts` | `/executions` devolve o `error_code` gravado; código desconhecido cai em `INTERNAL_ERROR` |
 | C20 | `execute.service.ts`, `tables.layer.ts`, `quota.service.ts`, `seed.ts`, `fase1.test.ts` | `finished_at` e `duration_ms` preenchidos só na conclusão; camada 2 do PDP exige contador da janela vigente |
 | C21 | `execute.request.ts`, `trace.middleware.ts`, `execute.routes.ts`, `shared/trace.ts` | `trace_id` validado em corpo e cabeçalho por um único padrão (1–128 caracteres, sem espaços/controles) |
-| C22 | `error-normalizer.ts`, `error-normalizer.test.ts` | Erros 4xx do Fastify viram `INVALID_REQUEST`; log de erro desconhecido registra só `trace_id` |
+| C22 | `error-normalizer.ts`, `error-normalizer.test.ts` | Erros 4xx do transporte HTTP viram `INVALID_REQUEST`; log de erro desconhecido registra só `trace_id` |
 | C23 | `capability.service.ts`, `fase1.test.ts` | Catálogo respeita `deleted_at`; plano ativo é obrigatório e sua ausência nega com `CAPABILITY_NOT_PUBLISHED` |
 | C24 | `capability.service.ts`, `fase1.test.ts` | Operação canônica exige uma única ativa; legado resolve pela operação; formas misturadas ou vazias são `INVALID_REQUEST` |
 | C25 | `runtime.ts`, `seed.ts`, `version-probe.connector.ts`, `fase1.test.ts` | `registrarConector()` recusa código já registrado; teste A08 usa catálogo e conector separados |
@@ -63,7 +63,7 @@
 | C46 | `README.md`, `aplicom-core/README.md` | Documentação alinhada ao bootstrap e ao Argon2id; removida a instrução inválida de copiar `.env` e o aviso obsoleto de npm quebrado |
 | C47 | 11 `SPEC.md` | `email.send` passa a ser descrito como demo determinística do Core (echo), não envio real; nenhuma capacidade "a homologar" é apresentada como disponível |
 | C48 | `aplicom-vision/package.json`, `aplicom-vision/tsconfig.json`, `aplicom-vision/src/index.ts` | Pacote compilável (`npm run build`), `main`/`types`/`exports` apontando para `dist/`; import com extensão `.js` |
-| C49 | `rcafacil/SPEC.md`, `classixquesty/SPEC.md`, `entregas/SPEC.md`, `oficina/SPEC.md`, `aplicom-vision/layout/README.md` | Correções de pontuação, nomenclatura e grafia |
+| C49 | `rcafacil/SPEC.md`, `erlquesty/SPEC.md`, `erlog/SPEC.md`, `oficina/SPEC.md`, `aplicom-vision/layout/README.md` | Correções de pontuação, nomenclatura e grafia |
 | C50 | `contracts/http/execute.response.ts`, `shared/envelope.ts`, `execute.service.ts`, 2 cópias do OpenAPI, `envelope.test.ts` | `ExecuteResponse.execution_id`: o chamador da capacidade agora recebe o identificador da execução, exigido pelo CA-RCAFACIL-003 |
 | C51 | `rcafacil/backend/**` | Backend do RCAFácil implementado como fatia vertical: domínio, banco exclusivo com RLS, JWKS do Core, cliente de capacidades e 10 testes E2E com Core real |
 | C52 | `README.md` raiz, `rcafacil/README.md`, `rcafacil/SPEC.md`, `GUIA_EXECUCAO.md` | Documentação do backend do RCAFácil, do `execution_id` e da validação 84/84 + 10/10 |
@@ -78,22 +78,22 @@
 | C61 | `aplicom/src/motor/aplicativos.ts`, `aplicom/tests/motor.test.ts`, `rcafacil/**`, `aplicom-core/src/**`, README raiz, `GUIA_EXECUCAO.md`, `REVISAO_FASE2.md` | RCA renomeado para APLICOM RCAFácil em catálogo, código, pacote, pasta, rotas, variáveis e documentação; `APLICOM_RCA` mantido como alias de migração e canonicalizado na base, no Core e no backend do RCAFácil, junto de banco `aplicom_rca`, role `rca_app` e credencial legada |
 | C62 | `aplicom-core/tests/helpers/{db,seed}.js`, diretório temporário do rename | Limpeza: removidos os `.js` duplicados dos helpers do Core após comprovação de que as suítes resolvem os `.ts`; apagados logs, scripts e backups temporários do rename e caches `.vite`; preservados somente PostgreSQL e npm portátil em uso |
 | C63 | `GUIA_EXECUCAO.md`, `aplicom-core/src/main.ts` | Revisão geral: esclarecido que a fronteira de imports vale para código de produção e que E2E pode usar bancada de testes; corrigida a atribuição da criação de roles ao `db:bootstrap`; normalizado o log de falha do bootstrap do Core para mensagem, sem objeto bruto |
-| C64 | `aplicom/src/motor/perfis.ts`, `aplicom/tests/motor.test.ts`, `aplicom-core/tests/helpers/seed.ts`, `classixmail/backend/**`, `classixmail/frontend/**`, READMEs e SPEC | Segunda fatia vertical APLICOM CLASSIXMAIL: perfil na base, app/credencial/permissão/quota no seed do Core, backend com banco próprio, RLS, idempotência e `email.send`, frontend somente com APLICOM Vision; 9/9 e 35/35 testes |
-| C65 | `aplicom/src/motor/perfis.ts`, `aplicom/tests/motor.test.ts`, `aplicom-core/tests/helpers/seed.ts`, `classixpay/backend/**`, `classixpay/frontend/**`, READMEs e SPEC | Terceira fatia vertical APLICOM CLASSIXPAY com fail-closed de `payment.charge`/`payment.refund`/`payment.webhook_ingest`: perfil na base, credencial e `email.send` no seed, domínio próprio com RLS e frontend com aviso de homologação |
+| C64 | `aplicom/src/motor/perfis.ts`, `aplicom/tests/motor.test.ts`, `aplicom-core/tests/helpers/seed.ts`, `erlmail/backend/**`, `erlmail/frontend/**`, READMEs e SPEC | Segunda fatia vertical ERLMail: perfil na base, app/credencial/permissão/quota no seed do Core, backend com banco próprio, RLS, idempotência e `email.send`, frontend somente com APLICOM Vision; 9/9 e 35/35 testes |
+| C65 | `aplicom/src/motor/perfis.ts`, `aplicom/tests/motor.test.ts`, `aplicom-core/tests/helpers/seed.ts`, `erlpay/backend/**`, `erlpay/frontend/**`, READMEs e SPEC | Terceira fatia vertical ERLPay com fail-closed de `payment.charge`/`payment.refund`/`payment.webhook_ingest`: perfil na base, credencial e `email.send` no seed, domínio próprio com RLS e frontend com aviso de homologação |
 | C66 | `aplicom/src/motor/perfis.ts`, `aplicom/tests/motor.test.ts`, `aplicom-core/tests/helpers/seed.ts`, `convens/backend/**`, `convens/frontend/**`, READMEs e SPEC | Quarta fatia vertical APLICOM CONVENS com fail-closed de `whatsapp.send`/`payment.charge` e integração tipo Bolten: perfil com LGPD e vínculo por metadado, credencial e `email.send` no seed, domínio próprio com RLS e frontend com aviso de homologação |
-| C67 | `aplicom/src/motor/capacidades.ts`, `aplicom/src/motor/perfis.ts`, `aplicom/tests/motor.test.ts`, `aplicom-core/tests/helpers/seed.ts`, `classixquesty/backend/**`, `classixquesty/frontend/**`, READMEs e SPEC | Quinta fatia vertical APLICOM CLASSIXQUESTY com fail-closed de `survey.create`/`notification.push`: capacidade `notification.push` catalogada a homologar, perfil com formulários/respostas/LGPD, credencial e `email.send` no seed, domínio próprio com RLS e frontend com aviso de homologação |
-| C68 | `aplicom/src/motor/perfis.ts`, `aplicom/tests/motor.test.ts`, `aplicom-core/tests/helpers/seed.ts`, `classixpresto/backend/**`, `classixpresto/frontend/**`, READMEs e SPEC | Sexta fatia vertical APLICOM CLASSIXPRESTO com fail-closed de `fiscal.document_process`/`payment.refund`: perfil com alçadas, adiantamentos e lote contábil, credencial e `email.send` no seed, domínio próprio com RLS e frontend com aviso de homologação |
+| C67 | `aplicom/src/motor/capacidades.ts`, `aplicom/src/motor/perfis.ts`, `aplicom/tests/motor.test.ts`, `aplicom-core/tests/helpers/seed.ts`, `erlquesty/backend/**`, `erlquesty/frontend/**`, READMEs e SPEC | Quinta fatia vertical ERLQuesty com fail-closed de `survey.create`/`notification.push`: capacidade `notification.push` catalogada a homologar, perfil com formulários/respostas/LGPD, credencial e `email.send` no seed, domínio próprio com RLS e frontend com aviso de homologação |
+| C68 | `aplicom/src/motor/perfis.ts`, `aplicom/tests/motor.test.ts`, `aplicom-core/tests/helpers/seed.ts`, `erlpresto/backend/**`, `erlpresto/frontend/**`, READMEs e SPEC | Sexta fatia vertical ERLPresto com fail-closed de `fiscal.document_process`/`payment.refund`: perfil com alçadas, adiantamentos e lote contábil, credencial e `email.send` no seed, domínio próprio com RLS e frontend com aviso de homologação |
 | C69 | `aplicom/src/motor/capacidades.ts`, `aplicom/src/motor/perfis.ts`, `aplicom/tests/motor.test.ts`, `aplicom-core/tests/helpers/seed.ts`, `oficina/backend/**`, `oficina/frontend/**`, READMEs e SPEC | Sétima fatia vertical APLICOM OFICINA com placa canônica LLLNLNN, conversão 0→A…9→J, histórico e fail-closed de `vehicle.data_query`/`fiscal.document_process`: perfil com OS, agenda, estoque e inspeções, credencial e `email.send` no seed, domínio próprio com RLS e frontend com aviso de homologação |
 | C70 | `aplicom/src/motor/perfis.ts`, `aplicom/tests/motor.test.ts`, `aplicom-core/tests/helpers/seed.ts`, `iavendai/backend/**`, `iavendai/frontend/**`, READMEs e SPEC | Oitava fatia vertical APLICOM IAVENDAI com lançamentos balanceados append-only, reclassificação histórica, inventário sem saldo negativo, conciliação com revisão humana, fechamento e relatórios, e fail-closed de `fiscal.document_process`/`payment.charge`: credencial e `email.send` no seed, domínio próprio com RLS e frontend com aviso de homologação |
 | C71 | `aplicom/src/motor/perfis.ts`, `aplicom/tests/motor.test.ts`, `aplicom-core/tests/helpers/seed.ts`, `webnetshop/backend/**`, `webnetshop/frontend/**`, READMEs e SPEC | Nona fatia vertical WEBNETSHOP com catálogo publicado de forma controlada, preços vigentes, carrinho por sessão, checkout atômico/idempotente com estoque sob `FOR UPDATE`, pedido `pending_payment`, cancelamento/devolução com estoque compensatório, frete local, relatórios e fail-closed de `payment.charge`/`payment.refund`/`shipping.quote`: credencial e `email.send` no seed, domínio próprio com RLS e frontend com aviso de homologação |
-| C72 | `aplicom/src/motor/perfis.ts`, `aplicom/tests/motor.test.ts`, `aplicom-core/tests/helpers/seed.ts`, `entregas/backend/**`, `entregas/frontend/**`, READMEs e SPEC | Décima fatia vertical APLICOM ENTREGAS com cobertura por CEP, opções locais, frota com placa convertida para Mercosul, rotas sem sobreposição sob `FOR UPDATE`, pedido idempotente com referência opaca, checkpoints, comprovante, cancelamento e relatórios, e fail-closed de `shipping.quote`/`tracking.query`: credencial e `email.send` no seed, domínio próprio com RLS e frontend com aviso de homologação |
+| C72 | `aplicom/src/motor/perfis.ts`, `aplicom/tests/motor.test.ts`, `aplicom-core/tests/helpers/seed.ts`, `erlog/backend/**`, `erlog/frontend/**`, READMEs e SPEC | Décima fatia vertical ERLog com cobertura por CEP, opções locais, frota com placa convertida para Mercosul, rotas sem sobreposição sob `FOR UPDATE`, pedido idempotente com referência opaca, checkpoints, comprovante, cancelamento e relatórios, e fail-closed de `shipping.quote`/`tracking.query`: credencial e `email.send` no seed, domínio próprio com RLS e frontend com aviso de homologação |
 | C73 | `aplicom-core/package.json`, `aplicom-core/package-lock.json` e `*/backend/package.json`/`package-lock.json` | `drizzle-orm` atualizado de 0.44.7 para `^0.45.4` no Core e nos dez backends, eliminando o alerta GHSA-gpj5-g38j-94v9 (SQL injection por identificador mal escapado); `npm audit --omit=dev` passa sem vulnerabilidades |
 | C74 | `aplicom/src/motor/capacidades.ts` | Descrições de capacidades `a_homologar` deixam de afirmar que o gateway, o rastreio, a cotação, o modelo de IA ou o embedding são "homologados"; todas passam a exigir documentação oficial e autorização ERL na própria descrição |
 | C75 | `aplicom-core/scripts/migrate.ts`, `GUIA_EXECUCAO.md` | Migrações do Core passam a ter tabela de controle `aplicom_schema_migrations`, transação por arquivo e baseline seguro para bancos já migrados até `0009`; reexecutar `db:migrate` não reaplica `CREATE POLICY`, grants ou índices |
-| C76 | `aplicom-core/INVENTARIO_DIVIDAS.md` | Escopo documental atualizado de 11 para 12 aplicativos após a inclusão da APLICOM ENTREGAS |
+| C76 | `aplicom-core/INVENTARIO_DIVIDAS.md` | Escopo documental atualizado de 11 para 12 aplicativos após a inclusão do ERLog |
 | C77 | `aplicom-core/src/modules/auth/session.service.ts`, `aplicom-core/src/modules/auth/sso.provider.ts`, `aplicom-core/src/modules/registry/classification.service.ts`, `aplicom-core/src/modules/registry/promotion.service.ts` e artefatos `dist` correspondentes | Quatro módulos órfãos removidos: nenhum import, teste ou documento os alcançava; a lógica vigente de sessão, SSO e classificação/promoção está em rotas e serviços efetivamente usados pelo Core |
-| C78 | `package.json` e `package-lock.json` de base, Core, Vision, dez backends e dez frontends | `vitest` atualizado para `5.1.2` em todos os pacotes, eliminando os alertas críticos de RCE em `@vitest/mocker` e `tinypool` sem alterar as suítes (base 20/20 e CLASSIXMAIL frontend 35/35 validados) |
-| C79 | `package.json` e `package-lock.json` dos dez frontends | `happy-dom` atualizado para `21.0.4`, eliminando alerta crítico de escape de VM/RCE, SSRF e falsificação de cookies; suíte do CLASSIXMAIL frontend validada em 35/35 |
+| C78 | `package.json` e `package-lock.json` de base, Core, Vision, dez backends e dez frontends | `vitest` atualizado para `5.1.2` em todos os pacotes, eliminando os alertas críticos de RCE em `@vitest/mocker` e `tinypool` sem alterar as suítes (base 20/20 e ERLMail frontend 35/35 validados) |
+| C79 | `package.json` e `package-lock.json` dos dez frontends | `happy-dom` atualizado para `21.0.4`, eliminando alerta crítico de escape de VM/RCE, SSRF e falsificação de cookies; suíte do ERLMail frontend validada em 35/35 |
 | C80 | `aplicom-core/package.json` e `aplicom-core/package-lock.json` | Override do `esbuild` aninhado em `@esbuild-kit/core-utils` para `^0.25.4`, eliminando o alerta moderado do servidor de desenvolvimento do `drizzle-kit`; `npm run db:generate` continua informando "No schema changes" |
 | C81 | `aplicom-back/package-lock.json` | Lockfile do componente de dados da Base criado com `npm install --package-lock-only`, permitindo `npm audit --omit=dev` sem erro `ENOLOCK` |
 
@@ -139,7 +139,7 @@ O `trace_id` segue um único padrão em contrato, cabeçalho e execução: 1 a 1
 alfanuméricos com ponto, hífen ou sublinhado. Cabeçalho inválido recebe 400 com um trace gerado,
 de modo que a resposta de erro também seja rastreável.
 
-Erros 4xx do Fastify (content-type, `bodyLimit`) são `INVALID_REQUEST`, nunca 500. O log de erro
+Erros 4xx do transporte HTTP (content-type, `bodyLimit`) são `INVALID_REQUEST`, nunca 500. O log de erro
 não classificado registra apenas o `trace_id` — sem mensagem, código ou stack que possam expor dados.
 
 O resolvedor de capacidade ignora registros excluídos e exige um `service_plans` ligado a um plano
@@ -220,14 +220,14 @@ valida o `scope` e devolve 401 para tokens já completos.
   `0000_init.sql` executados. `npm install`, `npm run build` e `npm test` no backend do RCAFácil:
   **10/10 testes E2E aprovados** com Core real na porta 55433 (JWKS, RLS, histórico, aprovação,
   `email.send` com `execution_id`, idempotência, comissões e previsão).
-- Banco `aplicom_classixmail` criado no mesmo cluster; `classixmail_app` sem `BYPASSRLS`,
+- Banco `aplicom_erlmail` criado no mesmo cluster; `erlmail_app` sem `BYPASSRLS`,
   bootstrap e migração `0000_init.sql` executados. `npm install`, `npm run build` e `npm test`
-  no backend do CLASSIXMAIL: **9/9 testes E2E aprovados** com Core real na porta 55437
+  no backend do ERLMail: **9/9 testes E2E aprovados** com Core real na porta 55437
   (JWKS, RLS, verificação de domínio, aprovação de template, opt-out, idempotência e
   `execution_id`/`trace_id`).
-- Banco `aplicom_classixpay` criado no mesmo cluster; `classixpay_app` sem `BYPASSRLS`,
+- Banco `aplicom_erlpay` criado no mesmo cluster; `erlpay_app` sem `BYPASSRLS`,
   bootstrap e migração `0000_init.sql` executados. `npm install`, `npm run build` e
-  `npm test` no backend do CLASSIXPAY: **13/13 testes E2E aprovados** com Core real
+  `npm test` no backend do ERLPay: **13/13 testes E2E aprovados** com Core real
   na porta 55441 (bloqueio fail-closed sem `executions`, idempotência, reembolso
   limitado, aviso por `email.send`, isolamento por tenant, conciliação, disputas e
   ausência de rota de webhook).
@@ -237,18 +237,18 @@ valida o `scope` e devolve 401 para tokens já completos.
   na porta 55445 (consentimento e anonimização LGPD, vínculo por metadado, bloqueio
   fail-closed sem `executions`, aviso por `email.send`, catálogo, pedido, isolamento
   por tenant e ausência de webhook).
-- Banco `aplicom_classixquesty` criado no mesmo cluster; `classixquesty_app` sem
+- Banco `aplicom_erlquesty` criado no mesmo cluster; `erlquesty_app` sem
   `BYPASSRLS`, bootstrap e migração `0000_init.sql` executados (segunda execução
   reportou "já aplicada"). `npm install`, `npm run build` e `npm test` no backend
-  do CLASSIXQUESTY: **10/10 testes E2E aprovados** com Core real na porta 55449
+  do ERLQuesty: **10/10 testes E2E aprovados** com Core real na porta 55449
   (formulários versionados, convite real por `email.send`, bloqueio de
   `survey.create`/`notification.push` sem `executions`, submissão única,
   consentimento, prazo vencido, anonimato sem exposição de participante ou IP,
   mínimo amostral, LGPD e isolamento por tenant).
-- Banco `aplicom_classixpresto` criado no mesmo cluster; `classixpresto_app` sem
+- Banco `aplicom_erlpresto` criado no mesmo cluster; `erlpresto_app` sem
   `BYPASSRLS`, bootstrap e migração `0000_init.sql` executados (segunda execução
   reportou "já aplicada"). `npm install`, `npm run build` e `npm test` no backend
-  do CLASSIXPRESTO: **10/10 testes E2E aprovados** com Core real na porta 55453
+  do ERLPresto: **10/10 testes E2E aprovados** com Core real na porta 55453
   (política de alçada, aprovação automática e registrada, notificação real por
   `email.send`, bloqueio de `fiscal.document_process`/`payment.refund` sem
   `executions`, adiantamento com baixa, fechamento e exceção, lote contábil,
@@ -257,43 +257,43 @@ valida o `scope` e devolve 401 para tokens já completos.
   credencial fiscal, bancária ou de cartão.
 - Validação final encadeada em 27/11/2026: 80 etapas, 0 falhas — build de
   `aplicom`, `vision`, `aplicom-core`, `rcafacil/backend`, `rcafacil/frontend`,
-  `classixmail/backend`, `classixmail/frontend`, `classixpay/backend`,
-  `classixpay/frontend`, `convens/backend`, `convens/frontend`,
-  `classixquesty/backend`, `classixquesty/frontend`, `classixpresto/backend`,
-  `classixpresto/frontend`, `oficina/backend`, `oficina/frontend`,
+  `erlmail/backend`, `erlmail/frontend`, `erlpay/backend`,
+  `erlpay/frontend`, `convens/backend`, `convens/frontend`,
+  `erlquesty/backend`, `erlquesty/frontend`, `erlpresto/backend`,
+  `erlpresto/frontend`, `oficina/backend`, `oficina/frontend`,
   `iavendai/backend`, `iavendai/frontend`, `webnetshop/backend`,
-  `webnetshop/frontend`, `entregas/backend` e `entregas/frontend` com exit 0;
+  `webnetshop/frontend`, `erlog/backend` e `erlog/frontend` com exit 0;
   20/20 testes da base, 84/84 do Core, 10/10 do RCAFácil, 9/9 do Vision, 30/30 do
-  frontend do RCAFácil, 9/9 do CLASSIXMAIL, 35/35 do frontend do CLASSIXMAIL,
-  13/13 do CLASSIXPAY, 43/43 do frontend do CLASSIXPAY, 10/10 do CONVENS, 43/43
-  do frontend do CONVENS, 10/10 do CLASSIXQUESTY, 43/43 do frontend do
-  CLASSIXQUESTY, 10/10 do CLASSIXPRESTO, 44/44 do frontend do CLASSIXPRESTO,
+  frontend do RCAFácil, 9/9 do ERLMail, 35/35 do frontend do ERLMail,
+  13/13 do ERLPay, 43/43 do frontend do ERLPay, 10/10 do CONVENS, 43/43
+  do frontend do CONVENS, 10/10 do ERLQuesty, 43/43 do frontend do
+  ERLQuesty, 10/10 do ERLPresto, 44/44 do frontend do ERLPresto,
   12/12 da OFICINA, 39/39 do frontend da OFICINA, 12/12 do IAVENDAI, 47/47 do
   frontend do IAVENDAI, 12/12 da WEBNETSHOP, 47/47 do frontend da WEBNETSHOP,
-  12/12 da APLICOM ENTREGAS e 47/47 do frontend da APLICOM ENTREGAS. Duas cópias
+  12/12 do ERLog e 47/47 do frontend do ERLog. Duas cópias
   do OpenAPI com hash SHA-256 idêntico
   `23C69B8156B0047A9147C30A6D1AEE73C02E6060A11A36F58D7F00730CD2F2AE`.
 - `vision`: `npm run validar` aprovado no pacote e nos dez frontends. No frontend o
   padrão `APLICOM_V1` foi conferido com 17 regras, 0 violações e 0 não verificáveis:
   o verificador leu as cores dos CSS importados e as classes resolvidas a partir do
   código-fonte de cada pacote (no frontend da WEBNETSHOP, 17 cores e 106 classes;
-  no da APLICOM ENTREGAS, 17 cores e 103 classes). Lista vazia continua marcada
+  no do ERLog, 17 cores e 103 classes). Lista vazia continua marcada
   como não verificável, nunca aprovada.
 - O E2E do frontend sobe Core (55435) e RCAFácil (55436) reais e confirma login com MFA,
   RLS, proposta enviada pelo Core e revogação de capacidade após logout. O E2E do
-  CLASSIXMAIL sobe Core (55439) e backend (55440) reais e confirma login com MFA,
+  ERLMail sobe Core (55439) e backend (55440) reais e confirma login com MFA,
   verificação de domínio, aprovação de template, campanha enviada via `email.send`,
-  opt-out e execução registrada no Core. O E2E do CLASSIXPAY sobe Core (55443) e
+  opt-out e execução registrada no Core. O E2E do ERLPay sobe Core (55443) e
   backend (55444) reais e confirma login com MFA, cobrança, bloqueio `403` de
   autorização, aviso via `email.send`, assinatura, reembolso, conciliação e disputa.
   O E2E do CONVENS sobe Core (55447) e backend (55448) reais e confirma login com
   MFA, contato com consentimento, anonimização LGPD, vínculo de oportunidade por
   metadado, conversa com eventos e tags, bloqueio `403` de WhatsApp e de cobrança,
-  aviso via `email.send`, catálogo e pedido. O E2E do CLASSIXQUESTY sobe Core (55451)
+  aviso via `email.send`, catálogo e pedido. O E2E do ERLQuesty sobe Core (55451)
   e backend (55452) reais e confirma login com MFA, formulário versionado, convite
   por `email.send`, bloqueio `403` de `survey.create` e `notification.push`,
   submissão única, relatório com mínimo amostral, anonimato sem exposição de
-  participante ou IP e LGPD. O E2E do CLASSIXPRESTO sobe Core (55455) e backend
+  participante ou IP e LGPD. O E2E do ERLPresto sobe Core (55455) e backend
   (55456) reais e confirma login com MFA, política e alçada, aprovação e rejeição
   com aviso por `email.send`, bloqueio `403` de documento fiscal e reembolso,
   adiantamento com baixa, fechamento e reabertura justificada e lote contábil.

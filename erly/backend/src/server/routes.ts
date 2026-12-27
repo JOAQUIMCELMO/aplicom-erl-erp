@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify';
+import type { HttpApp } from './http.js';
 import { z, ZodError } from 'zod';
 import {
   exigirHomologacao, modelosPublicados,
@@ -106,20 +106,27 @@ function erroNormalizado(erro: unknown, traceId: string): {
       ),
     };
   }
+  const statusCode = (erro as { statusCode?: unknown }).statusCode;
+  if (typeof statusCode === 'number' && statusCode >= 400 && statusCode < 500) {
+    return {
+      statusCode: 400,
+      corpo: envelopeErro(new AppError('INVALID_REQUEST'), traceId),
+    };
+  }
   return {
     statusCode: 500,
     corpo: envelopeErro(new AppError('INTERNAL_ERROR'), traceId),
   };
 }
 
-export function instalarTratamentoErros(app: FastifyInstance): void {
+export function instalarTratamentoErros(app: HttpApp): void {
   app.setErrorHandler((erro, request, reply) => {
     const { statusCode, corpo } = erroNormalizado(erro, request.traceId);
     void reply.code(statusCode).send(corpo);
   });
 }
 
-export async function rotasErly(app: FastifyInstance): Promise<void> {
+export async function rotasErly(app: HttpApp): Promise<void> {
   app.get('/health', async () => ({ status: 'ok', app: 'APLICOM ERLy' }));
 
   app.get(`${PREFIXO}/modelos`, async () => ({

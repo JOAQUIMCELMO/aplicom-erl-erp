@@ -9,16 +9,24 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./extensoes": {
+      "types": "./dist/extensoes/index.d.ts",
+      "import": "./dist/extensoes/index.js"
     }
   },
   "files": [
     "dist",
-    "openapi"
+    "openapi",
+    "kit",
+    "bin"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "validar:extensao": "node bin/validar-extensao.js",
+    "verificar:kernel-http": "node bin/verificar-kernel-http.js"
   },
   "dependencies": {
     "ajv": "^8.20.0",

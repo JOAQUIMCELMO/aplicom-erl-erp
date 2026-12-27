@@ -61,12 +61,17 @@ de API pública. O pacote antigo foi removido; Core e RCAFácil consomem `@aplic
 | `perfis.ts` | UM-006 — fatias universais consumidas pelo app; particularidade isolada no backend do app |
 | `regras.ts` | Registro normativo das decisões universais |
 | `base.ts` | Catálogo dos 6 componentes da Base e distinção em relação às aplicações filhas |
+| `manifestos/` | MA, MF e ME declarativos; catálogos do motor derivados sem duplicação manual |
+| `extensoes/` | Validador único de extensão: manifestos, derivados e drift contra o repositório |
 
 ## 7. Critério de aceite
 
 - `npm run build`, `npm run typecheck` e `npm test` aprovados.
 - Core e RCAFácil continuam compilando e passando na suíte completa após a migração.
 - As duas cópias do OpenAPI mantêm o mesmo hash SHA-256.
+- `npm run validar:extensao` aprovado sem violações (manifestos, derivados e drift).
+- `npm run verificar:kernel-http` confirma as 14 cópias de `src/server/http.ts` com o mesmo SHA-256 e 655 linhas.
+- Os catálogos públicos permanecem equivalentes ao snapshot `tests/fixtures/catalogo-baseline.json` (12 apps, 6 Base, 15 capacidades universais, 13 dependências, aliases).
 
 ## 8. Termos de Uso e Conformidade
 

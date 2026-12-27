@@ -13,15 +13,15 @@ Valores registrados no `PROTOCOLO_OPERACIONAL.md` §7.2 após a revalidação P3
 | `@aplicom/vision` | 30/30 + validador aprovado |
 | `@aplicom/core` | 84/84 (36 E2E) |
 | RCAFácil | 12/12 + 35/35 |
-| CLASSIXMAIL | 57/57 + 44/44 |
-| CLASSIXPAY | 13/13 + 48/48 |
+| ERLMail | 57/57 + 44/44 |
+| ERLPay | 13/13 + 48/48 |
 | CONVENS | 10/10 + 48/48 |
-| CLASSIXQUESTY | 10/10 + 48/48 |
-| CLASSIXPRESTO | 11/11 + 50/50 |
+| ERLQuesty | 10/10 + 48/48 |
+| ERLPresto | 11/11 + 50/50 |
 | OFICINA | 12/12 + 45/45 |
 | IAVENDAI | 12/12 + 53/53 |
 | WEBNETSHOP | 12/12 + 53/53 |
-| ENTREGAS | 12/12 + 52/52 |
+| ERLog | 12/12 + 52/52 |
 | AIDIA | 8/8 + 10/10 |
 | ERLy | 30/30 + 34/34 |
 | APLICOM CLINIC | sem suíte nesta fatia (12º app registrado, sem implementação) |
@@ -51,15 +51,15 @@ Tokens: `issuer=aplicom`, `audience=aplicom-core`, `RS256`, `scope=full`.
 | Contexto | Core | App/backend |
 |---|---|---|
 | RCAFácil (frontend E2E) | 55435 | 55436 |
-| CLASSIXMAIL | 55439 | 55440 |
-| CLASSIXPAY | 55443 | 55444 |
+| ERLMail | 55439 | 55440 |
+| ERLPay | 55443 | 55444 |
 | CONVENS | 55447 | 55448 |
-| CLASSIXQUESTY | 55451 | 55452 |
-| CLASSIXPRESTO (backend) | 55453 | — |
+| ERLQuesty | 55451 | 55452 |
+| ERLPresto (backend) | 55453 | — |
 | WEBNETSHOP (backend) | 55465 | 3009 |
 | WEBNETSHOP (frontend) | 55467 | 55468 |
-| ENTREGAS (backend) | 55469 | 3010 |
-| ENTREGAS (frontend) | 55471 | 55472 |
+| ERLog (backend) | 55469 | 3010 |
+| ERLog (frontend) | 55471 | 55472 |
 | AIDIA (E2E) | 55470 | 3011 |
 | ERLy (backend E2E) | 55473 | 3012 |
 | ERLy (frontend E2E) | 55465 | 55466 |

@@ -564,7 +564,7 @@ export function renderIntegracoes(): string {
             <td>Vínculo referencial; nenhuma chamada ao RCAFácil é feita.</td>
           </tr>
           <tr>
-            <td>CLASSIXPAY</td>
+            <td>ERLPay</td>
             <td>Capacidade via APLICOM Core: payment.charge</td>
             <td>${badge('A HOMOLOGAR', 'warning')}</td>
             <td>Nenhum pagamento é confirmado por esta interface.</td>

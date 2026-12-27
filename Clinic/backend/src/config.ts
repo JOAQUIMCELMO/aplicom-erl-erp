@@ -28,7 +28,7 @@ export const config = {
   appCode: 'APLICOM_CLINIC' as const,
   issuer: process.env.JWT_ISSUER ?? 'aplicom',
   audience: process.env.JWT_AUDIENCE ?? 'aplicom-core',
-  port: intEnv('CLINIC_PORT', 3011, 1, 65_535),
+  port: intEnv('CLINIC_PORT', 3013, 1, 65_535),
 } as const;
 
 export function isProduction(): boolean {

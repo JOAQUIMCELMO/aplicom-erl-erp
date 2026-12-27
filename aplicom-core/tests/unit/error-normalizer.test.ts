@@ -1,10 +1,10 @@
-import Fastify from 'fastify';
+import { criarHttpApp } from '../../src/server/http.js';
 import { describe, expect, it, vi } from 'vitest';
 import { installErrorHandler } from '../../src/server/middleware/error-normalizer.js';
 
 describe('Normalizador de erros', () => {
-  it('content-type inválido do Fastify vira 400 INVALID_REQUEST', async () => {
-    const app = Fastify();
+  it('content-type inválido vira 400 INVALID_REQUEST', async () => {
+    const app = criarHttpApp();
     installErrorHandler(app);
     app.post('/rota', async () => ({ ok: true }));
 
@@ -23,7 +23,7 @@ describe('Normalizador de erros', () => {
   });
 
   it('bodyLimit excedido vira 400 INVALID_REQUEST', async () => {
-    const app = Fastify({ bodyLimit: 32 });
+    const app = criarHttpApp({ bodyLimit: 32 });
     installErrorHandler(app);
     app.post('/rota', async () => ({ ok: true }));
 
@@ -42,7 +42,7 @@ describe('Normalizador de erros', () => {
 
   it('erro desconhecido não expõe nem registra mensagem bruta', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const app = Fastify();
+    const app = criarHttpApp();
     installErrorHandler(app);
     app.get('/falha', async () => {
       throw new Error('senha=segredo-local');

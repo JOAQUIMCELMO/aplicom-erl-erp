@@ -1,77 +1,52 @@
+import { DEPENDENCIAS_MANIFESTADAS } from './manifestos/dependencias.js';
+import { MANIFESTOS_APLICACOES } from './manifestos/aplicacoes/indice.js';
+import type {
+  AplicativoOficial,
+  CategoriaAplicativo,
+  DependenciaAplicativo,
+  TipoDependencia,
+} from './manifestos/tipos.js';
+
+export type {
+  AplicativoOficial,
+  CategoriaAplicativo,
+  DependenciaAplicativo,
+  TipoDependencia,
+};
+
 /**
  * Classificação universal das aplicações oficiais. A base conhece os códigos,
  * nomes e relações funcionais, mas não importa backend nem frontend de app (D11).
  * A seta de dependência é sempre: aplicação filha → 6 Base (incluindo a AIDIA);
  * a AIDIA é a 6ª Base, de governança de IA, e não depende de aplicação filha.
+ *
+ * Catálogo derivado dos manifestos de aplicação (MA) em
+ * `src/motor/manifestos/aplicacoes/`; o validador único de extensão confere a
+ * equivalência com OpenAPI, seed, banco e repositório.
  */
-export type CategoriaAplicativo =
-  | 'gestao_empresarial'
-  | 'gestao_comercial'
-  | 'gestao_especializada'
-  | 'comercio_eletronico'
-  | 'logistica'
-  | 'servicos_classix'
-  | 'inteligencia_artificial'
-  | 'relacionamento_cliente'
-  | 'saude';
-
-export interface AplicativoOficial {
-  codigo: string;
-  nomeOficial: string;
-  categoria: CategoriaAplicativo;
-  repositorio: string;
-}
-
-export const APLICATIVOS_OFICIAIS: readonly AplicativoOficial[] = [
-  { codigo: 'APLICOM_IAVENDAI', nomeOficial: 'APLICOM IAVENDAI', categoria: 'gestao_empresarial', repositorio: 'iavendai' },
-  { codigo: 'APLICOM_RCAFACIL', nomeOficial: 'APLICOM RCAFácil', categoria: 'gestao_comercial', repositorio: 'rcafacil' },
-  { codigo: 'APLICOM_OFICINA', nomeOficial: 'APLICOM OFICINA', categoria: 'gestao_especializada', repositorio: 'oficina' },
-  { codigo: 'WEBNETSHOP', nomeOficial: 'WEBNETSHOP', categoria: 'comercio_eletronico', repositorio: 'webnetshop' },
-  { codigo: 'APLICOM_ENTREGAS', nomeOficial: 'APLICOM ENTREGAS', categoria: 'logistica', repositorio: 'entregas' },
-  { codigo: 'APLICOM_CLASSIXMAIL', nomeOficial: 'APLICOM CLASSIXMAIL', categoria: 'servicos_classix', repositorio: 'classixmail' },
-  { codigo: 'APLICOM_CLASSIXPAY', nomeOficial: 'APLICOM CLASSIXPAY', categoria: 'servicos_classix', repositorio: 'classixpay' },
-  { codigo: 'APLICOM_CLASSIXPRESTO', nomeOficial: 'APLICOM CLASSIXPRESTO', categoria: 'servicos_classix', repositorio: 'classixpresto' },
-  { codigo: 'APLICOM_CLASSIXQUESTY', nomeOficial: 'APLICOM CLASSIXQUESTY', categoria: 'servicos_classix', repositorio: 'classixquesty' },
-  { codigo: 'APLICOM_ERLY', nomeOficial: 'APLICOM ERLy', categoria: 'inteligencia_artificial', repositorio: 'erly' },
-  { codigo: 'APLICOM_CONVENS', nomeOficial: 'APLICOM CONVENS', categoria: 'relacionamento_cliente', repositorio: 'convens' },
-  { codigo: 'APLICOM_CLINIC', nomeOficial: 'APLICOM CLINIC', categoria: 'saude', repositorio: 'Clinic' },
-] as const;
-
-export type TipoDependencia = 'requisito' | 'capacidade' | 'dominio';
-
-export interface DependenciaAplicativo {
-  origem: string;
-  destino: string;
-  tipo: TipoDependencia;
-  via: 'core' | 'metadado';
-  descricao: string;
-}
+export const APLICATIVOS_OFICIAIS: readonly AplicativoOficial[] = MANIFESTOS_APLICACOES.map(
+  (manifesto) => ({
+    codigo: manifesto.codigo,
+    nomeOficial: manifesto.nomeOficial,
+    categoria: manifesto.categoria,
+    repositorio: manifesto.repositorio,
+  }),
+);
 
 /**
  * Dependências app → app são classificadas como metadado. Nenhum aplicativo
  * importa código de outro: a integração acontece por capacidade do Core ou por
  * referência declarativa na base.
  */
-export const DEPENDENCIAS_APLICATIVOS: readonly DependenciaAplicativo[] = [
-  { origem: 'APLICOM_CLASSIXPRESTO', destino: 'APLICOM_IAVENDAI', tipo: 'requisito', via: 'metadado', descricao: 'lote contábil para o ERP do mesmo tenant' },
-  { origem: 'APLICOM_RCAFACIL', destino: 'APLICOM_CLASSIXQUESTY', tipo: 'capacidade', via: 'core', descricao: 'pesquisa de satisfação pós-venda' },
-  { origem: 'WEBNETSHOP', destino: 'APLICOM_CLASSIXPAY', tipo: 'capacidade', via: 'core', descricao: 'cobrança e estorno no checkout' },
-  { origem: 'WEBNETSHOP', destino: 'APLICOM_ENTREGAS', tipo: 'capacidade', via: 'core', descricao: 'cotação de frete e pedido de entrega' },
-  { origem: 'APLICOM_CLASSIXPRESTO', destino: 'APLICOM_CLASSIXPAY', tipo: 'capacidade', via: 'core', descricao: 'reembolso aprovado' },
-  { origem: 'APLICOM_IAVENDAI', destino: 'APLICOM_CLASSIXPAY', tipo: 'capacidade', via: 'core', descricao: 'recebimentos conciliados' },
-  { origem: 'APLICOM_OFICINA', destino: 'APLICOM_IAVENDAI', tipo: 'dominio', via: 'metadado', descricao: 'estoque de peças, centro de custo e faturamento' },
-  { origem: 'APLICOM_CLASSIXPAY', destino: 'WEBNETSHOP', tipo: 'dominio', via: 'metadado', descricao: 'pedido relacionado na conciliação' },
-  { origem: 'APLICOM_CLASSIXPAY', destino: 'APLICOM_IAVENDAI', tipo: 'dominio', via: 'metadado', descricao: 'conciliação contábil' },
-  { origem: 'APLICOM_ERLY', destino: 'APLICOM_AIDIA', tipo: 'dominio', via: 'metadado', descricao: 'plano e cota da AIDIA como metadado que governa o consumo de IA' },
-  { origem: 'APLICOM_CONVENS', destino: 'APLICOM_RCAFACIL', tipo: 'dominio', via: 'metadado', descricao: 'contatos do CRM ligados às oportunidades do representante' },
-  { origem: 'APLICOM_CONVENS', destino: 'APLICOM_CLASSIXPAY', tipo: 'capacidade', via: 'core', descricao: 'cobrança de pedidos da conversa' },
-  { origem: 'WEBNETSHOP', destino: 'APLICOM_CONVENS', tipo: 'capacidade', via: 'core', descricao: 'atendimento e compra via conversa' },
-] as const;
+export const DEPENDENCIAS_APLICATIVOS: readonly DependenciaAplicativo[] =
+  DEPENDENCIAS_MANIFESTADAS;
 
 /** Alias mantido apenas para registros e tokens emitidos antes do rename. */
-export const ALIASES_APLICATIVOS: Readonly<Record<string, string>> = {
-  APLICOM_RCA: 'APLICOM_RCAFACIL',
-} as const;
+export const ALIASES_APLICATIVOS: Readonly<Record<string, string>> = Object.fromEntries(
+  MANIFESTOS_APLICACOES.flatMap((manifesto) =>
+    (manifesto.aliases ?? []).map((alias) => [alias, manifesto.codigo] as const),
+  ),
+);
 
 export function codigoCanonicoAplicativo(codigo: string): string {
   return ALIASES_APLICATIVOS[codigo] ?? codigo;

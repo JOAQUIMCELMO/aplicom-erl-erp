@@ -21,15 +21,15 @@ Hierarquia canônica: 6 Base (aplicom, aplicom-core, aplicom-back, aplicom-visio
 | # | Nome oficial | Código | Diretório | Banco | Role | Contrato |
 |---|---|---|---|---|---|---|
 | 1 | APLICOM RCAFácil | `APLICOM_RCAFACIL` | `rcafacil/` | `aplicom_rca` | `rca_app` | conferir `SPEC.md` |
-| 2 | APLICOM CLASSIXMAIL | `APLICOM_CLASSIXMAIL` | `classixmail/` | `aplicom_classixmail` | `classixmail_app` | conferir `SPEC.md` |
-| 3 | APLICOM CLASSIXPAY | `APLICOM_CLASSIXPAY` | `classixpay/` | `aplicom_classixpay` | `classixpay_app` | conferir `SPEC.md` |
+| 2 | ERLMail | `ERLMAIL` | `erlmail/` | `aplicom_erlmail` | `erlmail_app` | conferir `SPEC.md` |
+| 3 | ERLPay | `ERLPAY` | `erlpay/` | `aplicom_erlpay` | `erlpay_app` | conferir `SPEC.md` |
 | 4 | APLICOM CONVENS | `APLICOM_CONVENS` | `convens/` | `aplicom_convens` | `convens_app` | conferir `SPEC.md` |
-| 5 | APLICOM CLASSIXQUESTY | `APLICOM_CLASSIXQUESTY` | `classixquesty/` | `aplicom_classixquesty` | `classixquesty_app` | conferir `SPEC.md` |
-| 6 | APLICOM CLASSIXPRESTO | `APLICOM_CLASSIXPRESTO` | `classixpresto/` | `aplicom_classixpresto` | `classixpresto_app` | conferir `SPEC.md` |
+| 5 | ERLQuesty | `ERLQUESTY` | `erlquesty/` | `aplicom_erlquesty` | `erlquesty_app` | conferir `SPEC.md` |
+| 6 | ERLPresto | `ERLPRESTO` | `erlpresto/` | `aplicom_erlpresto` | `erlpresto_app` | conferir `SPEC.md` |
 | 7 | APLICOM OFICINA | `APLICOM_OFICINA` | `oficina/` | `aplicom_oficina` | `oficina_app` | conferir `SPEC.md` |
 | 8 | APLICOM IAVENDAI | `APLICOM_IAVENDAI` | `iavendai/` | `aplicom_iavendai` | `iavendai_app` | conferir `SPEC.md` |
 | 9 | WEBNETSHOP | `WEBNETSHOP` | `webnetshop/` | `aplicom_webnetshop` | `webnetshop_app` | conferir `SPEC.md` |
-| 10 | APLICOM ENTREGAS | `APLICOM_ENTREGAS` | `entregas/` | `aplicom_entregas` | `entregas_app` | `/api/v1/entregas` |
+| 10 | ERLog | `ERLOG` | `erlog/` | `aplicom_erlog` | `erlog_app` | `/api/v1/erlog` |
 | 11 | APLICOM ERLy | `APLICOM_ERLY` | `erly/` | `aplicom_erly` | `erly_app` | `/api/v1/erly` |
 | 12 | APLICOM CLINIC | `APLICOM_CLINIC` | `Clinic/` | `aplicom_clinic` | `clinic_app` | `/api/v1/clinic` |
 
@@ -42,7 +42,7 @@ Os 11 apps implementados usam `npm run validar` no frontend (17 regras `APLICOM_
 
 - **RCA** → APLICOM RCAFácil. Aliases aceitos: `APLICOM_RCA`, `rca/`, `aplicom_rca`, role `rca_app`, `rca_schema_migrations`, credencial `rca.empresa-a`.
 - **WEBNETSHOP** não usa prefixo `APLICOM` no nome oficial. Credencial `webnetshop.empresa-a`.
-- **ENTREGAS** usa `entregas_schema_migrations` e credencial `entregas.empresa-a`.
+- **ERLog** usa `erlog_schema_migrations` e credencial `erlog.empresa-a`.
 - **AIDIA** usa credencial de máquina `aidia.empresa-a`, tabela `aidia_schema_migrations` e role sem `BYPASSRLS`.
 - **ERLy** mantém `ERLy` como nome oficial; o código interno é `APLICOM_ERLY`.
 - RCAFácil não tem backend separado: backend e frontend são o mesmo aplicativo.

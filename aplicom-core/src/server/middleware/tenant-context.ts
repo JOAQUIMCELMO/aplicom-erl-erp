@@ -1,13 +1,13 @@
-import type { FastifyRequest } from 'fastify';
+import type { HttpRequest } from '../http.js';
 import { codigoCanonicoAplicativo } from '@aplicom/base';
 import { AppError } from '../../shared/errors.js';
 
-export function tenantIdFrom(request: FastifyRequest): string {
+export function tenantIdFrom(request: HttpRequest): string {
   if (!request.auth) throw new AppError('UNAUTHORIZED');
   return request.auth.tenantId;
 }
 
-export function appIdFrom(request: FastifyRequest): string {
+export function appIdFrom(request: HttpRequest): string {
   if (!request.auth) throw new AppError('UNAUTHORIZED');
   return request.auth.appId;
 }
@@ -15,7 +15,7 @@ export function appIdFrom(request: FastifyRequest): string {
 /** D2: tenant e aplicativo vêm do token; divergência no corpo é 403. */
 export function assertClaimsMatch(
   body: { tenant_id?: string; application_id?: string },
-  request: FastifyRequest,
+  request: HttpRequest,
 ): void {
   if (!request.auth) throw new AppError('UNAUTHORIZED');
 

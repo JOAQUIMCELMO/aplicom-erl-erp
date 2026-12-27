@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { sql } from 'drizzle-orm';
-import type { FastifyRequest } from 'fastify';
+import type { HttpRequest } from '../../server/http.js';
 import { adminDb } from '../../db/client.js';
 import { authRateLimits } from '../../db/schema.js';
 import { AppError } from '../../shared/errors.js';
@@ -16,7 +16,7 @@ export type BucketRateLimit = keyof typeof LIMITES;
 
 /** IP e dados de identificação são transformados em hash antes de persistir. */
 export function identificadorRateLimit(
-  request: FastifyRequest,
+  request: HttpRequest,
   ...partes: string[]
 ): string {
   return createHash('sha256')

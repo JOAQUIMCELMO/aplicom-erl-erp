@@ -31,7 +31,7 @@ tipo(escopo): descrição no imperativo, minúscula
 ```
 
 `tipo`: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`.
-`escopo`: nome do app (`rcafacil`, `classixpay`, `aplicom`), de componente da Base (`core`, `vision`,
+`escopo`: nome do app (`rcafacil`, `erlpay`, `aplicom`), de componente da Base (`core`, `vision`,
 `fiscaly`, `back`, `aidia`, `base`) ou da área (`skills`, `protocolo`).
 
 ## 3. Antes de enviar

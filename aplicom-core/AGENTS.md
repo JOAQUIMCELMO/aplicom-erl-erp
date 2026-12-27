@@ -2,7 +2,7 @@
 
 ## 1. Papel do pacote
 Motor central (funções): identidade, PDP, catálogo, conectores, execução e auditoria.
-Serviço HTTP Fastify; guarda segredos e é a única fronteira de execução de capacidade.
+Serviço HTTP sobre o `node:http` nativo (sem framework externo); guarda segredos e é a única fronteira de execução de capacidade.
 
 ## 2. Fronteira
 - Entra: API do Core, schema/migrações Drizzle, autenticação/JWKS, PDP, catálogo, execução/idempotência/outbox, conectores e auditoria.

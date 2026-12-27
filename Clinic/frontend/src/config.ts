@@ -25,6 +25,6 @@ export function lerConfig(
 ): Configuracao {
   return {
     coreUrl: urlPublica(ambiente.VITE_APLICOM_CORE_URL, 'http://127.0.0.1:3000'),
-    clinicUrl: urlPublica(ambiente.VITE_CLINIC_API_URL, 'http://127.0.0.1:3011'),
+    clinicUrl: urlPublica(ambiente.VITE_CLINIC_API_URL, 'http://127.0.0.1:3013'),
   };
 }

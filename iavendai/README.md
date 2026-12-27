@@ -25,7 +25,7 @@ acessado diretamente e nenhuma credencial existe no navegador.
 - Inventário por item e local com movimentações append-only, saldo sob
   `FOR UPDATE` e proibição de saldo negativo.
 - Linhas de extrato registradas explicitamente no backend e conciliação com
-  divergência para revisão humana. O vínculo com CLASSIXPAY é apenas
+  divergência para revisão humana. O vínculo com ERLPay é apenas
   metadado/capacidade via Core, sem importar código de outro aplicativo.
 - Períodos com data de corte que bloqueia lançamento retroativo; balanço, DRE e
   fluxo de caixa derivados somente dos lançamentos do tenant.

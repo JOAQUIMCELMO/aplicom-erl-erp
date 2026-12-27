@@ -434,7 +434,7 @@ export function seletorVisual(preferencia?: PreferenciaVisual): string {
 }
 
 export interface LoginOpcoes {
-  /** Nome exibido no cabeçalho e no rodapé (ex.: APLICOM CLASSIXMAIL). */
+  /** Nome exibido no cabeçalho e no rodapé (ex.: ERLMail). */
   titulo: string;
   /** Campos já montados com `campo()`, na ordem desejada. */
   campos: string;

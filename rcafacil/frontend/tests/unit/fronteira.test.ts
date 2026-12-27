@@ -49,10 +49,10 @@ describe('fronteira arquitetural', () => {
 
   it('APLICOM Vision não contém código de API, tenant ou autenticação', () => {
     // regras.ts contém metadados das regras proibidas como dados; não é código de integração.
-    const arquivosClassix = arquivos(resolver('../../../../aplicom-vision/src'), '.ts')
+    const arquivosVision = arquivos(resolver('../../../../aplicom-vision/src'), '.ts')
       .filter((caminho) => !caminho.endsWith('regras.ts'));
-    expect(arquivosClassix.length).toBeGreaterThan(0);
-    for (const arquivo of arquivosClassix) {
+    expect(arquivosVision.length).toBeGreaterThan(0);
+    for (const arquivo of arquivosVision) {
       const conteudo = readFileSync(arquivo, 'utf8');
       expect(conteudo, arquivo).not.toMatch(
         /fetch\(|tenantId|Authorization|client_secret|\/api\/v1|from 'pg'/,

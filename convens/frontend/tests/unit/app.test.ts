@@ -355,8 +355,8 @@ describe('aplicação no navegador', () => {
     navegar(root, 'integracoes');
     await vi.waitFor(() => expect(root.textContent).toContain('Dependências declaradas'));
     expect(root.textContent).toContain('RCAFácil');
-    expect(root.textContent).not.toContain('CLASSIXMAIL');
-    expect(root.textContent).toContain('CLASSIXPAY');
+    expect(root.textContent).not.toContain('ERLMail');
+    expect(root.textContent).toContain('ERLPay');
     expect(root.textContent).not.toMatch(/apiToken|clientSecret|whatsappToken|providerKey/i);
   });
 

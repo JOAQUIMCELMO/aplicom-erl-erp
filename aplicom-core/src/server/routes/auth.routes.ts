@@ -1,6 +1,6 @@
 import { codigoCanonicoAplicativo } from '@aplicom/base';
 import { and, eq, isNull } from 'drizzle-orm';
-import type { FastifyInstance } from 'fastify';
+import type { HttpApp } from '../http.js';
 import { z } from 'zod';
 import { adminDb } from '../../db/client.js';
 import { tenantDb } from '../../db/tenant-transaction.js';
@@ -31,7 +31,7 @@ const loginSchema = z.object({
   mfa_code: z.string().length(6).optional(),
 });
 
-export async function authRoutes(app: FastifyInstance): Promise<void> {
+export async function authRoutes(app: HttpApp): Promise<void> {
   /** D2: credencial por aplicativo + empresa; tenant_id vem do token. */
   app.post('/api/v1/auth/token', async (request, reply) => {
     const body = tokenSchema.parse(request.body);

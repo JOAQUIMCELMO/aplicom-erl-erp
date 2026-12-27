@@ -20,12 +20,28 @@ como metadado (código, nome oficial e dependências funcionais).
 | Motor | `src/motor/politica.ts` | Decisão final das duas camadas: AND, divergência nega e registra |
 | Motor | `src/motor/execucao.ts` | Idempotência SHA-256, Ajv, timeout, versão publicada, outbox |
 | Motor | `src/motor/auditoria.ts` | Redação de segredos e retenção de cinco anos |
-| Motor | `src/motor/capacidades.ts` | Catálogo universal; `email.send` e `email.inbox_sync` executáveis no catálogo; demais `a_homologar` |
-| Motor | `src/motor/aplicativos.ts` | 12 aplicações filhas oficiais e dependências declaradas como metadado |
+| Motor | `src/motor/capacidades.ts` | Catálogo universal derivado dos manifestos MF; `email.send` e `email.inbox_sync` executáveis no catálogo; demais `a_homologar` |
+| Motor | `src/motor/aplicativos.ts` | 12 aplicações filhas oficiais e dependências declaradas como metadado, derivadas dos manifestos MA |
 | Motor | `src/motor/base.ts` | Catálogo das 6 Base do ecossistema, incluindo a governança de IA (AIDIA) |
-| Motor | `src/motor/perfis.ts` | Fatias da base consumidas por cada app, particularidades isoladas e perfil da Base AIDIA |
+| Motor | `src/motor/perfis.ts` | Fatias da base consumidas por cada app, particularidades isoladas e perfil da Base AIDIA, derivados dos manifestos MA |
 | Motor | `src/motor/regras.ts` | Registro normativo `UM-001` a `UM-024` |
+| Manifestos | `src/motor/manifestos/` | MA (aplicação), MF (ferramenta/capacidade) e ME (evento) declarativos, sem segredo; `email.version_probe` é ferramenta de universo `teste`, fora do catálogo universal |
+| Extensão | `src/extensoes/` | Validador único de extensão: regras puras dos manifestos, derivados e drift contra config, rotas, env, seed, SQL de publicação, OpenAPI, papéis, eventos, fronteiras e kit |
+| Kit | `kit/` | Molde canônico de aplicação filha: backend próprio com `NOBYPASSRLS` e RLS forçada, outbox de e-mail, testes de fronteira/contrato/fail-closed e MA modelo |
+| CLI | `bin/validar-extensao.js`, `bin/verificar-kernel-http.js` | Validação do repositório e hash das 14 cópias de `src/server/http.ts` |
 | API | `openapi/applicom-core.v2.yaml` | Cópia canônica do contrato HTTP do Core |
+
+## Manifestos e validador único de extensão
+
+Os catálogos públicos de aplicativos, perfis e capacidades são derivados dos
+manifestos declarativos MA/MF/ME (`src/motor/manifestos/`). O validador único
+(`src/extensoes/`, também exposto em `@aplicom/base/extensoes`) reprova
+divergências entre manifesto e repositório e falha fechado em `a_homologar`,
+import cruzado, segredo em manifesto/frontend/log, `BYPASSRLS` fora do operador
+do Core e endpoint/SDK de provedor na AIDIA. O kit em `kit/` é um molde: não
+altera as aplicações existentes e exige homologação antes de publicar nova
+capacidade. O kernel HTTP é único e compartilhado por 14 cópias conferidas por
+SHA-256 e contagem de linhas (`bin/verificar-kernel-http.js`).
 
 ## 6 Base
 
@@ -69,7 +85,13 @@ npm install
 npm run build
 npm test
 npm run typecheck
+npm run validar:extensao
+npm run verificar:kernel-http
 ```
+
+`validar:extensao` e `verificar:kernel-http` exigem `dist` atualizado
+(`npm run build`). O validador aceita a raiz do monorepo como argumento:
+`node bin/validar-extensao.js <raiz>`.
 
 ## Fronteira
 

@@ -114,8 +114,8 @@ describe('renderização com APLICOM Vision', () => {
     expect(tela).toContain('email.send');
     expect(tela).toContain('Conciliação e revisão');
     expect(tela).toContain('data-action="gerar-relatorios"');
-    expect(tela).toContain('CLASSIXPRESTO');
-    expect(tela).toContain('CLASSIXPAY');
+    expect(tela).toContain('ERLPresto');
+    expect(tela).toContain('ERLPay');
     expect(tela).toContain('data-action="tentar-cobranca"');
   });
 

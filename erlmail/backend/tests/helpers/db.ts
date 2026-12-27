@@ -1,0 +1,18 @@
+import { Pool } from 'pg';
+
+export async function resetErlmailDb(): Promise<void> {
+  const url = process.env.ERLMAIL_DATABASE_ADMIN_URL;
+  if (!url) throw new Error('ERLMAIL_DATABASE_ADMIN_URL não configurado.');
+  const pool = new Pool({ connectionString: url, max: 1 });
+  try {
+    await pool.query(`
+      TRUNCATE TABLE
+        attachments, message_annotations, archived_messages,
+        classifications, email_accounts,
+        visual_preferences
+      RESTART IDENTITY CASCADE
+    `);
+  } finally {
+    await pool.end();
+  }
+}

@@ -1,18 +1,16 @@
-import type { FastifyInstance } from 'fastify';
+import type { HttpApp } from '../http.js';
 import { ZodError } from 'zod';
 import type { ErrorResponse } from '@aplicom/base';
 import { AppError, isAppError } from '../../shared/errors.js';
 
 /**
- * Erros do Fastify (content-type, bodyLimit etc.) são falhas do chamador:
- * nunca devem vazar como 500. Qualquer 4xx de biblioteca segue o mesmo caminho.
+ * Erros de entrada do servidor HTTP (content-type, bodyLimit etc.) são falhas
+ * do chamador: nunca devem vazar como 500. Qualquer 4xx do transporte segue o
+ * mesmo caminho.
  */
 function ehErroDoCliente(error: unknown): boolean {
   if (typeof error !== 'object' || error === null) return false;
-  const candidato = error as { code?: unknown; statusCode?: unknown };
-  if (typeof candidato.code === 'string' && candidato.code.startsWith('FST_')) {
-    return true;
-  }
+  const candidato = error as { statusCode?: unknown };
   return (
     typeof candidato.statusCode === 'number'
     && candidato.statusCode >= 400
@@ -24,7 +22,7 @@ function ehErroDoCliente(error: unknown): boolean {
  * Nenhuma mensagem de fornecedor, stack, URL ou chave sai daqui — nem no log.
  * O trace_id viaja com a resposta para auditoria sem expor detalhes internos.
  */
-export function installErrorHandler(app: FastifyInstance): void {
+export function installErrorHandler(app: HttpApp): void {
   app.setErrorHandler((error, request, reply) => {
     let appError: AppError;
 
@@ -36,8 +34,6 @@ export function installErrorHandler(app: FastifyInstance): void {
           campos: error.issues.map((issue) => issue.path.join('.')),
         },
       });
-    } else if ((error as { validation?: unknown }).validation) {
-      appError = new AppError('INVALID_REQUEST');
     } else if (ehErroDoCliente(error)) {
       appError = new AppError('INVALID_REQUEST');
     } else {

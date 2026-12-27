@@ -5,12 +5,12 @@ Este guia cobre instalação, banco, migrações, testes e subida da API em uma 
 `D:\Aplicom\APLICOM ERL`.
 
 > **Estado em 27/11/2026:** rename para APLICOM RCAFácil e fatias verticais do
-> CLASSIXMAIL, CLASSIXPAY, CONVENS, CLASSIXQUESTY, CLASSIXPRESTO, OFICINA, IAVENDAI,
-> WEBNETSHOP e APLICOM ENTREGAS validadas em toda a cadeia — base 20/20, Back 6/6,
-> Vision 9/9, Core 84/84 (36 E2E), RCAFácil 10/10 e 30/30, CLASSIXMAIL 9/9 e 35/35,
-> CLASSIXPAY 13/13 e 43/43, CONVENS 10/10 e 43/43, CLASSIXQUESTY 10/10 e 43/43,
-> CLASSIXPRESTO 10/10 e 44/44, OFICINA 12/12 e 39/39, IAVENDAI 12/12 e 47/47,
-> WEBNETSHOP 12/12 e 47/47 e APLICOM ENTREGAS 12/12 e 47/47, com PostgreSQL 17
+> ERLMail, ERLPay, CONVENS, ERLQuesty, ERLPresto, OFICINA, IAVENDAI,
+> WEBNETSHOP e ERLog validadas em toda a cadeia — base 20/20, Back 6/6,
+> Vision 9/9, Core 84/84 (36 E2E), RCAFácil 10/10 e 30/30, ERLMail 9/9 e 35/35,
+> ERLPay 13/13 e 43/43, CONVENS 10/10 e 43/43, ERLQuesty 10/10 e 43/43,
+> ERLPresto 10/10 e 44/44, OFICINA 12/12 e 39/39, IAVENDAI 12/12 e 47/47,
+> WEBNETSHOP 12/12 e 47/47 e ERLog 12/12 e 47/47, com PostgreSQL 17
 > isolado na porta 55432. Builds, typechecks e validadores aprovados
 > (80 etapas, 0 falhas); as duas cópias do OpenAPI permanecem idênticas. O
 > `npm` global permanece corrompido nesta máquina; foi usado um npm portátil 10.9.2
@@ -35,9 +35,9 @@ Este guia cobre instalação, banco, migrações, testes e subida da API em uma 
 | `aplicom-back/` | APLICOM Back (Base): padrão `APLICOM_DADOS_V1`, RLS e validador de migrações. Não é pré-requisito de execução do Core. |
 | `aplicom-aidia/` | APLICOM AIDIA (Base): governança de IA, planos, cotas, avaliação e controle de consumo. Não guarda segredo de provedor nem executa capacidade. |
 
-As aplicações filhas ficam fora da Base: `classixmail`, `classixpay`,
-`classixpresto`, `classixquesty`, `oficina`, `rcafacil`, `webnetshop`,
-`entregas`, `erly` (agente principal), `iavendai`, `convens` e `Clinic`.
+As aplicações filhas ficam fora da Base: `erlmail`, `erlpay`,
+`erlpresto`, `erlquesty`, `oficina`, `rcafacil`, `webnetshop`,
+`erlog`, `erly` (agente principal), `iavendai`, `convens` e `Clinic`.
 Todas são filhas; não existe categoria "orquestrador". A AIDIA é a 6ª Base:
 não guarda segredo, não escolhe provedor e não executa capacidade. ERLy é o
 agente principal; os demais apps consomem só a fatia conversacional como
@@ -221,8 +221,8 @@ curl http://127.0.0.1:3000/.well-known/jwks.json
 ```
 
 Somente no **banco de teste** (após a suíte popular o seed) é possível pedir token com
-`client_id=rcafacil.empresa-a`, `classixmail.empresa-a`, `classixpay.empresa-a`,
-`convens.empresa-a`, `classixquesty.empresa-a` ou `classixpresto.empresa-a`, com
+`client_id=rcafacil.empresa-a`, `erlmail.empresa-a`, `erlpay.empresa-a`,
+`convens.empresa-a`, `erlquesty.empresa-a` ou `erlpresto.empresa-a`, com
 `client_secret=segredo-teste`, em `POST /api/v1/auth/token`.
 Em produção, tenants, apps, credenciais e catálogo são provisionados pela Admin ERL com a
 role administrativa; credenciais de teste não devem existir.
@@ -348,13 +348,13 @@ CSS do padrão importados por `main.ts`, resolve `visual.*`, `layout.*`,
 `shellRegions.*` e `densities.*` dentro das interpolações e compara com o catálogo
 publicado. Lista vazia continua sendo ausência de observação, nunca aprovação.
 
-Resultado obtido: APLICOM Vision 9/9, frontends do RCAFácil 30/30, do CLASSIXMAIL
-35/35, do CLASSIXPAY 43/43, do CONVENS 43/43, do CLASSIXQUESTY 43/43, do
-CLASSIXPRESTO 44/44, da OFICINA 39/39, do IAVENDAI 47/47, da WEBNETSHOP 47/47 e
-da APLICOM ENTREGAS 47/47, `typecheck`/`build` aprovados e `npm run validar` com
+Resultado obtido: APLICOM Vision 9/9, frontends do RCAFácil 30/30, do ERLMail
+35/35, do ERLPay 43/43, do CONVENS 43/43, do ERLQuesty 43/43, do
+ERLPresto 44/44, da OFICINA 39/39, do IAVENDAI 47/47, da WEBNETSHOP 47/47 e
+do ERLog 47/47, `typecheck`/`build` aprovados e `npm run validar` com
 **0 violações e 0 não verificáveis** nos dez frontends da linha de base. O Core permanece 84/84, os
-backends do RCAFácil, CLASSIXMAIL, CLASSIXPAY, CONVENS, CLASSIXQUESTY,
-CLASSIXPRESTO, OFICINA, IAVENDAI, WEBNETSHOP e APLICOM ENTREGAS ficaram 10/10,
+backends do RCAFácil, ERLMail, ERLPay, CONVENS, ERLQuesty,
+ERLPresto, OFICINA, IAVENDAI, WEBNETSHOP e ERLog ficaram 10/10,
 9/9, 13/13, 10/10, 10/10, 10/10, 12/12, 12/12, 12/12 e 12/12, e as duas cópias
 do OpenAPI mantêm o mesmo hash SHA-256. A base APLICOM ficou 20/20.
 
@@ -365,14 +365,14 @@ cd 'D:\Aplicom\APLICOM ERL\aplicom-back'
 npm test                                  # 6 testes, sem dependências externas
 npm run validar                           # valida o modelo publicado em padrao/
 node bin/validar.js ..\rcafacil\backend\drizzle
-node bin/validar.js ..\classixmail\backend\drizzle
-node bin/validar.js ..\classixpay\backend\drizzle
+node bin/validar.js ..\erlmail\backend\drizzle
+node bin/validar.js ..\erlpay\backend\drizzle
 node bin/validar.js ..\convens\backend\drizzle
-node bin/validar.js ..\classixquesty\backend\drizzle
-node bin/validar.js ..\classixpresto\backend\drizzle
+node bin/validar.js ..\erlquesty\backend\drizzle
+node bin/validar.js ..\erlpresto\backend\drizzle
 node bin/validar.js ..\iavendai\backend\drizzle
 node bin/validar.js ..\webnetshop\backend\drizzle
-node bin/validar.js ..\entregas\backend\drizzle
+node bin/validar.js ..\erlog\backend\drizzle
 node bin/validar.js ..\aplicom-core\drizzle
 ```
 
@@ -380,9 +380,9 @@ O padrão `APLICOM_DADOS_V1` publica 12 regras em `padrao/padrao.json` e um mode
 executável em `padrao/modelo.tabela.v1.sql`. Tabelas globais do catálogo (sem
 `tenant_id`) são distintas das tabelas sob RLS; `timestamp with time zone` é
 aceito como equivalente a `timestamptz`. O validador aprovou o modelo e as
-migrações do Core, do RCAFácil, do CLASSIXMAIL, do CLASSIXPAY, do CONVENS, do
-CLASSIXQUESTY, do CLASSIXPRESTO, da OFICINA, do IAVENDAI, da WEBNETSHOP e da
-APLICOM ENTREGAS sem violações; tabelas append-only sem `updated_at` geram apenas
+migrações do Core, do RCAFácil, do ERLMail, do ERLPay, do CONVENS, do
+ERLQuesty, do ERLPresto, da OFICINA, do IAVENDAI, da WEBNETSHOP e da
+ERLog sem violações; tabelas append-only sem `updated_at` geram apenas
 recomendação. Diretório sem SQL é marcado como não verificável, nunca como
 aprovado. O Back não cria tabelas de domínio dos aplicativos:
 cada app mantém seu segundo backend e banco próprio.
@@ -402,25 +402,25 @@ npm run validar                           # node bin/validar.js
 Resultado esperado (VERIFICADO em 2026-12-15): `npm test` => 28/28; `npm run validar`
 => catálogo íntegro. O Fiscaly não participa da execução HTTP do Core.
 
-## 14. APLICOM CLASSIXMAIL — backend e frontend
+## 14. ERLMail — backend e frontend
 
-Segunda fatia vertical. Banco `aplicom_classixmail`, role `classixmail_app` sem
-`BYPASSRLS`, tabela de controle `classixmail_schema_migrations` e credencial de
-máquina `classixmail.empresa-a` registrada no seed de teste do Core. Nenhuma tabela
+Segunda fatia vertical. Banco `aplicom_erlmail`, role `erlmail_app` sem
+`BYPASSRLS`, tabela de controle `erlmail_schema_migrations` e credencial de
+máquina `erlmail.empresa-a` registrada no seed de teste do Core. Nenhuma tabela
 do app vive no banco do Core e nenhuma credencial de provedor aparece no navegador.
 
 ```powershell
-psql -h 127.0.0.1 -p 55432 -U postgres -c 'CREATE DATABASE aplicom_classixmail;'
+psql -h 127.0.0.1 -p 55432 -U postgres -c 'CREATE DATABASE aplicom_erlmail;'
 
-cd 'D:\Aplicom\APLICOM ERL\classixmail\backend'
+cd 'D:\Aplicom\APLICOM ERL\erlmail\backend'
 npm install
 
 $env:APP_ENV = 'development'
-$env:CLASSIXMAIL_DATABASE_URL = 'postgres://classixmail_app:dev@127.0.0.1:55432/aplicom_classixmail'
-$env:CLASSIXMAIL_DATABASE_ADMIN_URL = 'postgres://postgres@127.0.0.1:55432/aplicom_classixmail'
-$env:CLASSIXMAIL_BOOTSTRAP_URL = 'postgres://postgres@127.0.0.1:55432/aplicom_classixmail'
+$env:ERLMAIL_DATABASE_URL = 'postgres://erlmail_app:dev@127.0.0.1:55432/aplicom_erlmail'
+$env:ERLMAIL_DATABASE_ADMIN_URL = 'postgres://postgres@127.0.0.1:55432/aplicom_erlmail'
+$env:ERLMAIL_BOOTSTRAP_URL = 'postgres://postgres@127.0.0.1:55432/aplicom_erlmail'
 $env:APLICOM_CORE_URL = 'http://127.0.0.1:3000'
-$env:APLICOM_CLIENT_ID = 'classixmail.empresa-a'
+$env:APLICOM_CLIENT_ID = 'erlmail.empresa-a'
 $env:APLICOM_CLIENT_SECRET = 'segredo-teste'
 
 npm run db:bootstrap
@@ -431,7 +431,7 @@ npm test
 
 A suíte do backend sobe o Core real na porta 55437 e aponta `APLICOM_CORE_URL`
 para ela em `tests/setup.ts`. O seed do Core registra o app, o vínculo com os dois
-tenants e a credencial de máquina `classixmail.empresa-a`. O CLASSIXMAIL **não
+tenants e a credencial de máquina `erlmail.empresa-a`. O ERLMail **não
 envia e não recebe e-mail para o usuário**: não há permissão, `appCapability` nem
 quota de `email.send`; a credencial executa `email.inbox_sync` pela rota
 `/api/v1/services/execute`. As rotas do arquivador validam o JWT pelo JWKS do
@@ -440,10 +440,10 @@ autenticada e só o dono sincroniza; enquanto a capacidade não for publicada, o
 Core responde `403 CAPABILITY_NOT_PUBLISHED` e nada é gravado.
 
 ```powershell
-cd 'D:\Aplicom\APLICOM ERL\classixmail\frontend'
+cd 'D:\Aplicom\APLICOM ERL\erlmail\frontend'
 npm install
 $env:VITE_APLICOM_CORE_URL = 'http://127.0.0.1:3000'
-$env:VITE_CLASSIXMAIL_API_URL = 'http://127.0.0.1:3002'
+$env:VITE_ERLMAIL_API_URL = 'http://127.0.0.1:3002'
 
 npm run validar          # 0 violações e 0 não verificáveis
 npm run typecheck
@@ -451,24 +451,24 @@ npm run build
 npm test
 ```
 
-O E2E do frontend sobe o Core na porta 55439 e o backend do CLASSIXMAIL na 55440,
+O E2E do frontend sobe o Core na porta 55439 e o backend do ERLMail na 55440,
 faz login real com MFA e percorre contas, classificações, etiqueta manual, cópia
 fiel `.eml`, anexos, a negação `403 CAPABILITY_NOT_PUBLISHED` da sincronização e
 a revogação de sessão no Core. Antes de rodar, aplique as migrações do banco
-`aplicom_classixmail` e exporte as variáveis do cluster de teste (item 10).
+`aplicom_erlmail` e exporte as variáveis do cluster de teste (item 10).
 Execute as suítes em sequência: todas usam o mesmo cluster na porta 55432 e
 truncam tabelas. **Nunca** aponte para produção.
 
 Resultado após a Etapa D (acervo multi-conta): backend **57/57** (E2E do
 arquivador + guardas de retenção e de corte) e frontend **44/44** (43 unitários e
-1 E2E com Core e CLASSIXMAIL reais), `typecheck`/`build` aprovados e validador
+1 E2E com Core e ERLMail reais), `typecheck`/`build` aprovados e validador
 `APLICOM_V1` com 0 violações e 0 não verificáveis.
 
-## 15. APLICOM CLASSIXPAY — fatia fail-closed
+## 15. ERLPay — fatia fail-closed
 
 Terceira fatia vertical e última dependência do CONVENS. Banco
-`aplicom_classixpay`, role `classixpay_app` sem `BYPASSRLS` e tabela de controle
-`classixpay_schema_migrations`. A credencial de máquina `classixpay.empresa-a`
+`aplicom_erlpay`, role `erlpay_app` sem `BYPASSRLS` e tabela de controle
+`erlpay_schema_migrations`. A credencial de máquina `erlpay.empresa-a`
 também é registrada no seed de teste do Core, com permissão e quota de `email.send`.
 
 `payment.charge` e `payment.refund` constam no catálogo universal como
@@ -479,17 +479,17 @@ sem gravar `executions` e sem alterar o status da cobrança. Não há rota de
 webhook, dado de cartão ou segredo de gateway.
 
 ```powershell
-psql -h 127.0.0.1 -p 55432 -U postgres -c 'CREATE DATABASE aplicom_classixpay;'
+psql -h 127.0.0.1 -p 55432 -U postgres -c 'CREATE DATABASE aplicom_erlpay;'
 
-cd 'D:\Aplicom\APLICOM ERL\classixpay\backend'
+cd 'D:\Aplicom\APLICOM ERL\erlpay\backend'
 npm install
 
 $env:APP_ENV = 'development'
-$env:CLASSIXPAY_DATABASE_URL = 'postgres://classixpay_app:dev@127.0.0.1:55432/aplicom_classixpay'
-$env:CLASSIXPAY_DATABASE_ADMIN_URL = 'postgres://postgres@127.0.0.1:55432/aplicom_classixpay'
-$env:CLASSIXPAY_BOOTSTRAP_URL = 'postgres://postgres@127.0.0.1:55432/aplicom_classixpay'
+$env:ERLPAY_DATABASE_URL = 'postgres://erlpay_app:dev@127.0.0.1:55432/aplicom_erlpay'
+$env:ERLPAY_DATABASE_ADMIN_URL = 'postgres://postgres@127.0.0.1:55432/aplicom_erlpay'
+$env:ERLPAY_BOOTSTRAP_URL = 'postgres://postgres@127.0.0.1:55432/aplicom_erlpay'
 $env:APLICOM_CORE_URL = 'http://127.0.0.1:3000'
-$env:APLICOM_CLIENT_ID = 'classixpay.empresa-a'
+$env:APLICOM_CLIENT_ID = 'erlpay.empresa-a'
 $env:APLICOM_CLIENT_SECRET = 'segredo-teste'
 
 npm run db:bootstrap
@@ -504,10 +504,10 @@ valor recusado, aviso real por `email.send`, isolamento entre tenants,
 conciliação com extrato divergente, ausência de rota de webhook e disputas.
 
 ```powershell
-cd 'D:\Aplicom\APLICOM ERL\classixpay\frontend'
+cd 'D:\Aplicom\APLICOM ERL\erlpay\frontend'
 npm install
 $env:VITE_APLICOM_CORE_URL = 'http://127.0.0.1:3000'
-$env:VITE_CLASSIXPAY_API_URL = 'http://127.0.0.1:3003'
+$env:VITE_ERLPAY_API_URL = 'http://127.0.0.1:3003'
 
 npm run validar
 npm run typecheck
@@ -521,11 +521,11 @@ conciliação e disputa. Execute as suítes em sequência: todas usam o cluster 
 porta 55432 e truncam tabelas. **Nunca** aponte para produção.
 
 Resultado obtido: backend **13/13 testes E2E** e frontend **43/43** (42 unitários e
-1 E2E com Core e CLASSIXPAY reais), `typecheck`/`build` aprovados e validador
+1 E2E com Core e ERLPay reais), `typecheck`/`build` aprovados e validador
 `APLICOM_V1` com 0 violações e 0 não verificáveis. Nenhuma capacidade de pagamento
 foi chamada: `payment.charge` e `payment.refund` devolveram `403` sem gravar
 `executions` e sem alterar status. A cadeia completa fecha em **80 etapas, 0 falhas**
-após a inclusão de todas as fatias, inclusive WEBNETSHOP e APLICOM ENTREGAS.
+após a inclusão de todas as fatias, inclusive WEBNETSHOP e ERLog.
 
 ## 16. APLICOM CONVENS — fatia fail-closed
 
@@ -592,11 +592,11 @@ Resultado obtido: backend **10/10 testes E2E** e frontend **43/43** (42 unitári
 foi chamada: `whatsapp.send` e `payment.charge` devolveram `403` sem gravar
 `executions`, sem enviar mensagem e sem confirmar cobrança.
 
-## 17. APLICOM CLASSIXQUESTY — fatia fail-closed
+## 17. ERLQuesty — fatia fail-closed
 
-Quinta fatia vertical, com banco `aplicom_classixquesty`, role `classixquesty_app`
-sem `BYPASSRLS` e tabela de controle `classixquesty_schema_migrations`. A credencial
-de máquina `classixquesty.empresa-a` também é registrada no seed de teste do Core,
+Quinta fatia vertical, com banco `aplicom_erlquesty`, role `erlquesty_app`
+sem `BYPASSRLS` e tabela de controle `erlquesty_schema_migrations`. A credencial
+de máquina `erlquesty.empresa-a` também é registrada no seed de teste do Core,
 com permissão e quota de `email.send`.
 
 `survey.create` e `notification.push` **não** estão no catálogo executável da base.
@@ -606,17 +606,17 @@ enviar push. Não há webhook, serviço externo de pesquisa ou credencial de pro
 A única capacidade executada é `email.send`, para convites de participação.
 
 ```powershell
-psql -h 127.0.0.1 -p 55432 -U postgres -c 'CREATE DATABASE aplicom_classixquesty;'
+psql -h 127.0.0.1 -p 55432 -U postgres -c 'CREATE DATABASE aplicom_erlquesty;'
 
-cd 'D:\Aplicom\APLICOM ERL\classixquesty\backend'
+cd 'D:\Aplicom\APLICOM ERL\erlquesty\backend'
 npm install
 
 $env:APP_ENV = 'development'
-$env:CLASSIXQUESTY_DATABASE_URL = 'postgres://classixquesty_app:dev@127.0.0.1:55432/aplicom_classixquesty'
-$env:CLASSIXQUESTY_DATABASE_ADMIN_URL = 'postgres://postgres@127.0.0.1:55432/aplicom_classixquesty'
-$env:CLASSIXQUESTY_BOOTSTRAP_URL = 'postgres://postgres@127.0.0.1:55432/aplicom_classixquesty'
+$env:ERLQuesty_DATABASE_URL = 'postgres://erlquesty_app:dev@127.0.0.1:55432/aplicom_erlquesty'
+$env:ERLQuesty_DATABASE_ADMIN_URL = 'postgres://postgres@127.0.0.1:55432/aplicom_erlquesty'
+$env:ERLQuesty_BOOTSTRAP_URL = 'postgres://postgres@127.0.0.1:55432/aplicom_erlquesty'
 $env:APLICOM_CORE_URL = 'http://127.0.0.1:3000'
-$env:APLICOM_CLIENT_ID = 'classixquesty.empresa-a'
+$env:APLICOM_CLIENT_ID = 'erlquesty.empresa-a'
 $env:APLICOM_CLIENT_SECRET = 'segredo-teste'
 
 npm run db:bootstrap
@@ -631,10 +631,10 @@ convite real por `email.send`, bloqueio de `publish-external` e `remind` sem
 de participante ou IP, mínimo amostral no relatório, LGPD e isolamento entre tenants.
 
 ```powershell
-cd 'D:\Aplicom\APLICOM ERL\classixquesty\frontend'
+cd 'D:\Aplicom\APLICOM ERL\erlquesty\frontend'
 npm install
 $env:VITE_APLICOM_CORE_URL = 'http://127.0.0.1:3000'
-$env:VITE_CLASSIXQUESTY_API_URL = 'http://127.0.0.1:3005'
+$env:VITE_ERLQuesty_API_URL = 'http://127.0.0.1:3005'
 
 npm run validar
 npm run typecheck
@@ -648,17 +648,17 @@ submissão, relatório, anonimização e exclusão. Execute as suítes em sequê
 todas usam o cluster na porta 55432 e truncam tabelas. **Nunca** aponte para produção.
 
 Resultado obtido: backend **10/10 testes E2E** e frontend **43/43** (42 unitários e
-1 E2E com Core e CLASSIXQUESTY reais), `typecheck`/`build` aprovados e validador
+1 E2E com Core e ERLQuesty reais), `typecheck`/`build` aprovados e validador
 `APLICOM_V1` com 0 violações e 0 não verificáveis. Nenhuma capacidade a homologar
 foi chamada: `survey.create` e `notification.push` devolveram `403` sem gravar
 `executions`, sem publicar externamente e sem enviar push. A cadeia completa fecha
-em **80 etapas, 0 falhas** após a inclusão de todas as fatias, inclusive WEBNETSHOP e APLICOM ENTREGAS.
+em **80 etapas, 0 falhas** após a inclusão de todas as fatias, inclusive WEBNETSHOP e ERLog.
 
-## 18. APLICOM CLASSIXPRESTO — fatia fail-closed
+## 18. ERLPresto — fatia fail-closed
 
-Sexta fatia vertical, com banco `aplicom_classixpresto`, role `classixpresto_app`
-sem `BYPASSRLS` e tabela de controle `classixpresto_schema_migrations`. A credencial
-de máquina `classixpresto.empresa-a` também é registrada no seed de teste do Core,
+Sexta fatia vertical, com banco `aplicom_erlpresto`, role `erlpresto_app`
+sem `BYPASSRLS` e tabela de controle `erlpresto_schema_migrations`. A credencial
+de máquina `erlpresto.empresa-a` também é registrada no seed de teste do Core,
 com permissão e quota de `email.send`.
 
 `fiscal.document_process` e `payment.refund` **não** estão no catálogo executável da
@@ -669,17 +669,17 @@ bancária, webhook ou credencial de provedor. A única capacidade executada é
 `email.send`, para avisos de aprovação e rejeição.
 
 ```powershell
-psql -h 127.0.0.1 -p 55432 -U postgres -c 'CREATE DATABASE aplicom_classixpresto;'
+psql -h 127.0.0.1 -p 55432 -U postgres -c 'CREATE DATABASE aplicom_erlpresto;'
 
-cd 'D:\Aplicom\APLICOM ERL\classixpresto\backend'
+cd 'D:\Aplicom\APLICOM ERL\erlpresto\backend'
 npm install
 
 $env:APP_ENV = 'development'
-$env:CLASSIXPRESTO_DATABASE_URL = 'postgres://classixpresto_app:dev@127.0.0.1:55432/aplicom_classixpresto'
-$env:CLASSIXPRESTO_DATABASE_ADMIN_URL = 'postgres://postgres@127.0.0.1:55432/aplicom_classixpresto'
-$env:CLASSIXPRESTO_BOOTSTRAP_URL = 'postgres://postgres@127.0.0.1:55432/aplicom_classixpresto'
+$env:ERLPresto_DATABASE_URL = 'postgres://erlpresto_app:dev@127.0.0.1:55432/aplicom_erlpresto'
+$env:ERLPresto_DATABASE_ADMIN_URL = 'postgres://postgres@127.0.0.1:55432/aplicom_erlpresto'
+$env:ERLPresto_BOOTSTRAP_URL = 'postgres://postgres@127.0.0.1:55432/aplicom_erlpresto'
 $env:APLICOM_CORE_URL = 'http://127.0.0.1:3000'
-$env:APLICOM_CLIENT_ID = 'classixpresto.empresa-a'
+$env:APLICOM_CLIENT_ID = 'erlpresto.empresa-a'
 $env:APLICOM_CLIENT_SECRET = 'segredo-teste'
 
 npm run db:bootstrap
@@ -694,10 +694,10 @@ documento fiscal e reembolso sem `execution`, adiantamento com baixa, fechamento
 exceção, lote contábil, eventos e isolamento entre tenants.
 
 ```powershell
-cd 'D:\Aplicom\APLICOM ERL\classixpresto\frontend'
+cd 'D:\Aplicom\APLICOM ERL\erlpresto\frontend'
 npm install
 $env:VITE_APLICOM_CORE_URL = 'http://127.0.0.1:3000'
-$env:VITE_CLASSIXPRESTO_API_URL = 'http://127.0.0.1:3006'
+$env:VITE_ERLPresto_API_URL = 'http://127.0.0.1:3006'
 
 npm run validar
 npm run typecheck
@@ -711,7 +711,7 @@ fechamento e lote contábil. Execute as suítes em sequência: todas usam o clus
 porta 55432 e truncam tabelas. **Nunca** aponte para produção.
 
 Resultado obtido: backend **10/10 testes E2E** e frontend **44/44** (43 unitários e
-1 E2E com Core e CLASSIXPRESTO reais), `typecheck`/`build` aprovados e validador
+1 E2E com Core e ERLPresto reais), `typecheck`/`build` aprovados e validador
 `APLICOM_V1` com 0 violações e 0 não verificáveis. Nenhuma capacidade a homologar
 foi chamada: `fiscal.document_process` e `payment.refund` devolveram `403` sem
 gravar `executions`, sem validar documento e sem solicitar reembolso. A cadeia
@@ -801,7 +801,7 @@ item/local sob `FOR UPDATE`, sem saldo negativo; linhas de extrato registradas
 explicitamente no backend e conciliação com divergência para revisão humana;
 períodos com data de corte que bloqueia lançamento retroativo; balanço, DRE e fluxo
 de caixa calculados a partir dos lançamentos do tenant. Nenhum extrato é buscado no
-Core e nenhum código de CLASSIXPAY é importado: a relação é metadado/capacidade
+Core e nenhum código de ERLPay é importado: a relação é metadado/capacidade
 via Core.
 
 `fiscal.document_process` e `payment.charge` **não** estão no catálogo executável
@@ -860,7 +860,7 @@ Resultado obtido: backend **12/12 testes E2E** e frontend **47/47** (46 unitári
 foi chamada: `fiscal.document_process` e `payment.charge` devolveram `403` antes
 de validar corpo, sem gravar `executions` e sem cobrar ou emitir documento. A
 cadeia completa fecha em **80 etapas, 0 falhas** com a inclusão de todas as fatias,
-inclusive WEBNETSHOP e APLICOM ENTREGAS.
+inclusive WEBNETSHOP e ERLog.
 
 ## 21. WEBNETSHOP — checkout fail-closed
 
@@ -869,7 +869,7 @@ Nona fatia vertical, com banco `aplicom_webnetshop`, role `webnetshop_app` sem
 produtos com publicação controlada, variantes, preços com vigência, carrinho por
 sessão, checkout atômico/idempotente, pedido `pending_payment`, cancelamento e
 devolução com estoque compensatório, opções de entrega locais e relatórios de venda
-ficam no backend. CLASSIXPAY, APLICOM ENTREGAS e CONVENS são apenas
+ficam no backend. ERLPay, ERLog e CONVENS são apenas
 metadado/capacidade via Core, sem import de código entre aplicativos.
 
 ```powershell
@@ -916,10 +916,10 @@ cópias (SHA-256 `23C69B8156B0047A9147C30A6D1AEE73C02E6060A11A36F58D7F00730CD2F2
 Detalhes em [`webnetshop/README.md`](./webnetshop/README.md) e
 [`webnetshop/frontend/README.md`](./webnetshop/frontend/README.md).
 
-## 22. APLICOM ENTREGAS — logística fail-closed
+## 22. ERLog — logística fail-closed
 
-Décima fatia vertical, com banco `aplicom_entregas`, role `entregas_app` sem
-`BYPASSRLS`, tabela `entregas_schema_migrations` e RLS por tenant. Zonas por
+Décima fatia vertical, com banco `aplicom_erlog`, role `erlog_app` sem
+`BYPASSRLS`, tabela `erlog_schema_migrations` e RLS por tenant. Zonas por
 prefixo de CEP, opções locais, veículos com placa convertida para Mercosul,
 entregadores, rotas com reserva sem sobreposição sob `FOR UPDATE`, paradas
 ordenadas, entregas idempotentes com referência opaca, checkpoints append-only,
@@ -928,14 +928,14 @@ backend. WEBNETSHOP é apenas metadado/capacidade via Core, sem
 import de código entre aplicativos.
 
 ```powershell
-cd 'D:\Aplicom\APLICOM ERL\entregas\backend'
+cd 'D:\Aplicom\APLICOM ERL\erlog\backend'
 npm install
 $env:APP_ENV = 'development'
-$env:ENTREGAS_DATABASE_URL = 'postgres://entregas_app:dev@127.0.0.1:55432/aplicom_entregas'
-$env:ENTREGAS_DATABASE_ADMIN_URL = 'postgres://postgres@127.0.0.1:55432/aplicom_entregas'
-$env:ENTREGAS_BOOTSTRAP_URL = 'postgres://postgres@127.0.0.1:55432/aplicom_entregas'
-$env:ENTREGAS_APP_PASSWORD = 'dev'
-$env:APLICOM_CLIENT_ID = 'entregas.empresa-a'
+$env:ERLOG_DATABASE_URL = 'postgres://erlog_app:dev@127.0.0.1:55432/aplicom_erlog'
+$env:ERLOG_DATABASE_ADMIN_URL = 'postgres://postgres@127.0.0.1:55432/aplicom_erlog'
+$env:ERLOG_BOOTSTRAP_URL = 'postgres://postgres@127.0.0.1:55432/aplicom_erlog'
+$env:ERLOG_APP_PASSWORD = 'dev'
+$env:APLICOM_CLIENT_ID = 'erlog.empresa-a'
 $env:APLICOM_CLIENT_SECRET = 'segredo-teste'
 $env:DATABASE_URL = 'postgres://aplicom_app:dev@127.0.0.1:55432/aplicom'
 $env:DATABASE_ADMIN_URL = 'postgres://aplicom_operator:dev@127.0.0.1:55432/aplicom'
@@ -948,10 +948,10 @@ npm run db:migrate
 npm run build
 npm test
 
-cd 'D:\Aplicom\APLICOM ERL\entregas\frontend'
+cd 'D:\Aplicom\APLICOM ERL\erlog\frontend'
 npm install
 $env:VITE_APLICOM_CORE_URL = 'http://127.0.0.1:3000'
-$env:VITE_ENTREGAS_API_URL = 'http://127.0.0.1:3010'
+$env:VITE_ERLOG_API_URL = 'http://127.0.0.1:3010'
 
 npm run validar
 npm run typecheck
@@ -965,7 +965,7 @@ suítes em sequência: todas usam o cluster na porta 55432 e truncam tabelas.
 **Nunca** aponte para produção.
 
 Resultado obtido: backend **12/12 testes E2E** e frontend **47/47** (46 unitários
-e 1 E2E com Core e APLICOM ENTREGAS reais), `typecheck`/`build` aprovados e
+e 1 E2E com Core e ERLog reais), `typecheck`/`build` aprovados e
 validador `APLICOM_V1` com 0 violações e 0 não verificáveis. `shipping.quote` e
 `tracking.query` devolveram `403 CAPABILITY_NOT_PUBLISHED` antes de validar
 corpo, sem chamada ao Core, sem `executions` e sem mudança de estado. Somente
@@ -974,9 +974,9 @@ corpo, sem chamada ao Core, sem `executions` e sem mudança de estado. Somente
 marcada como paga e nenhuma transportadora foi consultada. A validação final
 fechou em **80 etapas, 0 falhas**, com OpenAPI idêntico nas duas cópias
 (SHA-256 `23C69B8156B0047A9147C30A6D1AEE73C02E6060A11A36F58D7F00730CD2F2AE`).
-Detalhes em [`entregas/README.md`](./entregas/README.md),
-[`entregas/backend/README.md`](./entregas/backend/README.md) e
-[`entregas/frontend/README.md`](./entregas/frontend/README.md).
+Detalhes em [`erlog/README.md`](./erlog/README.md),
+[`erlog/backend/README.md`](./erlog/backend/README.md) e
+[`erlog/frontend/README.md`](./erlog/frontend/README.md).
 
 ## 23. Varredura, auditoria e vistoria finais
 
@@ -984,7 +984,7 @@ Detalhes em [`entregas/README.md`](./entregas/README.md),
 > frontends/backends" desta seção refletem a classificação da varredura de
 > 24-27/11/2026 e das revalidações de 29/11/2026. A classificação vigente é
 > 6 Base (aplicom, aplicom-core, aplicom-back, aplicom-vision, aplicom-fiscaly,
-> aplicom-aidia) e 12 aplicações filhas (incluindo entregas e Clinic).
+> aplicom-aidia) e 12 aplicações filhas (incluindo erlog e Clinic).
 
 Antes dos dois passos críticos (AIDIA e ERLy), o workspace passou por varredura
 file-a-file, auditoria de dependências, conformidade de catálogo, checagem de

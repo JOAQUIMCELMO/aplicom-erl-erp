@@ -1,7 +1,7 @@
 # Revisão da Fase 2 — aplicativos e APLICOM Vision
 
 - **Data:** 26/11/2026
-- **Escopo:** 12 repositórios de aplicativos, `aplicom-vision/`, `aplicom-back/`, `README.md` raiz e README do Core; fatias verticais de RCAFácil, CLASSIXMAIL, CLASSIXPAY, CONVENS, CLASSIXQUESTY, CLASSIXPRESTO, OFICINA, IAVENDAI, WEBNETSHOP e APLICOM ENTREGAS
+- **Escopo:** 12 repositórios de aplicativos, `aplicom-vision/`, `aplicom-back/`, `README.md` raiz e README do Core; fatias verticais de RCAFácil, ERLMail, ERLPay, CONVENS, ERLQuesty, ERLPresto, OFICINA, IAVENDAI, WEBNETSHOP e ERLog
 - **Critério:** D6 (função específica no backend do aplicativo), D17 (nada fictício como real),
   D19 (catálogo global no Core), nome oficial exato e fronteira "design e layout, nada mais"
 
@@ -33,18 +33,18 @@ Nenhuma dívida aberta. Foram encontradas e corrigidas 4 divergências documenta
 
 ## Estado dos artefatos
 
-Na classificação vigente, as 12 aplicações filhas incluem `entregas/` e `Clinic/`;
+Na classificação vigente, as 12 aplicações filhas incluem `erlog/` e `Clinic/`;
 a AIDIA é a 6ª Base, de governança de IA. O texto histórico deste relatório
 conserva a contagem da época da revisão. Oito fatias verticais estão implementadas:
-`rcafacil/` (representantes comerciais), `classixmail/` (caixas, domínios, templates
-e campanhas), `classixpay/` (cobranças, assinaturas, reembolsos e conciliação),
-`convens/` (contatos, conversas, catálogo e pedidos com LGPD), `classixquesty/`
-(formulários, respostas, anonimato e relatórios), `classixpresto/` (despesas,
+`rcafacil/` (representantes comerciais), `erlmail/` (caixas, domínios, templates
+e campanhas), `erlpay/` (cobranças, assinaturas, reembolsos e conciliação),
+`convens/` (contatos, conversas, catálogo e pedidos com LGPD), `erlquesty/`
+(formulários, respostas, anonimato e relatórios), `erlpresto/` (despesas,
 alçadas, adiantamentos e lotes contábeis), `oficina/` (veículos com placa
 canônica, ordens de serviço, orçamento, agenda e estoque) e `iavendai/`
 (contabilidade, inventário, fechamento e relatórios). Todas têm domínio isolado, banco próprio
 com RLS e interface usando somente o APLICOM Vision — ver os READMEs de cada
-aplicativo. CLASSIXPAY, CONVENS, CLASSIXQUESTY, CLASSIXPRESTO, OFICINA e IAVENDAI
+aplicativo. ERLPay, CONVENS, ERLQuesty, ERLPresto, OFICINA e IAVENDAI
 são deliberadamente fail-closed: `payment.charge`, `payment.refund`,
 `payment.webhook_ingest`, `whatsapp.send`, `survey.create`, `notification.push`,
 `fiscal.document_process` e `vehicle.data_query` continuam a homologar e não são
@@ -71,25 +71,25 @@ evidência. Nenhuma regra de negócio entrou no pacote.
 - `aplicom-core`: `npm run build` aprovado; 84/84 testes, inclusive 36 E2E com PostgreSQL.
 - `aplicom`: `npm run build` aprovado; `npm test` 20/20 no motor universal.
 - `aplicom-back`: `npm test` 6/6 e `npm run validar` aprovado; migrações de Core,
-  RCAFácil, CLASSIXMAIL, CLASSIXPAY, CONVENS, CLASSIXQUESTY, CLASSIXPRESTO, OFICINA,
-  IAVENDAI, WEBNETSHOP e APLICOM ENTREGAS sem violações.
+  RCAFácil, ERLMail, ERLPay, CONVENS, ERLQuesty, ERLPresto, OFICINA,
+  IAVENDAI, WEBNETSHOP e ERLog sem violações.
 - `rcafacil/backend`: `npm run build` aprovado; 10/10 testes E2E com Core real.
 - `rcafacil/frontend`: `npm run typecheck`, `npm run build`, `npm run validar`
   (0 violações e 0 não verificáveis) e `npm test` (30/30, incluindo 1 E2E com
   Core e RCAFácil reais).
-- `classixmail/backend`: `npm run build` aprovado; 9/9 testes E2E com Core real —
+- `erlmail/backend`: `npm run build` aprovado; 9/9 testes E2E com Core real —
   validação de domínio e template, opt-out, idempotência, isolamento por tenant e
   registro de `execution_id`/`trace_id`.
-- `classixmail/frontend`: `npm run typecheck`, `npm run build`, `npm run validar`
+- `erlmail/frontend`: `npm run typecheck`, `npm run build`, `npm run validar`
   (0 violações e 0 não verificáveis) e `npm test` (35/35, incluindo 1 E2E com
-  Core e CLASSIXMAIL reais).
-- `classixpay/backend`: `npm run build` aprovado; 13/13 testes E2E com Core real —
+  Core e ERLMail reais).
+- `erlpay/backend`: `npm run build` aprovado; 13/13 testes E2E com Core real —
   bloqueio fail-closed de `payment.charge`/`payment.refund` sem `executions`,
   idempotência, reembolso limitado, aviso por `email.send`, isolamento por tenant,
   conciliação, disputas e ausência de webhook.
-- `classixpay/frontend`: `npm run typecheck`, `npm run build`, `npm run validar`
+- `erlpay/frontend`: `npm run typecheck`, `npm run build`, `npm run validar`
   (0 violações e 0 não verificáveis) e `npm test` (43/43, incluindo 1 E2E com
-  Core e CLASSIXPAY reais).
+  Core e ERLPay reais).
 - `convens/backend`: `npm run build` aprovado; 10/10 testes E2E com Core real —
   consentimento e anonimização LGPD, vínculo de oportunidade por metadado, eventos e
   tags de conversa, bloqueio fail-closed de `whatsapp.send` e `payment.charge` sem
@@ -98,20 +98,20 @@ evidência. Nenhuma regra de negócio entrou no pacote.
 - `convens/frontend`: `npm run typecheck`, `npm run build`, `npm run validar`
   (0 violações e 0 não verificáveis) e `npm test` (43/43, incluindo 1 E2E com
   Core e CONVENS reais).
-- `classixquesty/backend`: `npm run build` e `npm test` (10/10 E2E), com migração
+- `erlquesty/backend`: `npm run build` e `npm test` (10/10 E2E), com migração
   reexecutável, RLS por tenant, convite real por `email.send` e bloqueio de
   `survey.create`/`notification.push` sem chamada ao Core nem gravação em
   `executions`.
-- `classixquesty/frontend`: `npm run typecheck`, `npm run build`, `npm run validar`
+- `erlquesty/frontend`: `npm run typecheck`, `npm run build`, `npm run validar`
   (0 violações e 0 não verificáveis) e `npm test` (43/43, incluindo 1 E2E com
-  Core e CLASSIXQUESTY reais).
-- `classixpresto/backend`: `npm run build` e `npm test` (10/10 E2E), com migração
+  Core e ERLQuesty reais).
+- `erlpresto/backend`: `npm run build` e `npm test` (10/10 E2E), com migração
   reexecutável, RLS por tenant, alçadas, adiantamento, fechamento com exceção, lote
   contábil, aviso real por `email.send` e bloqueio de `fiscal.document_process` e
   `payment.refund` sem chamada ao Core nem gravação em `executions`.
-- `classixpresto/frontend`: `npm run typecheck`, `npm run build`, `npm run validar`
+- `erlpresto/frontend`: `npm run typecheck`, `npm run build`, `npm run validar`
   (0 violações e 0 não verificáveis) e `npm test` (44/44, incluindo 1 E2E com
-  Core e CLASSIXPRESTO reais).
+  Core e ERLPresto reais).
 - `oficina/backend`: `npm run build` e `npm test` (12/12 E2E), com migração
   reexecutável, RLS por tenant, placa canônica LLLNLNN e conversão 0→A…9→J com
   histórico, OS com orçamento aprovado, baixa atômica de estoque, agenda sem
@@ -139,15 +139,15 @@ evidência. Nenhuma regra de negócio entrou no pacote.
 - `webnetshop/frontend`: `npm run typecheck`, `npm run build`, `npm run validar`
   (0 violações e 0 não verificáveis) e `npm test` (47/47, incluindo 1 E2E com
   Core e WEBNETSHOP reais).
-- `entregas/backend`: `npm run build` e `npm test` (12/12 E2E), com migração
+- `erlog/backend`: `npm run build` e `npm test` (12/12 E2E), com migração
   reexecutável, RLS por tenant, cobertura por CEP, frota, rotas sem sobreposição
   sob `FOR UPDATE`, entrega idempotente, checkpoints, comprovante, cancelamento,
   relatórios e avisos reais por `email.send`. `shipping.quote` e `tracking.query`
   devolvem `403 CAPABILITY_NOT_PUBLISHED` antes de validar corpo, sem chamada ao
   Core nem gravação em `executions`.
-- `entregas/frontend`: `npm run typecheck`, `npm run build`, `npm run validar`
+- `erlog/frontend`: `npm run typecheck`, `npm run build`, `npm run validar`
   (0 violações e 0 não verificáveis) e `npm test` (47/47, incluindo 1 E2E com
-  Core e APLICOM ENTREGAS reais).
+  Core e ERLog reais).
 - Cadeia completa em 27/11/2026: 80 etapas, 0 falhas. Duas cópias do OpenAPI com
   hash SHA-256 idêntico `23C69B8156B0047A9147C30A6D1AEE73C02E6060A11A36F58D7F00730CD2F2AE`.
 - Varredura final em 27/11/2026: 82 correções (C00–C81) e 0 dívidas abertas —

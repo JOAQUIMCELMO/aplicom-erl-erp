@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify';
+import type { HttpApp } from '../http.js';
 import type { ExecuteResponse } from '@aplicom/base';
 import {
   executeRequestSchema, isLegacyRequest,
@@ -12,7 +12,7 @@ import { AppError } from '../../shared/errors.js';
 import { validarTraceId } from '../../shared/trace.js';
 import { assertClaimsMatch } from '../middleware/tenant-context.js';
 
-export async function executeRoutes(app: FastifyInstance): Promise<void> {
+export async function executeRoutes(app: HttpApp): Promise<void> {
   app.post('/api/v1/services/execute', async (request, reply) => {
     const startedAtMs = Date.now();
     const body = executeRequestSchema.parse(request.body);

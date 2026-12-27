@@ -686,7 +686,7 @@ export function renderFechamento(dados: DadosFechamento): string {
       <form class="${visual.inline}" data-action="tentar-cobranca">
         <button type="submit" class="${visual.button} ${visual.buttonDanger}">Tentar cobrar (bloqueado)</button>
       </form>
-      <p class="${visual.muted}">O vínculo contábil com CLASSIXPRESTO, OFICINA e CLASSIXPAY é apenas metadado/capacidade via APLICOM Core: nenhum código desses aplicativos é importado.</p>`)}
+      <p class="${visual.muted}">O vínculo contábil com ERLPresto, OFICINA e ERLPay é apenas metadado/capacidade via APLICOM Core: nenhum código desses aplicativos é importado.</p>`)}
     ${relatorios}
     ${blocoHomologacao()}`;
 }
@@ -718,7 +718,7 @@ export function renderHomologacao(): string {
           </tr>
         </tbody>
       </table>
-      <p class="${visual.muted}">CLASSIXPRESTO, OFICINA e CLASSIXPAY aparecem somente como metadado/capacidade via APLICOM Core. Nenhum segredo de fornecedor, endereço de webhook ou credencial é exibido, coletado ou armazenado nesta interface.</p>`)}
+      <p class="${visual.muted}">ERLPresto, OFICINA e ERLPay aparecem somente como metadado/capacidade via APLICOM Core. Nenhum segredo de fornecedor, endereço de webhook ou credencial é exibido, coletado ou armazenado nesta interface.</p>`)}
     ${blocoHomologacao()}`;
 }
 

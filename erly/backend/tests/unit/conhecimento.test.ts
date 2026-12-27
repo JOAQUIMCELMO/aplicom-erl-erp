@@ -8,8 +8,8 @@ describe('ERLy — manual de uso do ecossistema', () => {
     const apps = TOPICOS_MANUAL.map((topico) => topico.app
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
     const esperados = [
-      'rcafacil', 'classixmail', 'classixpay', 'convens', 'classixquesty',
-      'classixpresto', 'oficina', 'iavendai', 'webnetshop', 'entregas', 'erly', 'clinic',
+      'rcafacil', 'erlmail', 'erlpay', 'convens', 'erlquesty',
+      'erlpresto', 'oficina', 'iavendai', 'webnetshop', 'erlog', 'erly', 'clinic',
     ];
     for (const app of esperados) {
       expect(apps.some((valor) => valor.includes(app))).toBe(true);
@@ -17,7 +17,7 @@ describe('ERLy — manual de uso do ecossistema', () => {
     const hierarquia = TOPICOS_MANUAL.find((topico) => topico.id === 'hierarquia');
     expect(hierarquia?.resumo).toContain('6 Base');
     expect(hierarquia?.resumo).toContain('12 aplicações filhas');
-    expect(hierarquia?.resumo).toContain('entregas');
+    expect(hierarquia?.resumo).toContain('erlog');
     expect(hierarquia?.resumo).toContain('APLICOM CLINIC');
     expect(hierarquia?.resumo).not.toContain('aguardam definição de enquadramento');
     expect(hierarquia?.resumo).toContain('não existe categoria orquestrador');

@@ -14,7 +14,6 @@
   "dependencies": {
     "@aplicom/base": "file:../../aplicom",
     "drizzle-orm": "^0.45.4",
-    "fastify": "^5.0.0",
     "jose": "^6.0.0",
     "pg": "^8.13.0",
     "uuidv7": "^1.0.0",

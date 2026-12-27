@@ -24,7 +24,7 @@ describe('provisionamento de segredo de conta de e-mail', () => {
     const token = emitirToken({
       subjectType: 'user',
       subjectId: s.usuario.id,
-      appId: 'APLICOM_CLASSIXMAIL',
+      appId: 'ERLMAIL',
       tenantId: s.empresaA.id,
       scope: 'full',
     });
@@ -61,8 +61,8 @@ describe('provisionamento de segredo de conta de e-mail', () => {
   it('nega token de máquina e corpo inválido sem gravar segredo', async () => {
     const maquina = emitirToken({
       subjectType: 'app',
-      subjectId: s.classixmail.id,
-      appId: 'APLICOM_CLASSIXMAIL',
+      subjectId: s.erlmail.id,
+      appId: 'ERLMAIL',
       tenantId: s.empresaA.id,
       scope: 'full',
     });
@@ -78,7 +78,7 @@ describe('provisionamento de segredo de conta de e-mail', () => {
     const pessoa = emitirToken({
       subjectType: 'user',
       subjectId: s.usuario.id,
-      appId: 'APLICOM_CLASSIXMAIL',
+      appId: 'ERLMAIL',
       tenantId: s.empresaA.id,
       scope: 'full',
     });

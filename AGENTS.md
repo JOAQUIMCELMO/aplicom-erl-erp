@@ -2,7 +2,7 @@
 
 Este arquivo vale para o OpenAI Codex/OpenCode executando dentro do workspace APLICOM. O AIDIA é o plano de controle; o APLICOM Core é o único executor de capacidade, guardião de segredos e fonte de custo.
 
-**Hierarquia canônica:** 6 Base (`aplicom`, `aplicom-core`, `aplicom-back`, `aplicom-vision`, `aplicom-fiscaly`, `aplicom-aidia`) → 12 aplicações filhas (`classixmail`, `classixpay`, `classixpresto`, `classixquesty`, `oficina`, `rcafacil`, `webnetshop`, `entregas`, `erly` como agente principal, `iavendai`/ERP empresarial, `convens`, `Clinic`). Não existe categoria "orquestrador". A AIDIA é a 6ª Base, de governança de IA: não guarda segredo, não escolhe provedor, não executa capacidade e não duplica a parte conversacional dos apps. Catálogos e políticas são globais; estado de consumo é escopado por `tenant + app + projeto`. O espelho do ERLy em cada app é perfil/escopo, não cópia de código.
+**Hierarquia canônica:** 6 Base (`aplicom`, `aplicom-core`, `aplicom-back`, `aplicom-vision`, `aplicom-fiscaly`, `aplicom-aidia`) → 12 aplicações filhas (`erlmail`, `erlpay`, `erlpresto`, `erlquesty`, `oficina`, `rcafacil`, `webnetshop`, `erlog`, `erly` como agente principal, `iavendai`/ERP empresarial, `convens`, `Clinic`). Não existe categoria "orquestrador". A AIDIA é a 6ª Base, de governança de IA: não guarda segredo, não escolhe provedor, não executa capacidade e não duplica a parte conversacional dos apps. Catálogos e políticas são globais; estado de consumo é escopado por `tenant + app + projeto`. O espelho do ERLy em cada app é perfil/escopo, não cópia de código.
 
 ## 1. Economia de contexto (OODA)
 

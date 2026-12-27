@@ -165,9 +165,9 @@ describe('renderização da WEBNETSHOP com APLICOM Vision', () => {
   it('explica as capacidades executáveis e as bloqueadas', () => {
     const tela = renderHomologacao();
     expect(tela).toContain('Executável — demo determinística');
-    expect(tela).toContain('CLASSIXPAY');
-    expect(tela).toContain('APLICOM ENTREGAS');
-    expect(tela).not.toContain('CLASSIXMAIL');
+    expect(tela).toContain('ERLPay');
+    expect(tela).toContain('ERLog');
+    expect(tela).not.toContain('ERLMail');
     expect(tela).toContain('CONVENS');
     expect(tela).toContain('Nenhum segredo de fornecedor');
     expect(renderErro('falha')).toContain('role="alert"');

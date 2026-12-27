@@ -17,7 +17,7 @@ de cartão**.
 | `payment.charge` — cobrança de recebimentos | APLICOM Core — **A HOMOLOGAR** |
 | Tokens e padrão visual pré-definido | APLICOM Vision (classes/CSS) e Core (token da pessoa) |
 | Aparência, grid, shell e regras de conformidade | APLICOM Vision |
-| CLASSIXPRESTO, OFICINA e CLASSIXPAY | Apenas metadado/capacidade via Core — nenhum import de código |
+| ERLPresto, OFICINA e ERLPay | Apenas metadado/capacidade via Core — nenhum import de código |
 | Este pacote | Somente telas, eventos, formatação local de valores e apresentação do que a API devolve |
 
 **Aviso obrigatório e permanente em login, MFA, shell e todas as telas:**

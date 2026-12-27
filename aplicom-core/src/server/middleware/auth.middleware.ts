@@ -1,4 +1,4 @@
-import type { FastifyRequest } from 'fastify';
+import type { HttpRequest } from '../http.js';
 import { verifyAccessToken } from '../../modules/auth/token.service.js';
 import { isRevoked } from '../../modules/auth/revocation.service.js';
 import { AppError } from '../../shared/errors.js';
@@ -18,7 +18,7 @@ const MFA_ALLOWED_PATHS = new Set([
 ]);
 
 /** O próprio APLICOM autentica pessoas e máquinas (D1, D9). */
-export async function authHook(request: FastifyRequest): Promise<void> {
+export async function authHook(request: HttpRequest): Promise<void> {
   const path = request.url.split('?')[0] ?? '';
   if (PUBLIC_PATHS.has(path)) return;
 

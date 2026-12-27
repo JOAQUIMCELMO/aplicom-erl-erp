@@ -1,7 +1,7 @@
 import {
   MESSAGES_PT_BR, RETRYABLE, type ErrorResponse,
 } from '@aplicom/base';
-import type { FastifyInstance } from 'fastify';
+import type { HttpApp } from './http.js';
 import { z } from 'zod';
 import { exigirHomologacao } from '../core/capacidades.js';
 import { withTenant } from '../db/client.js';
@@ -98,17 +98,15 @@ const preferenciaVisualSchema = z.object({
 
 function erroDoCliente(error: unknown): boolean {
   if (typeof error !== 'object' || error === null) return false;
-  const candidato = error as { statusCode?: unknown; code?: unknown };
+  const candidato = error as { statusCode?: unknown };
   return (
     typeof candidato.statusCode === 'number'
     && candidato.statusCode >= 400
     && candidato.statusCode < 500
-  ) || (
-    typeof candidato.code === 'string' && candidato.code.startsWith('FST_')
   );
 }
 
-export function installErrorHandler(app: FastifyInstance): void {
+export function installErrorHandler(app: HttpApp): void {
   app.setErrorHandler((error, request, reply) => {
     let appError: AppError;
     if (isAppError(error)) {
@@ -142,7 +140,7 @@ export function installErrorHandler(app: FastifyInstance): void {
   });
 }
 
-export async function rotasConvens(app: FastifyInstance): Promise<void> {
+export async function rotasConvens(app: HttpApp): Promise<void> {
   app.get('/health', async () => ({ status: 'ok', app: 'APLICOM_CONVENS' }));
 
   // Contatos ----------------------------------------------------------------

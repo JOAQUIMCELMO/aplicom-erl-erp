@@ -1,19 +1,19 @@
 import { randomUUID } from 'node:crypto';
 import { TRACE_ID_PATTERN } from '@aplicom/base';
-import type { FastifyInstance, FastifyRequest } from 'fastify';
+import type { HttpApp, HttpRequest } from './http.js';
 import { verificarToken } from '../auth/token.js';
 import { AppError } from '../errors.js';
 
 const PUBLIC_PATHS = new Set(['/health']);
 
-export async function traceHook(request: FastifyRequest): Promise<void> {
+export async function traceHook(request: HttpRequest): Promise<void> {
   const cabecalho = request.headers['x-trace-id'];
   request.traceId = typeof cabecalho === 'string' && TRACE_ID_PATTERN.test(cabecalho)
     ? cabecalho
     : randomUUID();
 }
 
-export function installMiddlewares(app: FastifyInstance): void {
+export function installMiddlewares(app: HttpApp): void {
   app.addHook('onRequest', traceHook);
 
   app.addHook('preHandler', async (request) => {
@@ -29,12 +29,12 @@ export function installMiddlewares(app: FastifyInstance): void {
 }
 
 /** D2: tenant e aplicativo vêm do token; divergência no corpo é 403. */
-export function exigirAuth(request: FastifyRequest) {
+export function exigirAuth(request: HttpRequest) {
   if (!request.auth) throw new AppError('UNAUTHORIZED');
   return request.auth;
 }
 
-export function conferirTenant(request: FastifyRequest, tenantIdNoCorpo?: string): void {
+export function conferirTenant(request: HttpRequest, tenantIdNoCorpo?: string): void {
   const auth = exigirAuth(request);
   if (tenantIdNoCorpo !== undefined && tenantIdNoCorpo !== auth.tenantId) {
     throw new AppError('TENANT_MISMATCH', undefined, { origin: 'token_e_corpo' });

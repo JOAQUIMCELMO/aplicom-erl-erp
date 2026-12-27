@@ -1,7 +1,7 @@
 import type { Autenticacao } from '../auth/token.js';
 
-declare module 'fastify' {
-  interface FastifyRequest {
+declare module './http.js' {
+  interface HttpRequest {
     auth?: Autenticacao;
     traceId: string;
   }

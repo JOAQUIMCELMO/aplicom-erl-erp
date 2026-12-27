@@ -69,7 +69,7 @@ npm test
 Validação final: backend **12/12 E2E** com Core real e frontend **47/47** (46
 unitários e 1 E2E real), `typecheck`/`build` aprovados e APLICOM Vision com
 0 violações e 0 não verificáveis. A cadeia completa fechou em **80 etapas,
-0 falhas** com a inclusão da APLICOM ENTREGAS, com as duas cópias do OpenAPI
+0 falhas** com a inclusão do ERLog, com as duas cópias do OpenAPI
 idênticas.
 
 As suítes truncam tabelas e usam apenas o cluster isolado. **Nunca** aponte para

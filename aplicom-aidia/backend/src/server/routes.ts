@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify';
+import type { HttpApp } from './http.js';
 import { z, ZodError } from 'zod';
 import { exigirHomologacao, listarModelosPublicados } from '../core/capacidades.js';
 import { capacidadePublicada, enviarAviso, executarCapacidade } from '../core/client.js';
@@ -127,11 +127,18 @@ function erroNormalizado(erro: unknown, traceId: string): {
       ),
     };
   }
+  const statusCode = (erro as { statusCode?: unknown }).statusCode;
+  if (typeof statusCode === 'number' && statusCode >= 400 && statusCode < 500) {
+    return {
+      statusCode: 400,
+      corpo: envelopeErro(new AppError('INVALID_REQUEST'), traceId),
+    };
+  }
   const interno = new AppError('INTERNAL_ERROR');
   return { statusCode: 500, corpo: envelopeErro(interno, traceId) };
 }
 
-export function installErrorHandler(app: FastifyInstance): void {
+export function installErrorHandler(app: HttpApp): void {
   app.setErrorHandler((erro, request, reply) => {
     const { statusCode, corpo } = erroNormalizado(erro, request.traceId);
     void reply.code(statusCode).send(corpo);
@@ -166,7 +173,7 @@ async function auditarBloqueio(
   }
 }
 
-export async function rotasAidia(app: FastifyInstance): Promise<void> {
+export async function rotasAidia(app: HttpApp): Promise<void> {
   app.get('/health', async () => ({ status: 'ok', app: 'APLICOM AIDIA' }));
 
   app.get(`${PREFIXO}/planos`, async (request) => {

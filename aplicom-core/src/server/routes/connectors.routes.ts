@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify';
+import type { HttpApp } from '../http.js';
 import { z } from 'zod';
 import { tenantDb } from '../../db/tenant-transaction.js';
 import { registrarEvento } from '../../modules/audit/audit.service.js';
@@ -18,7 +18,7 @@ function sujeitoUuid(sub: string): string {
  * a referência v2 (ciphertext vinculado ao tenant) e a guarda no lugar da
  * credencial. A senha em claro nunca é auditada, registrada em log ou devolvida.
  */
-export async function connectorsRoutes(app: FastifyInstance): Promise<void> {
+export async function connectorsRoutes(app: HttpApp): Promise<void> {
   app.post('/api/v1/connectors/email-accounts/secret', async (request, reply) => {
     const claims = request.auth;
     if (!claims) throw new AppError('UNAUTHORIZED');

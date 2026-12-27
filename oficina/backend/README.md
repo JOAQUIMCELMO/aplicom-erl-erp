@@ -2,8 +2,8 @@
 
 Fatia vertical de gestão de oficina: veículos com placa canônica, histórico de
 vigência, ordens de serviço, orçamento aprovado, agenda por box, estoque de peças
-e inspeções. Segue o padrão do backend do CLASSIXPRESTO: TypeScript ESM NodeNext,
-Fastify, Drizzle sobre node-postgres, JWKS remoto do APLICOM Core, `zod` e erros
+e inspeções. Segue o padrão do backend do ERLPresto: TypeScript ESM NodeNext,
+servidor HTTP nativo (`node:http`) sem framework externo, Drizzle sobre node-postgres, JWKS remoto do APLICOM Core, `zod` e erros
 normalizados por `@aplicom/base`.
 
 O prefixo HTTP é `/api/v1/oficina`; somente `/health` é público. Cada requisição

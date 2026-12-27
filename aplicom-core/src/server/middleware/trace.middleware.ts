@@ -1,10 +1,10 @@
-import type { FastifyReply, FastifyRequest } from 'fastify';
+import type { HttpReply, HttpRequest } from '../http.js';
 import { newTraceId } from '../../shared/ids.js';
 import { validarTraceId } from '../../shared/trace.js';
 
 export async function traceHook(
-  request: FastifyRequest,
-  reply: FastifyReply,
+  request: HttpRequest,
+  reply: HttpReply,
 ): Promise<void> {
   // Garante trace até mesmo na resposta de erro de um cabeçalho inválido.
   request.traceId = newTraceId();

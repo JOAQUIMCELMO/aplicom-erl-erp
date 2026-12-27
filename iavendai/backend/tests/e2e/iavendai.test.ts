@@ -828,9 +828,9 @@ describe('APLICOM IAVENDAI — fatia vertical com Core real', () => {
     expect(capacidadeExecutavel('fiscal.document_process')).toBe(false);
     expect(capacidadeExecutavel('payment.charge')).toBe(false);
 
-    // A relação com CLASSIXPAY é apenas metadado/capacidade via Core.
+    // A relação com ERLPay é apenas metadado/capacidade via Core.
     const dependencias = dependenciasDe('APLICOM_IAVENDAI');
-    expect(dependencias.some((item) => item.destino === 'APLICOM_CLASSIXPAY'
+    expect(dependencias.some((item) => item.destino === 'ERLPAY'
       && item.via === 'core')).toBe(true);
     expect(dependencias.every((item) => item.via === 'core' || item.via === 'metadado')).toBe(true);
 

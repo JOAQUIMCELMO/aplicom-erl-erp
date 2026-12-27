@@ -4,7 +4,7 @@ Fatia vertical de ERP empresarial: cadastro organizacional, plano de contas com
 reclassificação histórica, lançamentos balanceados e estornos, inventário com
 saldo por item/local, conciliação de extratos, fechamento periódico e relatórios
 gerenciais. Segue o padrão do backend `oficina/backend/`: TypeScript ESM
-NodeNext, Fastify 5, Drizzle sobre node-postgres, JWKS remoto do APLICOM Core,
+NodeNext, servidor HTTP nativo (`node:http`) sem framework externo, Drizzle sobre node-postgres, JWKS remoto do APLICOM Core,
 `zod` 4 e erros normalizados por `@aplicom/base`.
 
 O prefixo HTTP é `/api/v1/iavendai`; somente `/health` é público. Cada requisição
@@ -94,7 +94,7 @@ alterar status e sem efeito externo. O uso de `capacidadeExecutavel()` de
 `@aplicom/base` confirma que nenhuma das duas está publicada no catálogo.
 
 A única integração executada de verdade é `email.send` (demo determinística do
-Core). O vínculo com CLASSIXPAY é apenas metadado/capacidade descrito por
+Core). O vínculo com ERLPay é apenas metadado/capacidade descrito por
 `dependenciasDe('APLICOM_IAVENDAI')`, sem chamada direta, URL, chave ou webhook
 de fornecedor. Não há emissão fiscal real, cobrança, consulta de extrato
 externo, upload, binário ou credencial de provedor neste backend. Nenhuma
